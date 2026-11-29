@@ -1,0 +1,396 @@
+<title>Tarjetas de examen FOS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una columna; barra de modo y filtros arriba; tarjeta grande o lista de preguntas tipo hoja de examen */
+:root{
+  --bg:#f6f6f4; --surface:#ffffff; --fg:#1d1f22; --muted:#64686e; --line:#dcdcd8;
+  --accent:#8a1c2b; --accent-soft:#f3e3e5; --ok:#2f6b4f; --ok-soft:#e3efe8; --bad:#a3402b; --bad-soft:#f6e4de; --flag:#8a6a12; --flag-soft:#f6efd8;
+  --display:"Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", Roboto, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141517; --surface:#1c1e21; --fg:#e8e8e6; --muted:#9a9ea4; --line:#2e3135;
+  --accent:#e0707f; --accent-soft:#3a2126; --ok:#7cc9a2; --ok-soft:#1f3329; --bad:#e8957f; --bad-soft:#3a2520; --flag:#e0c070; --flag-soft:#38301a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141517; --surface:#1c1e21; --fg:#e8e8e6; --muted:#9a9ea4; --line:#2e3135;
+  --accent:#e0707f; --accent-soft:#3a2126; --ok:#7cc9a2; --ok-soft:#1f3329; --bad:#e8957f; --bad-soft:#3a2520; --flag:#e0c070; --flag-soft:#38301a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:3px solid var(--accent);padding-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,5vw,36px);line-height:1.08;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:0;max-width:64ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.tabs button{font:inherit;font-weight:500;padding:8px 14px;border:0;background:transparent;color:var(--fg);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .tabs button[aria-selected="true"]{color:#141517}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tabs button[aria-selected="true"]{color:#141517}}
+select,.btn{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{border-color:var(--accent);color:var(--accent);font-weight:600}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.score{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* Tarjetas */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-height:240px;padding:22px;display:flex;flex-direction:column;gap:14px;cursor:pointer}
+.card .meta{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.card .front{font-family:var(--display);font-weight:700;font-size:clamp(19px,3.4vw,24px);line-height:1.25;text-wrap:balance}
+.card .back{border-top:1px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.card .hint{color:var(--muted);font-size:13px;margin-top:auto}
+.formula{font-family:var(--mono);font-size:15px;background:var(--accent-soft);padding:8px 10px;border-radius:4px;overflow-x:auto;white-space:pre-wrap}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.nav .grp{display:flex;gap:8px;flex-wrap:wrap}
+/* Preguntas */
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.q .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.q h2{font-family:var(--display);font-size:17px;margin:0}
+.tag{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:3px;border:1px solid var(--accent);color:var(--accent);white-space:nowrap}
+.tag.flag{border-color:var(--flag);color:var(--flag)}
+.stem{margin:0}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg);cursor:pointer}
+.opt b{font-family:var(--mono);font-weight:500;min-width:16px}
+.opt:hover{border-color:var(--accent)}
+.opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.opt.bad{background:var(--bad-soft);border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.exp{border-left:3px solid var(--ok);padding:4px 0 4px 12px;display:flex;flex-direction:column;gap:6px}
+.exp .verdict{font-weight:600}
+.exp .warn{background:var(--flag-soft);border-radius:4px;padding:6px 10px;font-size:14px}
+.q .actions{display:flex;gap:8px}
+.list{display:flex;flex-direction:column;gap:14px}
+.note{font-size:13px;color:var(--muted);margin:0}
+/* Formulario */
+.fx-block{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.fx-block h2{font-family:var(--display);font-size:18px;margin:0}
+.fx-wrap{overflow-x:auto}
+table.fx{width:100%;border-collapse:collapse;font-size:14px}
+table.fx td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
+table.fx tr:first-child td{border-top:none}
+table.fx td.c{width:34%;color:var(--fg)}
+table.fx td.f{font-family:var(--mono);font-size:13.5px;white-space:pre-wrap}
+table.fx td.f small{display:block;font-family:var(--body);font-size:12.5px;color:var(--muted);margin-top:3px;white-space:normal}
+.star{color:var(--accent);font-weight:700}
+.fx-list{display:flex;flex-direction:column;gap:14px}
+@media (max-width:560px){table.fx td{display:block;width:auto!important;border-top:none;padding:2px 0}table.fx tr{display:block;border-top:1px solid var(--line);padding:8px 0}table.fx tr:first-child{border-top:none}}
+@media (max-width:520px){.card{padding:16px}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">MFIN UTDT · Futuros, Opciones y Swaps</div>
+    <h1>Tarjetas y guía de examen</h1>
+    <p class="sub">Tarjetas de conceptos, las 30 preguntas de la guía de examen con su respuesta y explicación, y el formulario completo de la materia. Contestá antes de mirar: elegí una opción y después leé por qué.</p>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-cards" aria-selected="true">Tarjetas</button>
+      <button role="tab" id="tab-quiz" aria-selected="false">Guía: 30 preguntas</button>
+      <button role="tab" id="tab-fx" aria-selected="false">Formulario</button>
+    </div>
+    <label class="score" id="topic-wrap">Tema&nbsp;<select id="topic"></select></label>
+  </div>
+
+  <section id="view-cards">
+    <div class="card" id="card" tabindex="0" role="button" aria-label="Dar vuelta la tarjeta">
+      <div class="meta"><span id="c-topic"></span><span id="c-pos"></span></div>
+      <div class="front" id="c-front"></div>
+      <div class="back" id="c-back" hidden></div>
+      <div class="hint" id="c-hint">Tocá la tarjeta para ver la respuesta.</div>
+    </div>
+    <div class="nav" style="margin-top:12px">
+      <div class="grp"><button class="btn" id="prev">Anterior</button><button class="btn" id="next">Siguiente</button></div>
+      <div class="grp"><button class="btn" id="shuffle">Mezclar</button></div>
+    </div>
+  </section>
+
+  <section id="view-quiz" hidden>
+    <div class="bar" style="margin-bottom:12px">
+      <span class="score" id="q-score">0 respondidas · 0 correctas</span>
+      <div class="grp" style="display:flex;gap:8px"><button class="btn" id="q-reset">Empezar de nuevo</button></div>
+    </div>
+    <div class="list" id="q-list"></div>
+  </section>
+
+  <section id="view-fx" hidden>
+    <div class="fx-list">
+      <p class="note"><span class="star">★</span> = se usa en alguna pregunta de la guía de examen. Notación: S spot, K strike o precio pactado, F precio forward o futuro, r tasa libre de riesgo, T plazo en años, N o L nocional, τ = T₂ − T₁ (fracción de año del período).</p>
+
+      <div class="fx-block"><h2>Tasas y capitalización</h2><div class="fx-wrap"><table class="fx">
+        <tr><td class="c">Capitalización discreta (m veces por año)</td><td class="f">CI · (1 + r/m)^(m·T)</td></tr>
+        <tr><td class="c">Capitalización continua</td><td class="f">CI · e^(r·T)  ·  VP = monto · e^(−r·T)</td></tr>
+        <tr><td class="c">Conversión discreta ↔ continua</td><td class="f">r_c = m · ln(1 + r_m/m)  ·  r_m = m · (e^(r_c/m) − 1)</td></tr>
+        <tr><td class="c"><span class="star">★</span> TNA simple (convención ROFEX, base 365)</td><td class="f">TNA = (rendimiento del período) × 365 / días<small>Rendimiento del período = TNA × días / 365.</small></td></tr>
+      </table></div></div>
+
+      <div class="fx-block"><h2>Forwards</h2><div class="fx-wrap"><table class="fx">
+        <tr><td class="c"><span class="star">★</span> Precio forward, fórmula general</td><td class="f">F₀ = S₀ · e^((r + c − q − y)·T)<small>Suma lo que cuesta tener el activo (r, almacenamiento c). Resta lo que se cobra por tenerlo (dividendo q, convenience yield y).</small></td></tr>
+        <tr><td class="c">Moneda extranjera</td><td class="f">F₀ = S₀ · e^((r_local − r_extranjera)·T)</td></tr>
+        <tr><td class="c">Almacenamiento como monto fijo U (en valor presente)</td><td class="f">F₀ = (S₀ + U) · e^(r·T)</td></tr>
+        <tr><td class="c"><span class="star">★</span> Con capitalización discreta</td><td class="f">F₀ = S₀ · (1 + r·τ + c·τ)  (simple)  ·  S₀ · (1 + r)^T  (anual)</td></tr>
+        <tr><td class="c">Valor en t de un forward long pactado a K</td><td class="f">V_t = S_t − K·e^(−r(T−t)) = (F_t − K) · e^(−r(T−t))</td></tr>
+        <tr><td class="c">Payoff al vencimiento</td><td class="f">Long: S_T − K  ·  Short: K − S_T</td></tr>
+        <tr><td class="c">Banda sin arbitraje con spreads</td><td class="f">S_venta·(1 + r_presto)^T ≤ F ≤ S_compra·(1 + r_tomo)^T</td></tr>
+      </table></div></div>
+
+      <div class="fx-block"><h2>Futuros y cobertura</h2><div class="fx-wrap"><table class="fx">
+        <tr><td class="c">Liquidación diaria (long)</td><td class="f">(F_i − F_{i−1}) × tamaño  ·  suma total = S_T − F₀</td></tr>
+        <tr><td class="c">Movimiento que dispara un margin call</td><td class="f">ΔF = (margen inicial − margen de mantenimiento) / tamaño de la posición<small>Se repone hasta el margen inicial. Long: gatillo por baja. Short: por suba.</small></td></tr>
+        <tr><td class="c">Convenience yield implícito</td><td class="f">y = r + c − ln(F/S) / T</td></tr>
+        <tr><td class="c">Contango y backwardation</td><td class="f">Contango: r + c > y  ·  Backwardation: y > r + c</td></tr>
+        <tr><td class="c">Ratio de cobertura de mínima varianza</td><td class="f">h* = ρ · σ_S / σ_F  ·  contratos = h* · Q_expuesta / Q_contrato</td></tr>
+        <tr><td class="c">Base</td><td class="f">Base = S − F  (converge a 0 al vencimiento)</td></tr>
+        <tr><td class="c">Renovar futuros (caso YPF)</td><td class="f">Precio efectivo = F₀ + (F₁ − S₁)</td></tr>
+        <tr><td class="c"><span class="star">★</span> Cobertura de cosecha (forward vendido)</td><td class="f">Ingreso = Q_producida · S_T + Q_vendida · (F − S_T)</td></tr>
+      </table></div></div>
+
+      <div class="fx-block"><h2>ROFEX: dólar futuro y sintéticos</h2><div class="fx-wrap"><table class="fx">
+        <tr><td class="c"><span class="star">★</span> Tasa implícita</td><td class="f">TNA = (F / S − 1) × 365 / días</td></tr>
+        <tr><td class="c"><span class="star">★</span> Punto de equilibrio del comprado</td><td class="f">El spot tiene que subir más que TNA × días / 365 (es decir, terminar por encima de F)</td></tr>
+        <tr><td class="c"><span class="star">★</span> Rendimiento de un sintético</td><td class="f">TNA = (F_bid / costo de la cartera − 1) × 365 / días</td></tr>
+        <tr><td class="c"><span class="star">★</span> Sensibilidad a la tasa implícita</td><td class="f">ΔF ≈ S × Δtasa × días / 365  (los contratos largos se mueven más)</td></tr>
+        <tr><td class="c">Contratos y margen</td><td class="f">Contratos = nocional / 1.000 USD  ·  margen total = contratos × margen inicial</td></tr>
+      </table></div></div>
+
+      <div class="fx-block"><h2>Tasas, FRA, futuros de tasa y duration</h2><div class="fx-wrap"><table class="fx">
+        <tr><td class="c">Tasa forward (tasas cero continuas)</td><td class="f">r_f = (r₂·T₂ − r₁·T₁) / (T₂ − T₁)</td></tr>
+        <tr><td class="c"><span class="star">★</span> Payoff de un FRA comprado (tomador a tasa fija)</td><td class="f">L · τ · (r_mercado − K)  en T₂<small>Gana si la tasa sube. Si se liquida en T₁, se descuenta un período.</small></td></tr>
+        <tr><td class="c">Valor de un FRA comprado antes de T₁</td><td class="f">V = L · τ · (F − K) · e^(−r₂·T₂)</td></tr>
+        <tr><td class="c"><span class="star">★</span> Futuro de tasa</td><td class="f">Precio = 100 − tasa  ·  comprado gana si la tasa baja<small>DV01 del contrato = nocional × τ × 0,0001 (1 millón a 3 meses: 25 USD por pb).</small></td></tr>
+        <tr><td class="c">Precio de un bono</td><td class="f">P = Σ CFᵢ · e^(−y·tᵢ)</td></tr>
+        <tr><td class="c">Duration</td><td class="f">D = Σ tᵢ · CFᵢ · e^(−y·tᵢ) / P</td></tr>
+        <tr><td class="c">Sensibilidad del bono</td><td class="f">ΔP ≈ −P · D · Δy  ·  DV01 = P · D · 0,0001</td></tr>
+        <tr><td class="c"><span class="star">★</span> Cobertura con FRA</td><td class="f">Nocional H = D · P / τ  (comprar el FRA si el bono pierde con la suba)</td></tr>
+        <tr><td class="c">Cobertura con futuros de tasa</td><td class="f">Contratos = DV01 de la cartera / DV01 del contrato  (vender)</td></tr>
+      </table></div></div>
+
+      <div class="fx-block"><h2>Swaps de tasa</h2><div class="fx-wrap"><table class="fx">
+        <tr><td class="c">Flujo neto de un período (paga fijo)</td><td class="f">N · Δ · (F_i − K)</td></tr>
+        <tr><td class="c"><span class="star">★</span> Tasa swap sin descuento</td><td class="f">S = promedio simple de las forwards</td></tr>
+        <tr><td class="c">Tasa swap con descuento</td><td class="f">S = Σ D(Tᵢ)·F_i / Σ D(Tᵢ)</td></tr>
+        <tr><td class="c">Valor para quien paga fijo</td><td class="f">V = N · A · (S_t − K),  A = Δ · Σ D(t, Tᵢ)<small>Sin descuento, A = cantidad de años que faltan. Para quien recibe fijo: N · A · (K − S_t).</small></td></tr>
+      </table></div></div>
+
+      <div class="fx-block"><h2>CDS y riesgo de crédito</h2><div class="fx-wrap"><table class="fx">
+        <tr><td class="c"><span class="star">★</span> Spread de un CDS</td><td class="f">s = λ · (1 − R) / (1 − λ) ≈ λ · (1 − R)</td></tr>
+        <tr><td class="c">Probabilidad de default implícita en el CDS</td><td class="f">λ = s / (1 − R + s) ≈ s / (1 − R)</td></tr>
+        <tr><td class="c"><span class="star">★</span> Probabilidad de default desde el spread de un bono</td><td class="f">spread = yield riesgoso − yield libre de riesgo ≈ λ · (1 − R)  →  λ ≈ spread / (1 − R)</td></tr>
+        <tr><td class="c">Supervivencia con λ constante por período</td><td class="f">Prob. sobrevivir hasta i = (1 − λ)^i  ·  prob. default en i = λ · (1 − λ)^(i−1)</td></tr>
+        <tr><td class="c">Valor de un CDS cuando cambia el spread (comprador de protección)</td><td class="f">V ≈ N · (s_nuevo − s_pactado) · Σ prob. sobrevivir · descuento</td></tr>
+      </table></div></div>
+
+      <div class="fx-block"><h2>Opciones: payoffs, cotas y paridad</h2><div class="fx-wrap"><table class="fx">
+        <tr><td class="c">Payoffs al vencimiento</td><td class="f">Call: max(S_T − K, 0)  ·  Put: max(K − S_T, 0)<small>Resultado neto = payoff − prima.</small></td></tr>
+        <tr><td class="c">Valor intrínseco y extrínseco</td><td class="f">Intrínseco call: max(S − K, 0)  ·  put: max(K − S, 0)  ·  extrínseco = precio − intrínseco</td></tr>
+        <tr><td class="c"><span class="star">★</span> Cotas del call (sin dividendos)</td><td class="f">max(S − K·e^(−rT), 0) ≤ c ≤ S</td></tr>
+        <tr><td class="c">Cotas del put</td><td class="f">max(K·e^(−rT) − S, 0) ≤ p ≤ K·e^(−rT)  ·  americano: P ≤ K</td></tr>
+        <tr><td class="c">Cota del call con dividendo D en t</td><td class="f">c ≥ S − D·e^(−rt) − K·e^(−rT)</td></tr>
+        <tr><td class="c"><span class="star">★</span> Paridad put-call</td><td class="f">C + K·e^(−rT) = P + S  ·  C − P = S − K·e^(−rT)</td></tr>
+        <tr><td class="c"><span class="star">★</span> Forward implícito en la paridad</td><td class="f">e^(−rT) = (S − C + P) / K  →  F = S / e^(−rT)</td></tr>
+        <tr><td class="c"><span class="star">★</span> Descomposición del extrínseco</td><td class="f">C = (S − K) + P + K(1 − e^(−rT))<br>P = (K − S) + C − K(1 − e^(−rT))<small>Componente A (opcionalidad) ≥ 0. Componente B: + en el call (diferir la compra), − en el put (diferir la venta).</small></td></tr>
+        <tr><td class="c"><span class="star">★</span> Equivalencias</td><td class="f">Call cubierto: S − C = K·e^(−rT) − P
+Put protectivo: S + P = C + K·e^(−rT)
+Short sintético: −S = P − C − K·e^(−rT)
+Call comprado + put vendido = forward long a K</td></tr>
+      </table></div></div>
+
+      <div class="fx-block"><h2>Estrategias</h2><div class="fx-wrap"><table class="fx">
+        <tr><td class="c"><span class="star">★</span> Bear spread con puts</td><td class="f">Comprar put K₂ (alto), vender put K₁ (bajo)  ·  ganancia máx. = (K₂ − K₁) − costo  ·  pérdida máx. = costo</td></tr>
+        <tr><td class="c"><span class="star">★</span> Bear spread con calls</td><td class="f">Vender call K₁ (bajo), comprar call K₂ (alto)  ·  ganancia máx. = crédito  ·  pérdida máx. = (K₂ − K₁) − crédito</td></tr>
+        <tr><td class="c">Bull spread con calls</td><td class="f">Comprar call K₁, vender call K₂  ·  ganancia máx. = (K₂ − K₁) − costo  ·  pérdida máx. = costo</td></tr>
+        <tr><td class="c">Straddle (comprado)</td><td class="f">Call + put mismo K  ·  equilibrios: K ± (primas totales)</td></tr>
+        <tr><td class="c">Strangle (comprado)</td><td class="f">Put K₁ + call K₂ (K₁ &lt; K₂)  ·  equilibrios: K₁ − primas, K₂ + primas</td></tr>
+        <tr><td class="c">Butterfly con calls</td><td class="f">+1 call K₁, −2 calls K₂, +1 call K₃  ·  ganancia máx. en S_T = K₂</td></tr>
+      </table></div></div>
+
+      <div class="fx-block"><h2>Modelo binomial</h2><div class="fx-wrap"><table class="fx">
+        <tr><td class="c">Probabilidad neutral al riesgo</td><td class="f">p = (R − d) / (u − d)  ·  válido si d &lt; R &lt; u<small>Con tasa continua: R = e^(r·Δt).</small></td></tr>
+        <tr><td class="c">Valor en un nodo</td><td class="f">V = [p · V_u + (1 − p) · V_d] / R</td></tr>
+        <tr><td class="c"><span class="star">★</span> Cartera replicante</td><td class="f">Δ = (V_u − V_d) / (S_u − S_d)  ·  B = (V_u − Δ·S_u) / R  ·  V = Δ·S + B</td></tr>
+        <tr><td class="c">Precios de estado</td><td class="f">q_u = p / R  ·  q_d = (1 − p) / R</td></tr>
+        <tr><td class="c">Opción americana</td><td class="f">En cada nodo: max(valor de ejercer ahora, valor de continuar)<small>Prima de ejercicio anticipado = americana − europea.</small></td></tr>
+        <tr><td class="c">u y d a partir de la volatilidad</td><td class="f">u = e^(σ·√Δt)  ·  d = 1/u</td></tr>
+      </table></div></div>
+
+      <div class="fx-block"><h2>Black-Scholes y griegas</h2><div class="fx-wrap"><table class="fx">
+        <tr><td class="c">Call europeo</td><td class="f">c = S·N(d₁) − K·e^(−rT)·N(d₂)</td></tr>
+        <tr><td class="c">Put europeo</td><td class="f">p = K·e^(−rT)·N(−d₂) − S·N(−d₁)</td></tr>
+        <tr><td class="c">d₁ y d₂</td><td class="f">d₁ = [ln(S/K) + (r + σ²/2)·T] / (σ·√T)  ·  d₂ = d₁ − σ·√T</td></tr>
+        <tr><td class="c"><span class="star">★</span> Delta</td><td class="f">Call: N(d₁), entre 0 y 1  ·  Put: N(d₁) − 1, entre −1 y 0  ·  acción: 1  ·  cartera: Σ cantidad × delta</td></tr>
+        <tr><td class="c"><span class="star">★</span> Gamma</td><td class="f">≥ 0 en opciones compradas  ·  máxima cerca del dinero  ·  → 0 muy dentro o muy fuera del dinero  ·  0 en forwards y acciones</td></tr>
+        <tr><td class="c"><span class="star">★</span> Signos de las griegas (opción comprada)</td><td class="f">Call: Δ +, Γ +, θ −, vega +, rho +
+Put:  Δ −, Γ +, θ −*, vega +, rho −<small>*El put europeo muy dentro del dinero puede tener theta positiva.</small></td></tr>
+      </table></div></div>
+    </div>
+  </section>
+
+  <p class="note">Las tarjetas incluyen el material de las Prácticas 4 y 5, los Excel de futuros de dólar, YPF y CDS, y la clase de Análisis técnico. El programa de la materia no lista Análisis técnico: es probable que pese poco en el examen (confianza baja). Las letras de cada opción respetan las del PDF de la guía. Se omitió la opción "No sabe / no contesta". Las preguntas marcadas "Redacción discutible" admiten más de una lectura: la explicación dice cuál es la respuesta esperada y por qué.</p>
+</div>
+
+<script>
+const CARDS=[
+{t:"Futuros",f:"Precio forward: fórmula general",b:["F₀ = S₀ · e^((r + c − q − y) · T)","Suma lo que cuesta mantener el activo (interés r, almacenamiento c). Resta lo que se cobra por tenerlo (dividendos q, tasa extranjera r_f, convenience yield y)."]},
+{t:"Futuros",f:"Valor en t de un forward long pactado a K",b:["V_t = S_t − K · e^(−r(T−t)) = (F_t − K) · e^(−r(T−t))","K se paga en T: siempre se descuenta. Ni S_t − K ni F_t − K sin descontar."]},
+{t:"Futuros",f:"¿Cuánto vale un contrato de futuros al cierre de cada día?",b:["Cero.","La ganancia o pérdida del día ya se transfirió por la liquidación diaria. El precio futuro no es cero; el valor del contrato sí."]},
+{t:"Futuros",f:"Margin call: cuándo salta y cuánto se deposita",b:["Salta si el saldo cae por debajo del margen de mantenimiento. Se repone hasta el margen inicial.","Movimiento que lo dispara = (margen inicial − mantenimiento) / tamaño de la posición. Al long lo perjudica una baja; al short, una suba."]},
+{t:"Futuros",f:"Contango vs backwardation",b:["Contango: r + c > y (curva creciente). Backwardation: y > r + c (curva decreciente).","Una curva en backwardation no implica que el mercado espere una baja del spot: F ≠ E[S_T]."]},
+{t:"Futuros",f:"¿Cuándo prefiere un short estar vendido en futuro y cuándo en forward?",b:["Futuro si el precio baja (cobra las ganancias cada día y las reinvierte). Forward si el precio sube (difiere las pérdidas hasta T).","Con tasas variables: si subyacente y tasa tienen correlación positiva, el futuro cotiza por encima del forward."]},
+{t:"Futuros",f:"Riesgos de un productor que sembró y no hizo ninguna cobertura",b:["Precio, cantidad (clima).","El riesgo de base aparece recién cuando se cubre con un futuro cuyo subyacente, lugar o vencimiento no coinciden con su posición."]},
+{t:"ROFEX",f:"Tasa implícita de un futuro de dólar",b:["Rendimiento del período = F / S − 1","TNA = (F / S − 1) × 365 / días","El comprado gana solo si el dólar sube más que el rendimiento del período (no la TNA)."]},
+{t:"ROFEX",f:"Sintético (de dólar o de Rofex20)",b:["Comprar el subyacente + vender el futuro = colocación a la tasa implícita.","TNA = (bid del futuro / costo de la cartera − 1) × 365 / días. Vendés el futuro: usás el bid.","Si la cartera no replica exactamente al índice, queda riesgo de desacople."]},
+{t:"ROFEX",f:"Suben las tasas implícitas lo mismo en todos los plazos: ¿qué contratos se mueven más?",b:["Los largos.","ΔF ≈ S × Δtasa × días/365: la misma suba de tasa pesa más cuantos más días tiene el contrato."]},
+{t:"Tasas",f:"Tasa forward entre T₁ y T₂ (tasas cero continuas)",b:["r_f = (r₂·T₂ − r₁·T₁) / (T₂ − T₁)"]},
+{t:"Tasas",f:"Comprado un FRA vs comprado un futuro de tasa",b:["Comprado FRA = tomar un préstamo a tasa fija: gana si las tasas suben.","Comprado futuro de tasa (cotiza 100 − tasa) = fijar la tasa de un plazo fijo: gana si las tasas bajan."]},
+{t:"Tasas",f:"Cobertura de duration de un bono con un FRA",b:["Nocional H = D · P / (T₂ − T₁)","El bono pierde si suben las tasas, así que la cobertura tiene que ganar con la suba: comprar el FRA (o vender futuros de tasa)."]},
+{t:"Swaps",f:"Tasa swap (tasa par)",b:["Sin descuento: promedio simple de las tasas forward de cada período.","Con descuento: promedio de las forwards ponderado por los factores de descuento."]},
+{t:"Swaps",f:"Valor de un swap para quien paga fijo",b:["V = N · A · (S_t − K), con A = Δ · Σ D(t, Tᵢ)","Gana si la tasa par sube por encima de la K que paga. Para quien recibe fijo, el signo se invierte."]},
+{t:"Swaps",f:"Empresa con deuda a tasa flotante: riesgo y cobertura",b:["Riesgo de suba de tasa. Entra en un swap como pagadora de tasa fija."]},
+{t:"CDS",f:"Spread de un CDS",b:["S = λ · (1 − R) / (1 − λ) ≈ λ · (1 − R)","Proporcional a la probabilidad de default y a lo que se pierde en default."]},
+{t:"CDS",f:"Probabilidad de default a partir del spread de un bono",b:["Spread ≈ yield del bono riesgoso − yield libre de riesgo ≈ λ · (1 − R)","λ ≈ spread / (1 − R)"]},
+{t:"Paridad",f:"Paridad put-call",b:["C + K · e^(−rT) = P + S","Y todas sus reordenaciones: C − P = S − K·e^(−rT) (call menos put = forward long)."]},
+{t:"Paridad",f:"Equivalencias que salen de la paridad",b:["Call cubierto (S − C) = vender put + prestar PV(K)","Put protectivo (S + P) = comprar call + prestar PV(K)","Short sintético de la acción = comprar put + vender call + endeudarse en PV(K)"]},
+{t:"Paridad",f:"Cota inferior de un call europeo (sin dividendos)",b:["C ≥ max(S − K · e^(−rT), 0)","Si no se cumple: comprar el call, vender la acción en corto y prestar PV(K)."]},
+{t:"Opciones",f:"¿Cuándo conviene ejercer antes del vencimiento?",b:["Call americano sin dividendos: nunca. Vale más venderlo que ejercerlo.","Put americano: puede convenir, porque su valor extrínseco puede ser negativo (el costo de diferir la venta)."]},
+{t:"Estrategias",f:"Payoff máximo de un bear spread",b:["Con puts: comprar el de strike alto y vender el de strike bajo. Máximo neto = (K₂ − K₁) − costo neto.","Con calls: vender el de strike bajo y comprar el de strike alto. Máximo = crédito neto cobrado al armarlo."]},
+{t:"Binomial",f:"Cartera replicante en un nodo",b:["Δ = (C_u − C_d) / (S_u − S_d)","B = (C_u − Δ · S_u) / R  (posición en cash; negativa = deuda)","p = (R − d) / (u − d)"]},
+{t:"Griegas",f:"Delta y gamma en los extremos",b:["Muy fuera del dinero: Δ → 0, Γ → 0. Muy dentro del dinero (call): Δ → 1, Γ → 0.","Gamma es máxima cerca del dinero."]},
+{t:"Griegas",f:"Efecto de una baja de la tasa de interés",b:["Los calls valen menos y los puts valen más.","Un call es diferir una compra (ganás la tasa); un put es diferir una venta (perdés la tasa)."]},
+{t:"Opciones",f:"Cotas superiores de calls y puts",b:["c ≤ S y C ≤ S · P ≤ K (americano) · p ≤ K·e^(−rT) (europeo)","Un call nunca vale más que la acción que da derecho a comprar. Un put nunca vale más que lo máximo que puede pagar (K)."]},
+{t:"Opciones",f:"Cota inferior de un put europeo",b:["p ≥ max(K·e^(−rT) − S, 0)","Si no se cumple: comprar el put, comprar la acción y endeudarse en PV(K)."]},
+{t:"Opciones",f:"Cota inferior de un call si la acción paga un dividendo D",b:["c ≥ S − D·e^(−rt) − K·e^(−rT)","El dividendo lo cobra quien tiene la acción, no quien tiene el call: baja la cota."]},
+{t:"Opciones",f:"Call americano vs europeo sin dividendos",b:["C = c","C ≥ S − K·e^(−rT) > S − K: venderlo siempre vale más que ejercerlo, así que el derecho a ejercer antes no vale nada."]},
+{t:"Paridad",f:"C − P > S − K·e^(−rT): ¿qué hacés?",b:["El call está caro respecto del put: vender el call, comprar el put, comprar la acción y endeudarse en PV(K).","Hoy cobrás la diferencia. En T la cartera vale cero en cualquier escenario. (Práctica 4, Ej. 5: ganancia 1,552.)"]},
+{t:"Paridad",f:"Call y put con strike igual al precio forward",b:["Valen lo mismo: C = P.","Si K = F = S·e^(rT), entonces S − K·e^(−rT) = 0. Si cotizan distinto, hay arbitraje (Práctica 4, Ej. 2)."]},
+{t:"Paridad",f:"Despejar la tasa y el forward desde la paridad",b:["e^(−rT) = (S − C + P) / K  →  F = S·e^(rT) = S·K / (S − C + P)","Práctica 4, Ej. 4: S = 50, K = 60, C = 10, P = 12 → F = 50 × 60/52 = 57,69."]},
+{t:"Binomial",f:"Precios de estado (Arrow-Debreu)",b:["q_u = p / R · q_d = (1 − p) / R","Precio de cualquier derivado = q_u × payoff_u + q_d × payoff_d. Es lo mismo que descontar el valor esperado con p."]},
+{t:"Binomial",f:"¿Cuándo es válido un árbol binomial?",b:["Cuando d < R < u en cada nodo, es decir, 0 < p < 1.","Si no se cumple hay arbitraje (la acción domina al bono o al revés). p puede cambiar de un nodo a otro y el árbol sigue siendo válido."]},
+{t:"Binomial",f:"Opción americana en un árbol",b:["En cada nodo: valor = max(valor de ejercer ahora, valor de esperar).","Prima de ejercicio anticipado = precio americano − precio europeo. Con dividendos, el call americano puede ejercerse justo antes del dividendo."]},
+{t:"Binomial",f:"Delta agregada de una cartera",b:["Δ cartera = Σ cantidad × delta de cada instrumento (la acción tiene delta 1).","Práctica 5: +100 acciones, −100 calls (Δ 0,45), +100 puts (Δ −0,60) → 100 − 45 − 60 = −5."]},
+{t:"CDS",f:"Valor de un CDS después de que se mueve el spread",b:["Comprador de protección: V ≈ N × (s_nuevo − s_pactado) × anualidad riesgosa","Anualidad riesgosa = Σ prob. de sobrevivir hasta i × factor de descuento. Si sube el spread, gana quien compró protección."]},
+{t:"CDS",f:"Probabilidad de default implícita en el spread de un CDS",b:["λ = s / (1 − R + s) ≈ s / (1 − R)","Sale de despejar s = λ(1 − R) / (1 − λ). Con λ constante el spread no depende de la tasa libre de riesgo."]},
+{t:"Futuros",f:"Cobertura de un pasivo en dólares con futuros (DLR)",b:["Comprar dólar futuro por el monto del pasivo. Contratos = nocional / 1.000 USD. Margen total = contratos × margen inicial.","Si el dólar baja, perdés con el futuro pero el pasivo cuesta menos en pesos. Perder con el futuro no significa que la cobertura falló."]},
+{t:"Futuros",f:"Renovar futuros (caso YPF): precio efectivo",b:["Precio efectivo = F₀ + (F₁ − S₁)","F₀ se conoce al invertir. La base al renovar (F₁ − S₁) es desconocida: ese es el riesgo de renovar. YPF: 46,22 + (71,24 − 72,17) = 45,29 USD/barril."]},
+{t:"Futuros",f:"¿Por qué el futuro y el spot no se mueven lo mismo hasta el vencimiento?",b:["Porque el futuro incluye el costo de acarreo (en dólar, la tasa implícita) y ese carry se consume a medida que pasa el tiempo.","Al vencimiento converge: F_T = S_T."]},
+{t:"Análisis técnico",f:"Qué es y qué no es el análisis técnico",b:["Es el estudio de gráficos para evaluar la probabilidad de que la tendencia cambie.","No predice precios. Acumula evidencia para justificar una operación con riesgo limitado."]},
+{t:"Análisis técnico",f:"Tendencia alcista y bajista",b:["Alcista: máximos y mínimos cada vez más altos (higher highs, higher lows).","Bajista: máximos y mínimos cada vez más bajos. Si no hay ninguna de las dos: lateralidad."]},
+{t:"Análisis técnico",f:"Soporte, resistencia y cambio de roles",b:["Soporte: precio donde las compras frenan una baja. Resistencia: donde las ventas frenan una suba.","Una resistencia rota pasa a ser soporte (vendedores atrapados que recompran, compradores que entraron tarde, órdenes límite). Y al revés."]},
+{t:"Análisis técnico",f:"Velas: qué dice cada forma",b:["Cuerpo largo verde de mínimo a máximo: dominan los compradores. Rojo de máximo a mínimo: dominan los vendedores.","Sombra inferior larga tras una baja: se agotan los vendedores. Sombra superior larga tras una suba: se agotan los compradores. Cuerpo chico con sombras parejas: indecisión. Doji: apertura = cierre."]},
+{t:"Análisis técnico",f:"Configuraciones alcistas (tras una baja)",b:["Martillo (sombra inferior ≥ 2 veces el cuerpo), bullish engulfing, morning star, tweezers bottom: el mínimo crea soporte.","Bullish harami: solo agotamiento vendedor, no crea soporte y hay que esperar confirmación."]},
+{t:"Análisis técnico",f:"Configuraciones bajistas (tras una suba)",b:["Shooting star (sombra superior ≥ 2 veces el cuerpo), bearish engulfing, evening star, tweezers top: el máximo crea resistencia.","Bearish harami: agotamiento comprador, no crea resistencia."]},
+{t:"Análisis técnico",f:"Las velas y el contexto",b:["La misma configuración significa cosas distintas según la tendencia previa.","Dan falsos positivos: nunca se usan solas, sino confirmadas con otros indicadores."]},
+{t:"Análisis técnico",f:"Volumen climático: tres lecturas",b:["Agotamiento: mucho volumen y el precio deja de avanzar tras una tendencia larga.","Absorción: mucho volumen en una zona clave y el precio no avanza. Confirmación: ruptura con volumen alto, buen cierre y continuidad."]},
+{t:"Análisis técnico",f:"Ausencia de oferta y de demanda",b:["Ausencia de oferta: vela bajista de rango estrecho y volumen bajo cerca de un soporte. Significativa solo en un contexto de fortaleza.","Ausencia de demanda: vela alcista de rango estrecho y volumen bajo cerca de una resistencia."]}
+];
+
+const Q=[
+{n:1,t:"Binomial",s:"Binomial de dos períodos. Acción hoy $100; sube 9% o baja 16% por período; no paga dividendos; tasa efectiva 3% por período. ¿Cuál describe mejor la posición en cash de la cartera que replica un call europeo con strike $105 a dos períodos?",o:{a:"B0 = −33.24; Bu = −45.05; Bd = 0.00",b:"B0 = −35.52; Bu = −93.30; Bd = 0.00",c:"B0 = −47.49; Bu = −54.48; Bd = 0.00",d:"B0 = −35.52; Bu = −30.24; Bd = −100"},a:"a",e:"Precios a T: 118,81 / 91,56 / 70,56. Payoffs: 13,81 / 0 / 0. Nodo u: Δu = 13,81 / 27,25 = 0,507; Bu = (13,81 − 0,507 × 118,81) / 1,03 = −45,05; Cu = 10,19. Nodo d: todo vence sin valor, Δd = 0 y Bd = 0. Nodo 0: Δ0 = 10,19 / 25 = 0,408; B0 = (10,19 − 0,408 × 109) / 1,03 = −33,24."},
+{n:2,t:"Swaps",s:"Tasas forward trimestrales con capitalización continua: 3 meses 3%, 6 meses 4%, 9 meses 5%, 12 meses 8%. Pagos cada 3 meses, desestimando el efecto tiempo. ¿Cuál es la tasa swap a 1 año?",o:{a:"20%",b:"9%",c:"5%",d:"4.5%"},a:"c",e:"Sin descuento, la tasa swap es el promedio simple de las forwards: (3 + 4 + 5 + 8) / 4 = 5%. La opción a (20%) es la suma sin promediar."},
+{n:3,t:"Opciones",s:"El tenedor de un put americano sobre una acción que no paga dividendos puede decidir ejercerlo antes del vencimiento porque:",o:{a:"La opción está at-the-money y el inversor cree que el precio está en mínimos y va a empezar a subir.",b:"La volatilidad de la acción es muy alta.",c:"El valor extrínseco es positivo y vale más ejercer que vender.",d:"El valor extrínseco es negativo y vale más ejercer que vender."},a:"d",e:"Al ejercer te quedás con el valor intrínseco. Conviene solo si el precio de la opción es menor que su intrínseco, es decir, con valor extrínseco negativo. En un put eso puede pasar porque diferir la venta tiene un costo (la tasa que dejás de ganar sobre K). Con extrínseco positivo, siempre conviene vender la opción en lugar de ejercerla."},
+{n:4,t:"ROFEX",s:"¿Cuáles son los riesgos de armar un sintético con Rofex20 con una cartera reponderada que solo utilice las 8 acciones más líquidas del índice?",o:{a:"Riesgo de que la tasa implícita baje.",b:"Riesgo de que el precio del subyacente baje.",c:"Riesgo de desacople de la cartera teórica vs. la cartera real.",d:"Ninguna es correcta."},a:"c",e:"El sintético fija la tasa al vender el futuro: ni una baja del índice ni de la tasa implícita afectan lo ya pactado. El riesgo que queda es que tu cartera de 8 acciones no se mueva igual que el índice completo contra el que liquida el futuro."},
+{n:5,t:"Binomial",s:"Mismo árbol de la pregunta 1 (S = 100, +9% / −16%, tasa 3% por período, call con K = 105 a dos períodos). ¿Cuáles son los deltas de la cartera replicante?",o:{a:"Δ0 = 0.45; Δu = 1.00; Δd = 0.00",c:"Δ0 = 0.41; Δu = 0.51; Δd = 0.00",d:"Δ0 = 0.42; Δu = 0.53; Δd = 1.00",e:"Δ0 = 0.51; Δu = 0.41; Δd = 0.00"},a:"c",e:"Δu = (13,81 − 0) / (118,81 − 91,56) = 0,507. Δd = 0, porque desde d el call vence sin valor en los dos estados. Δ0 = (10,19 − 0) / (109 − 84) = 0,408. La opción e tiene los mismos números invertidos."},
+{n:6,t:"CDS",s:"¿Cuánto vale la prima de un CDS con probabilidad de default de 10% y recupero estimado de 35%?",o:{a:"2.0000 bps",b:"7.22%",c:"22.5%",e:"35%"},a:"b",e:"S = λ(1 − R) / (1 − λ) = 0,10 × 0,65 / 0,90 = 7,22%. La aproximación λ(1 − R) da 6,5%, que no está entre las opciones: el examen usa la fórmula exacta de la slide."},
+{n:7,t:"Paridad",s:"Un call cubierto es equivalente a:",o:{a:"Un forward short sobre el mismo subyacente, con precio forward igual al strike y mismo vencimiento.",b:"Shortear el activo subyacente.",c:"Un forward long sobre el mismo subyacente, con precio forward igual al strike y mismo vencimiento.",d:"Vender un put (mismo subyacente, strike y vencimiento) y depositar el valor presente del strike."},a:"d",e:"Call cubierto = acción comprada + call vendido = S − C. Por paridad, S − C = K·e^(−rT) − P: vender un put y prestar el valor presente del strike."},
+{n:8,t:"ROFEX",flag:true,s:"Compro un futuro de dólar con tasa implícita TNA 60% y vencimiento en 100 días. Estaré ganador al vencimiento siempre y cuando el subyacente, desde la compra hasta el vencimiento:",o:{a:"Suba 17.4%.",b:"Suba 16.3%.",c:"Se mantenga igual.",e:"Baje 5%."},a:"a",e:"El punto de equilibrio es el rendimiento del período: 60% × 100 / 365 = 16,44%. Ganás si el dólar sube más que eso. De las opciones, la única suba que supera 16,44% es 17,4%. Con 16,3% todavía perdés un poco.",w:"La pregunta no da la respuesta exacta (16,44%): pide reconocer cuál de las subas listadas alcanza para ganar."},
+{n:9,t:"Futuros",s:"Productor que cosecha en 6 meses. Soja spot 320 USD/t; almacenamiento 2% anual; tasa libre de riesgo en dólares 2%; convenience yield 0%; capitalización continua. ¿Precio forward que puede fijar hoy?",o:{a:"328.10",b:"326.46",c:"333.05",d:"307.59"},a:"b",e:"F = 320 · e^((0,02 + 0,02) × 0,5) = 320 · e^(0,02) = 326,46. La c sale de usar plazo de 1 año; la d, de restar el costo de acarreo en lugar de sumarlo."},
+{n:10,t:"Tasas",s:"Posición de 1 millón de bonos a USD 0.99, duration 2 años. Se inmuniza con FRA que vencen en una semana sobre la tasa forward de 3 meses que empieza en una semana. Tasas de todo plazo se mueven en paralelo. ¿Comprar o vender FRA? ¿Tamaño?",o:{a:"Vender FRA; exposición por USD 8.000.000",b:"Comprar FRA; exposición por USD 7.920.000",d:"Comprar FRA; exposición por USD 999.999",e:"Vender FRA; exposición por USD 7.920.000"},a:"b",e:"Valor de la posición: 1.000.000 × 0,99 = 990.000. H = D · P / (T₂ − T₁) = 2 × 990.000 / 0,25 = 7.920.000. Si suben las tasas el bono pierde, y el FRA comprado (tomador a tasa fija) gana. La a usa el valor nominal en lugar del precio."},
+{n:11,t:"Futuros",flag:true,s:"Un inversor está vendido una posición a vencimiento en un derivado. En esta circunstancia preferiría estar vendido un:",o:{a:"Futuro si el precio sube.",b:"Futuro si el precio baja o forward si el precio sube.",d:"Indistinto entre forward o futuro.",e:"Forward si el precio baja."},a:"b",e:"Al short le conviene cobrar sus ganancias cuanto antes (futuro, si el precio baja) y diferir sus pérdidas hasta T (forward, si el precio sube). Con el futuro, las pérdidas se pagan día a día y hay que financiarlas.",w:"La respuesta esperada supone tasa positiva y deja de lado la correlación entre el subyacente y la tasa, que es lo que la teoría usa para comparar precios futuro y forward."},
+{n:12,t:"Griegas",s:"Si un call está deep out of the money:",o:{a:"Su gamma se vuelve negativa.",b:"Su delta se acerca a cero y su gamma se acerca a cero.",c:"Su delta se acerca a cero y su gamma se acerca a uno.",e:"Su delta es igual a 1/2."},a:"b",e:"Muy fuera del dinero el call casi no reacciona al precio (Δ → 0), y esa delta casi no cambia (Γ → 0). La gamma de una opción comprada nunca es negativa, y es máxima cerca del dinero."},
+{n:13,t:"Opciones",s:"Diga cuál es verdadera:",o:{a:"Calls y puts son como seguros: los calls aseguran contra la suba del subyacente; los puts, contra la baja.",b:"Los calls son como seguros (cubren si sube), pero los puts no.",c:"Los puts son como seguros (cubren si baja), pero los calls no.",d:"Calls y puts son como seguros: los calls aseguran contra la baja; los puts, contra la suba."},a:"a",e:"En los dos casos pagás una prima y cobrás solo si ocurre el evento: S_T > K para el call (protege a quien tiene que comprar), S_T < K para el put (protege a quien tiene el activo)."},
+{n:14,t:"Tasas",s:"Para generar una ganancia ante una baja de tasas de interés debería:",o:{a:"Comprar un FRA.",c:"Combinar un long FRA con un short futuro de tasa.",d:"Shortear un FRA.",e:"Shortear un futuro de tasa."},a:"d",e:"El FRA comprado gana con suba de tasas, así que el vendido gana con la baja. El futuro de tasa funciona al revés: el vendido gana con la suba. La c combina dos posiciones que ganan con la suba."},
+{n:15,t:"Griegas",s:"Cartera: un call vendido y un put comprado, europeos, mismo subyacente, strike y vencimiento. ¿Cuál es verdadera?",o:{a:"La delta es −1 y la gamma es 0.",b:"La delta es cercana a 0 y la gamma es indefinida.",c:"La delta es cercana a 0 y la gamma es 1.",d:"La delta es 1 y la gamma es negativa."},a:"a",e:"Por paridad, P − C = K·e^(−rT) − S: es un forward short sintético. Su payoff es lineal en S con pendiente −1, así que delta = −1 y gamma = 0 en todo momento."},
+{n:16,t:"Futuros",s:"Un productor estima 1.100 t dentro de 6 meses. Soja spot 300 USD/t; tasa 2% anual y almacenamiento 1% anual, capitalización semestral. Vende forward 1.100 t y produce 1.000 t. ¿Ingreso total si el spot en 6 meses es 310?",o:{a:"USD 324.500",b:"USD 296.050",d:"USD 313.500",e:"USD 303.950"},a:"e",e:"F = 300 × (1 + 0,01 + 0,005) = 304,50. Físico: 1.000 × 310 = 310.000. Forward: 1.100 × (304,50 − 310) = −6.050. Total: 303.950. Quedó sobrecubierto: vendió 100 t que no produjo."},
+{n:17,t:"Futuros",flag:true,s:"Un productor está sembrando maíz y planifica la cosecha a 6 meses. ¿A qué riesgos se expone si no tomó ninguna acción más que sembrar?",o:{a:"Basis risk, riesgo precio, riesgo clima, riesgo cantidad.",b:"Solo riesgo precio y riesgo clima.",d:"Riesgo precio, riesgo clima, riesgo cantidad, pero no basis risk.",e:"Basis risk, riesgo clima, riesgo cantidad, pero no riesgo precio."},a:"d",e:"El riesgo de base es la diferencia entre el spot de su posición y el futuro usado para cubrirse. Sin cobertura no hay base: tiene riesgo de precio, de clima y de cantidad.",w:"Algunos docentes llaman riesgo de base a la diferencia entre el precio local y el de referencia aun sin cobertura. La lectura del curso (riesgo que aparece al cubrirse) da la d."},
+{n:18,t:"Opciones",s:"Un inversor pone $10.000 en calls at the money sobre XYZ a 2 meses, a $4 por call. La acción vale $100. Espera que llegue a $106 en un mes y liquidar entonces. El retorno esperado es:",o:{a:"Igual al 100%.",b:"No se puede decir sin el precio de la opción dentro de dos meses.",d:"Mayor al 50%.",e:"Igual al 50%."},a:"d",e:"Compra 2.500 calls. Al mes, con S = 106, cada call vale su intrínseco de $6 más el valor tiempo del mes restante, que es positivo. Si vale más de $6, el retorno sobre $4 supera 50%. La e ignora el valor tiempo; la b confunde el momento de salida."},
+{n:19,t:"CDS",s:"Bono alemán a 1 año sin cupón: precio 98, yield 2,041%. Bono italiano a 1 año sin cupón con riesgo de default: precio 92, yield 8,696%. Capitalización simple anual; la tasa libre de riesgo es la misma en toda Europa; recobro 40%. ¿Probabilidad de default de Italia con la aproximación de spread de un período?",o:{a:"0.111",b:"0.034",d:"0.145",e:"0.040"},a:"a",e:"Spread = 8,696% − 2,041% = 6,655%. Con spread ≈ λ(1 − R): λ = 0,06655 / 0,60 = 0,111."},
+{n:20,t:"Estrategias",s:"Put con strike $100 vale $4; put con strike $110 vale $7; europeos, mismo subyacente y vencimiento. ¿Payoff neto máximo de un bear spread con estas opciones?",o:{a:"$3",c:"$7",d:"$10",e:"$5"},a:"c",e:"Bear spread con puts: comprás el de 110 (−7) y vendés el de 100 (+4). Costo neto: 3. Si S_T ≤ 100 cobrás 110 − 100 = 10. Neto máximo: 10 − 3 = 7. La d es el payoff bruto; la a, el costo."},
+{n:21,t:"Swaps",s:"Una empresa tiene deuda a tasa flotante BADLAR. ¿Cuál es su riesgo? ¿Debería ser pagadora de tasa variable o fija?",o:{b:"Riesgo de baja de tasa. Debe pagar tasa variable.",c:"Riesgo de baja de tasa. Debe pagar tasa fija.",d:"Riesgo de suba de tasa. Debe pagar tasa variable.",e:"Riesgo de suba de tasa. Debe pagar tasa fija."},a:"e",e:"Si sube BADLAR, sube su costo financiero. Con un swap en el que paga fijo y recibe BADLAR, lo que recibe compensa lo que paga en su deuda y le queda un costo fijo."},
+{n:22,t:"ROFEX",s:"Si las tasas implícitas de los futuros de dólar aumentan la misma cantidad de puntos básicos en todos los tramos, ¿qué pasa con los precios?",o:{a:"Bajan nominalmente en la misma magnitud.",c:"Se mueven de manera diferencial, los más cortos más sensibles que los largos.",d:"Se mueven de manera diferencial, los más cortos menos sensibles que los largos.",e:"Suben nominalmente en la misma magnitud."},a:"d",e:"F ≈ S × (1 + tasa × días/365), así que ΔF ≈ S × Δtasa × días/365. La misma suba de tasa mueve más a los contratos con más días."},
+{n:23,t:"Paridad",s:"Call y put europeos at the money (S = $100), sin dividendos, a 6 meses. Call $5.56; put $1.64. ¿Precio forward a 6 meses?",o:{b:"104.08",c:"103.32",d:"101.00",e:"107.64"},a:"b",e:"C − P = S − K·e^(−rT): 3,92 = 100 − 100·e^(−rT), entonces e^(−rT) = 0,9608. F = S·e^(rT) = 100 / 0,9608 = 104,08."},
+{n:24,t:"Paridad",s:"Un put protectivo es equivalente a:",o:{a:"Un forward short con precio forward igual al strike y mismo vencimiento.",b:"Comprar un call (mismo subyacente, strike y vencimiento) y endeudarse en el valor presente del strike.",c:"Un forward long con precio forward igual al strike y mismo vencimiento.",e:"Comprar un call (mismo subyacente, strike y vencimiento) y prestar el valor presente del strike."},a:"e",e:"Put protectivo = S + P. Por paridad, S + P = C + K·e^(−rT): comprar el call y prestar (depositar) el valor presente del strike."},
+{n:25,t:"Paridad",s:"Acción a $100. Call europeo at-the-money a 6 meses vale $4. Tasa compuesta continuamente 10%. ¿Cuál es verdadera?",o:{a:"No hay suficiente información.",c:"No hay oportunidad de arbitraje.",d:"Hay arbitraje: comprar el call, shortear la acción y pedir prestado el valor presente del strike.",e:"Hay arbitraje: comprar el call, shortear la acción y prestar el valor presente del strike."},a:"e",e:"Cota inferior: C ≥ S − K·e^(−rT) = 100 − 100·e^(−0,05) = 4,88. El call a 4 está barato. Hoy: −4 (call) + 100 (venta en corto) − 95,12 (préstamo dado) = +0,88. En T, el call y lo prestado cubren la recompra en cualquier escenario."},
+{n:26,t:"ROFEX",s:"¿Cuánto rinde (TNA, base 365) un sintético de Rofex20 si armar la cartera cuesta ARS 107.521 y el futuro a 30 días tiene bid/offer de ARS 111.780 / 112.000?",o:{a:"48.20%",b:"3.96%",d:"58.47%",e:"50.68%"},a:"a",e:"Vendés el futuro al bid: 111.780 / 107.521 − 1 = 3,96% en 30 días. TNA = 3,96% × 365 / 30 = 48,2%. La b es el rendimiento del período; la e, usar el offer."},
+{n:27,t:"Paridad",s:"Se prohíbe la venta en corto de acciones de XZ pero no el trading de calls y puts europeos ni prestar o endeudarse a la tasa libre de riesgo. ¿Qué cartera usaría un trader para shortear sintéticamente la acción? (Mismo strike y vencimiento.)",o:{a:"Comprar un put, shortear un call, pedir prestado el valor presente del precio de ejercicio.",c:"Shortear un put, comprar un call, prestar el valor presente del precio de ejercicio.",d:"Comprar un put, shortear un call, prestar el valor presente del precio de ejercicio.",e:"Shortear un put, shortear un call, pedir prestado el valor presente del precio de ejercicio."},a:"a",e:"De la paridad, S = C − P + K·e^(−rT). Shortear S es tomar el opuesto: −C + P − K·e^(−rT): vender el call, comprar el put y endeudarse en el valor presente del strike. La c es la acción comprada sintética."},
+{n:28,t:"Estrategias",s:"Bear spread con calls: vende 100 calls con K1 = 180 cobrando $1.100 ($11 c/u) y compra 100 calls con K2 = 200 pagando $1.000 ($10 c/u). Europeos, sin costos. ¿Ganancia máxima?",o:{b:"$200",c:"$1.100",d:"$100",e:"$2.000"},a:"d",e:"Cobra un crédito neto de 1.100 − 1.000 = 100. Si S_T ≤ 180, los dos calls vencen sin valor y se queda con los 100. Ese es el máximo. La pérdida máxima es (200 − 180) × 100 − 100 = 1.900."},
+{n:29,t:"Tasas",s:"Estar comprado un futuro de tasa equivale a:",o:{a:"Fijar la tasa de un préstamo.",b:"Fijar la tasa implícita de una opción de compra.",c:"Fijar la tasa de un plazo fijo.",d:"Ninguna es correcta."},a:"c",e:"El futuro de tasa cotiza como 100 − tasa: el comprado gana si la tasa baja, como quien fijó la tasa de una colocación. Fijar la tasa de un préstamo es estar comprado un FRA."},
+{n:30,t:"Griegas",s:"Cartera con posiciones largas en calls y en puts sobre distintos subyacentes. Baja la tasa de interés, todo lo demás constante:",o:{b:"El valor de la cartera cae.",c:"El valor de los calls cae, pero no el de los puts.",d:"El valor de la cartera aumenta.",e:"El valor de los puts cae, pero no el de los calls."},a:"c",e:"Con tasa más baja, diferir la compra (call) rinde menos y diferir la venta (put) cuesta menos: los calls bajan y los puts suben. El efecto sobre la cartera total depende de las cantidades, por eso b y d no se pueden afirmar."}
+];
+
+const TOPICS=["Todos",...new Set([...CARDS.map(c=>c.t),...Q.map(q=>q.t)])];
+const $=id=>document.getElementById(id);
+let mode="cards",topic="Todos",order=CARDS.map((_,i)=>i),pos=0,answers={};
+try{answers=JSON.parse(localStorage.getItem("fos-guia-ans")||"{}")}catch(e){answers={}}
+function save(){try{localStorage.setItem("fos-guia-ans",JSON.stringify(answers))}catch(e){}}
+
+TOPICS.forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t;$("topic").appendChild(o)});
+$("topic").addEventListener("change",e=>{topic=e.target.value;pos=0;renderCards();renderQuiz()});
+
+function setMode(m){mode=m;["cards","quiz","fx"].forEach(k=>{$("tab-"+k).setAttribute("aria-selected",String(m===k));$("view-"+k).hidden=m!==k});
+  $("topic-wrap").hidden=m==="fx"}
+$("tab-cards").onclick=()=>setMode("cards");$("tab-quiz").onclick=()=>setMode("quiz");$("tab-fx").onclick=()=>setMode("fx");
+
+function cardsFiltered(){return order.filter(i=>topic==="Todos"||CARDS[i].t===topic)}
+function renderCards(){
+  const list=cardsFiltered();
+  if(!list.length){$("c-front").textContent="No hay tarjetas de este tema.";$("c-topic").textContent="";$("c-pos").textContent="";$("c-back").hidden=true;$("c-hint").hidden=true;return}
+  pos=(pos+list.length)%list.length;const c=CARDS[list[pos]];
+  $("c-topic").textContent=c.t;$("c-pos").textContent=`${pos+1} / ${list.length}`;$("c-front").textContent=c.f;
+  const b=$("c-back");b.textContent="";c.b.forEach((line,i)=>{const el=document.createElement("div");if(i===0)el.className="formula";el.textContent=line;b.appendChild(el)});
+  b.hidden=true;$("c-hint").hidden=false;
+}
+function flip(){const b=$("c-back");b.hidden=!b.hidden;$("c-hint").hidden=!b.hidden?true:false}
+$("card").addEventListener("click",flip);
+$("card").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}});
+$("next").onclick=()=>{pos++;renderCards()};$("prev").onclick=()=>{pos--;renderCards()};
+$("shuffle").onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}pos=0;renderCards()};
+
+function renderQuiz(){
+  const list=$("q-list");list.textContent="";
+  Q.filter(q=>topic==="Todos"||q.t===topic).forEach(q=>{
+    const box=document.createElement("article");box.className="q";
+    const head=document.createElement("div");head.className="head";
+    const h=document.createElement("h2");h.textContent=`Pregunta ${q.n}`;head.appendChild(h);
+    const tags=document.createElement("div");tags.style.display="flex";tags.style.gap="6px";
+    const tg=document.createElement("span");tg.className="tag";tg.textContent=q.t;tags.appendChild(tg);
+    if(q.flag){const f=document.createElement("span");f.className="tag flag";f.textContent="Redacción discutible";tags.appendChild(f)}
+    head.appendChild(tags);box.appendChild(head);
+    const p=document.createElement("p");p.className="stem";p.textContent=q.s;box.appendChild(p);
+    const opts=document.createElement("div");opts.className="opts";
+    const chosen=answers[q.n];
+    Object.entries(q.o).forEach(([k,v])=>{
+      const b=document.createElement("button");b.className="opt";b.type="button";
+      b.innerHTML="<b></b><span></span>";b.firstChild.textContent=k+")";b.lastChild.textContent=v;
+      if(chosen){b.disabled=true;if(k===q.a)b.classList.add("ok");else if(k===chosen)b.classList.add("bad")}
+      b.onclick=()=>{answers[q.n]=k;save();renderQuiz();updateScore()};
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);
+    const act=document.createElement("div");act.className="actions";
+    if(!chosen){const r=document.createElement("button");r.className="btn";r.textContent="Ver respuesta sin contestar";r.onclick=()=>{answers[q.n]="-";save();renderQuiz();updateScore()};act.appendChild(r)}
+    box.appendChild(act);
+    if(chosen){
+      const ex=document.createElement("div");ex.className="exp";
+      const v=document.createElement("div");v.className="verdict";
+      v.textContent=chosen==="-"?`Respuesta: ${q.a})`:(chosen===q.a?`Correcta: ${q.a})`:`Incorrecta. La respuesta es ${q.a})`);
+      v.style.color=chosen===q.a?"var(--ok)":(chosen==="-"?"var(--fg)":"var(--bad)");
+      const t=document.createElement("div");t.textContent=q.e;ex.appendChild(v);ex.appendChild(t);
+      if(q.w){const w=document.createElement("div");w.className="warn";w.textContent=q.w;ex.appendChild(w)}
+      box.appendChild(ex);
+    }
+    list.appendChild(box);
+  });
+}
+function updateScore(){
+  const done=Object.entries(answers).filter(([n,k])=>k!=="-");
+  const ok=done.filter(([n,k])=>Q.find(q=>q.n==n)?.a===k).length;
+  $("q-score").textContent=`${done.length} respondidas · ${ok} correctas`;
+}
+$("q-reset").onclick=()=>{answers={};save();renderQuiz();updateScore()};
+renderCards();renderQuiz();updateScore();
+</script>

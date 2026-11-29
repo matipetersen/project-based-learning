@@ -1,0 +1,291 @@
+<title>Plan de finales MFIN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una columna tipo term sheet; semanas como bloques, sesiones como filas con fecha en mono y materia como etiqueta de color; las noches de práctica van indentadas bajo su día */
+:root{
+  --bg:#f6f6f4; --surface:#ffffff; --fg:#1d1f22; --muted:#64686e; --line:#dcdcd8; --night:#f0f0f4;
+  --fos:#8a1c2b; --fos-soft:#f3e3e5; --val:#1f5a7a; --val-soft:#e2edf3;
+  --done:#2f6b4f; --today:#fff5d6;
+  --display:"Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", Roboto, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141517; --surface:#1c1e21; --fg:#e8e8e6; --muted:#9a9ea4; --line:#2e3135; --night:#18191c;
+  --fos:#e0707f; --fos-soft:#3a2126; --val:#79b8db; --val-soft:#1d2e38;
+  --done:#7cc9a2; --today:#3a3320; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141517; --surface:#1c1e21; --fg:#e8e8e6; --muted:#9a9ea4; --line:#2e3135; --night:#18191c;
+  --fos:#e0707f; --fos-soft:#3a2126; --val:#79b8db; --val-soft:#1d2e38;
+  --done:#7cc9a2; --today:#3a3320; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header{display:flex;flex-direction:column;gap:12px;border-bottom:3px solid var(--fg);padding-bottom:18px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--muted);max-width:66ch;margin:0}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.subj{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.subj.fos{--c:var(--fos)} .subj.val{--c:var(--val)}
+.subj h2{font-family:var(--display);font-size:18px;margin:0}
+.subj .meta{font-size:13px;color:var(--muted)}
+.nums{display:flex;gap:22px;flex-wrap:wrap}
+.nums div{display:flex;flex-direction:column}
+.nums b{font-family:var(--mono);font-weight:500;font-size:20px;font-variant-numeric:tabular-nums}
+.nums span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);width:0;transition:width .3s}
+.note{font-size:13px;color:var(--muted);margin:0}
+.note.warn{color:var(--fos)}
+.rules{display:flex;flex-direction:column;gap:6px;font-size:14px;margin:0;padding-left:18px}
+section.week{display:flex;flex-direction:column;gap:8px}
+.wk-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.wk-head h2{font-family:var(--display);font-weight:700;font-size:20px;margin:0}
+.wk-head span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.wk-note{font-size:13px;color:var(--muted);margin:0}
+ol.sessions{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+li.s{display:grid;grid-template-columns:28px 92px 1fr;gap:4px 12px;padding:12px 14px;border-top:1px solid var(--line);align-items:start;border-left:4px solid transparent}
+li.s:first-child{border-top:none}
+li.s.fos{border-left-color:var(--fos)} li.s.val{border-left-color:var(--val)}
+li.s.night{background:var(--night);border-top-style:dashed;padding-block:8px}
+li.s.night .topic{font-weight:400;font-size:14px}
+li.s.today{background:var(--today)}
+li.s.done .topic{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--muted)}
+li.ev{display:flex;gap:12px;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font-weight:600}
+li.ev.fos{background:var(--fos-soft)} li.ev.val{background:var(--val-soft)}
+input[type=checkbox]{width:18px;height:18px;margin:3px 0 0;accent-color:var(--done);cursor:pointer}
+input[type=checkbox]:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.date{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);line-height:1.35}
+.date b{color:var(--fg);font-weight:500;display:block}
+li.night .date b{font-weight:400;color:var(--muted)}
+.ev .date{min-width:92px}
+.body{min-width:0;display:flex;flex-direction:column;gap:3px}
+.top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:11px;font-weight:500;padding:1px 6px;border-radius:3px;white-space:nowrap;border:1px solid}
+.tag.fos{color:var(--fos);border-color:var(--fos)} .tag.val{color:var(--val);border-color:var(--val)}
+.topic{font-weight:500}
+.mat{font-size:13px;color:var(--muted)}
+h3{font-family:var(--display);font-size:16px;margin:0 0 6px}
+.cut{font-size:14px;margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+@media (max-width:520px){li.s{grid-template-columns:24px 1fr}.date{grid-column:2}.body{grid-column:2}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">MFIN UTDT · Finales de diciembre 2026</div>
+    <h1>Valuación el 11/12, FOS el 12/12</h1>
+    <p class="sub">Del 1/11 al 11/12: una sesión de contenido por día (de lunes a viernes durante el día, sábado y domingo a la noche) y una hora de práctica las noches de lunes a viernes. El TP de Valuación va por fuera de este plan. Tildá cada sesión cuando la termines.</p>
+    <div class="subjects">
+      <div class="subj val">
+        <h2>Valuación de Empresas</h2>
+        <div class="meta">Final el viernes 11/12: 1 h de teoría a desarrollar y 2 h de casos prácticos</div>
+        <div class="nums"><div><b id="val-done">0</b><span>sesiones</span></div><div><b id="val-left">—</b><span>días</span></div></div>
+        <div class="bar"><i id="val-bar"></i></div>
+      </div>
+      <div class="subj fos">
+        <h2>Futuros, Opciones y Swaps</h2>
+        <div class="meta">Final el sábado 12/12: multiple choice, Parte 1 y Parte 2</div>
+        <div class="nums"><div><b id="fos-done">0</b><span>sesiones</span></div><div><b id="fos-left">—</b><span>días</span></div></div>
+        <div class="bar"><i id="fos-bar"></i></div>
+      </div>
+    </div>
+    <p class="note" id="sync">Conectando para guardar el progreso…</p>
+  </header>
+
+  <section>
+    <h3>Reglas del plan</h3>
+    <ul class="rules">
+      <li>Valuación va al día y FOS arranca de cero, por eso FOS lleva la mayor parte de las horas.</li>
+      <li>Esta semana tiene 4 sesiones de Valuación por el mini-test 4 del 6/11, que puede darte la promoción.</li>
+      <li>Desde el 7/11, FOS va sábado, lunes, martes, miércoles y viernes, y Valuación domingo y jueves. La semana del 23/11, Valuación pasa al viernes por la Clase 6.</li>
+      <li>Las noches de lunes a viernes no tienen material nuevo. Son para rehacer sin mirar el ejercicio del día, tandas de preguntas de multiple choice o cálculo mecánico cronometrado.</li>
+      <li>Del 7 al 10/12, el día es de Valuación y la noche de FOS.</li>
+      <li>Si promocionás Valuación, las sesiones diurnas de Valuación de diciembre pasan a FOS.</li>
+      <li>Si perdés una sesión de contenido, la recuperás en la noche siguiente, en lugar de la práctica.</li>
+    </ul>
+  </section>
+
+  <div id="weeks"></div>
+
+  <section>
+    <h3>Qué queda afuera de FOS</h3>
+    <ul class="cut">
+      <li>Derivados de varianza y VIX.</li>
+      <li>Opciones exóticas y sonrisa de volatilidad: solo 15 minutos de panorama.</li>
+    </ul>
+  </section>
+  <p class="note">Hull = <i>Options, Futures, and Other Derivatives</i>, 9ª ed. global (la del proyecto FOS). Las sesiones de opciones se ajustan a medida que avancen las clases de Rodríguez. Las preguntas de multiple choice de las noches las arma Claude por módulo.</p>
+</div>
+
+<script>
+// Sesiones de contenido: [fecha, materia, tema, material]
+const S=[
+["2026-11-01","FOS","Lección 1: derivados, capitalización, forward, F = S·e^(rT), valor del forward y bandas","Ej: Hull 1.28, 1.26 y 1.32 · Teórica I p1"],
+["2026-11-04","VAL","Sesión de 2 h: Clase 2 (beta por regresión, Blume, bottom-up, Hamada, WACC) y slides de Apple de las Clases 3 y 4 (efecto mix, PP&E, leases)","Recupera el lunes perdido"],
+["2026-11-05","VAL","Sesión de 2 h: 10-K FY2025 de Apple (segmentos, capex, recompras), flujo de fondos rápido y simulacro de mini-test","Preparación del mini-test"],
+["2026-11-06","VAL","Clase 5 (virtual): caso Apple y mini-test 4","Define la promoción"],
+["2026-11-09","FOS","Costo de acarreo, commodities, convenience yield, contango y backwardation","Teórica II p1 sl 5–19"],
+["2026-11-11","FOS","Tasas spot y forward; FRA: payoff y valuación","Ej: Hull 5.12 y 5.20 · Teórica II p2 sl 5–25"],
+["2026-11-15","VAL","Sesión de 2 h: Clase 4 (circularidad con D/E, APV, valor terminal y g implícita), deuda tope por EBITDA y leases consistentes","Recupera el 12/11"],
+["2026-11-16","FOS","Swaps: flujos, tasa par, V = N·A·(S − K), valuación sin descuento","Teórica III p1 sl 3–20"],
+["2026-11-17","FOS","Swaps con descuento; ejercicio de la práctica","sl 21–25 · Práctica 3 Ej. 2"],
+["2026-11-18","FOS","Riesgo de pendiente y convexidad; CDS: mecánica, recupero, spread ≈ λ(1 − R)","Teórica III p1 sl 26–32 · p2 sl 3–17"],
+["2026-11-19","VAL","Rehacer el caso Apple sin mirar la resolución",""],
+["2026-11-20","FOS","CDS: valuación con probabilidades y ejercicios","p2 sl 20–31 · Práctica 3 Ej. 3"],
+["2026-11-21","FOS","Sesión de 2 h: simulacro de la Parte 1 con las preguntas de la guía 2, 4, 6, 8, 9, 10, 11, 14, 16, 17, 19, 21, 22, 26 y 29, cronometradas, y revisión de errores","Guía de examen"],
+["2026-11-22","VAL","Lectura previa de la Clase 6: riesgo país, CRP, EMBI, lambda","Damodaran"],
+["2026-11-23","FOS","Opciones: payoffs, moneyness, valor intrínseco y extrínseco","PDF Parte 2 Clase 1 sl 1–33 · Hull 10"],
+["2026-11-24","FOS","Cotas de arbitraje y paridad put-call","PDF sl 34–57 · Hull 11.1–11.4"],
+["2026-11-25","FOS","Ejercicio anticipado; estrategias I: covered call, protective put, spreads","PDF sl 58–67 · Hull 12.1–12.3"],
+["2026-11-26","FOS","Estrategias II: butterfly, straddle, strangle","Hull 12.3–12.5"],
+["2026-11-27","VAL","Clase 6: mercados emergentes y Argentina","Asistir"],
+["2026-11-28","FOS","Binomial de un período: réplica, delta, valuación neutral al riesgo","Hull 13.1–13.5"],
+["2026-11-29","VAL","Clase 6 a fondo: pesos vs dólares, nominal vs real, inflación y ajuste impositivo",""],
+["2026-11-30","FOS","Binomial de dos períodos, opciones americanas, u y d a partir de σ","Hull 13.6–13.8"],
+["2026-12-01","FOS","Black-Scholes: supuestos, fórmula y cálculo con N(d1) y N(d2)","Hull 15.1–15.8"],
+["2026-12-02","FOS","Volatilidad implícita y efecto de la tasa; ejercicios de paridad y estrategias (la mitad del examen es opciones)","Hull 15.10–15.12 · PDF Parte 2"],
+["2026-12-03","VAL","Banco de preguntas teóricas I: riesgo sistemático, limitaciones de cada método, FCFF vs FCFE vs APV, normalización","Respuesta escrita sin mirar"],
+["2026-12-04","FOS","Griegas: delta, gamma, theta, vega; cobertura delta","Hull 19.1–19.9"],
+["2026-12-05","FOS","Examen viejo de FOS, cronometrado","Campus virtual"],
+["2026-12-06","FOS","Revisión de errores y formulario; panorama de sonrisa de volatilidad y exóticas","Hull 20, 26 (lectura rápida)"],
+["2026-12-07","VAL","Caso práctico cronometrado (estilo Gschwind)","1 h"],
+["2026-12-08","VAL","Banco de preguntas teóricas II y repaso de la Clase 1 (CAPM, CAL)","Leases, Hamada, prima de control, múltiplo de salida, pentágono"],
+["2026-12-09","VAL","Segundo caso práctico cronometrado","1 h"],
+["2026-12-10","VAL","Lista de errores propios y repaso final","Nada nuevo"],
+["2026-12-11","FOS","Repaso liviano del formulario de FOS (a la noche, después del final de Valuación)","Nada nuevo"]
+];
+// Noches de práctica (lunes a viernes). Por defecto, práctica de la materia del día; estas fechas tienen tarea propia.
+const NIGHT_OVERRIDE={
+ "2026-11-06":["FOS","Guía: pregunta 11 · Rehacer sin mirar Hull 1.32 y el ejemplo de margin call; escribir de memoria F = S·e^(rT) y V = S − K·e^(−r(T−t))"],
+ "2026-11-05":["FOS","Lección 2: futuros y márgenes, ejercicio Hull 2.3 (la lección ya está escrita). Recupera el martes perdido"],
+ "2026-11-09":["FOS","Guía: preguntas 4, 8, 9, 22 y 26 (acarreo, futuros de dólar, Rofex20)"],
+ "2026-11-10":["FOS","Rehacer el Ej. 2 de soja sin mirar · Guía: preguntas 16 y 17"],
+ "2026-11-11":["FOS","Rehacer Hull 5.20 sin mirar · Guía: preguntas 14 y 29"],
+ "2026-11-13":["FOS","Rehacer el Ej. 1 de la mesa de trading · Guía: pregunta 10"],
+ "2026-11-16":["FOS","Recupera el 7/11: futuros de moneda, tasa implícita ROFEX y sintético de Rofex20 (Hull 2.8)"],
+ "2026-11-17":["FOS","Recupera el 10/11: cobertura con futuros, Ej. 2 de soja y ratio de mínima varianza"],
+ "2026-11-18":["FOS","Recupera el 13/11: futuros de tasa, bonos, duration y cobertura con FRA (Ej. 1 mesa de trading)"],
+ "2026-11-19":["VAL","Recupera el 8/11: ejercicios de las Clases 3 y 4 (capital de trabajo operativo, capex por capacidad, quebrantos)"],
+ "2026-11-20":["FOS","Recupera el 14/11: Práctica 3 Ej. 1 (GD30, cobertura con futuros de tasa)"],
+ "2026-11-23":["FOS","Guía: preguntas 13 y 18"],
+ "2026-11-24":["FOS","Guía: preguntas 7, 23, 24, 25 y 27 (paridad put-call)"],
+ "2026-11-25":["FOS","Guía: preguntas 3, 20 y 28"],
+ "2026-11-30":["FOS","Guía: preguntas 1 y 5 (cartera replicante en el binomial)"],
+ "2026-12-04":["FOS","Guía: preguntas 12, 15 y 30 (griegas y tasa)"],
+ "2026-11-27":["VAL","Repasar los apuntes de la Clase 6 de hoy y anotar dudas"],
+ "2026-12-07":["FOS","Segundo examen viejo de FOS, primera mitad, cronometrado"],
+ "2026-12-08":["FOS","Segundo examen viejo de FOS, segunda mitad, y revisión de errores"],
+ "2026-12-09":["FOS","Guía de examen completa, las 30 preguntas cronometradas, y revisión de errores"],
+ "2026-12-10":["FOS","Formulario de FOS, 30 minutos. Nada más: mañana rendís Valuación"]
+};
+const NIGHT_DEFAULT={
+ FOS:"Rehacer sin mirar el ejercicio de hoy y una tanda de 10 preguntas de multiple choice de la semana",
+ VAL:"Cálculo mecánico cronometrado sobre el tema de hoy: flujo de fondos, WACC, beta, valor terminal"
+};
+const WEEKS=[
+ {n:1,from:"2026-11-01",to:"2026-11-06",note:"Del lunes 2 al miércoles 4 al mediodía, sin estudio por la contractura. El miércoles y el jueves son de 2 h para llegar al mini-test, y FOS se recupera el jueves a la noche."},
+ {n:2,from:"2026-11-07",to:"2026-11-13",note:"De esta semana se hicieron el 9 y el 11. Lo demás se recupera en las noches de la semana 3."},
+ {n:3,from:"2026-11-14",to:"2026-11-20",note:"Las noches de esta semana llevan contenido nuevo para recuperar lo del 7 al 14/11. Desde el 23/11 las noches vuelven a ser de práctica."},
+ {n:4,from:"2026-11-21",to:"2026-11-27"},
+ {n:5,from:"2026-11-28",to:"2026-12-04"},
+ {n:6,from:"2026-12-05",to:"2026-12-12",note:"Del 7 al 10: día de Valuación y noche de FOS. El 11 rendís Valuación y el 12 FOS."}
+];
+const EVENTS={"2026-12-11":["val","Final de Valuación de Empresas"],"2026-12-12":["fos","Final de FOS"]};
+const DAYS=["dom","lun","mar","mié","jue","vie","sáb"];
+const pad=n=>String(n).padStart(2,"0");
+const dt=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmt=x=>`${DAYS[x.getDay()]} ${pad(x.getDate())}/${pad(x.getMonth()+1)}`;
+const todayKey=(()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`})();
+
+// Lista completa: sesión de contenido y, de lunes a viernes, su noche de práctica
+const ALL=[];
+S.forEach(([d,subj,topic,mat])=>{
+  ALL.push({k:`${d}-${subj}`,d,subj,topic,mat,night:false});
+  const wd=dt(d).getDay();
+  if(wd>=1&&wd<=5&&d!=="2026-12-11"){
+    const o=NIGHT_OVERRIDE[d];const ns=o?o[0]:subj;
+    ALL.push({k:`${d}-${ns}-n`,d,subj:ns,topic:o?o[1]:NIGHT_DEFAULT[ns],mat:"",night:true});
+  }
+});
+let done={};
+
+function evRow(d){const [c,txt]=EVENTS[d];const li=document.createElement("li");li.className="ev "+c;
+  li.innerHTML=`<span class="date"><b>${fmt(dt(d))}</b></span><span></span>`;li.lastChild.textContent=txt;return li}
+
+function build(){
+  const root=document.getElementById("weeks");root.textContent="";
+  WEEKS.forEach(w=>{
+    const rows=ALL.filter(r=>r.d>=w.from&&r.d<=w.to);
+    const nF=rows.filter(r=>r.subj==="FOS").length,nV=rows.length-nF;
+    const sec=document.createElement("section");sec.className="week";
+    const a=dt(w.from),b=dt(w.to);
+    sec.innerHTML=`<div class="wk-head"><h2>Semana ${w.n}</h2><span>${pad(a.getDate())}/${pad(a.getMonth()+1)} – ${pad(b.getDate())}/${pad(b.getMonth()+1)} · Valuación ${nV} h · FOS ${nF} h</span></div>`;
+    if(w.note){const p=document.createElement("p");p.className="wk-note";p.textContent=w.note;sec.appendChild(p)}
+    const ol=document.createElement("ol");ol.className="sessions";
+    rows.forEach(r=>{
+      if(r.d==="2026-12-11")ol.appendChild(evRow(r.d));
+      const x=dt(r.d),wknd=x.getDay()===0||x.getDay()===6,c=r.subj==="FOS"?"fos":"val";
+      const li=document.createElement("li");li.className="s "+c+(r.night?" night":"");
+      li.dataset.k=r.k;li.dataset.d=r.d;li.dataset.subj=r.subj;
+      const id="c-"+r.k;
+      const when=r.night?"noche · práctica":(r.d==="2026-12-11"||wknd?"noche":"día");
+      li.innerHTML=`<input type="checkbox" id="${id}">
+        <label class="date" for="${id}"><b>${fmt(x)}</b>${when}</label>
+        <div class="body"><div class="top"><span class="tag ${c}"></span><span class="topic"></span></div><div class="mat"></div></div>`;
+      li.querySelector("input").setAttribute("aria-label",`${r.night?"Práctica":"Sesión"} ${r.subj} del ${r.d} hecha`);
+      li.querySelector(".tag").textContent=r.subj==="FOS"?"FOS":"Valuación";
+      li.querySelector(".topic").textContent=r.topic;
+      const m=li.querySelector(".mat");if(r.mat)m.textContent=r.mat;else m.remove();
+      li.querySelector("input").addEventListener("change",e=>toggle(r.k,e.target.checked));
+      ol.appendChild(li);
+    });
+    if(w.n===6)ol.appendChild(evRow("2026-12-12"));
+    sec.appendChild(ol);root.appendChild(sec);
+  });
+}
+function render(){
+  const c={FOS:0,VAL:0},t={FOS:0,VAL:0};
+  document.querySelectorAll("li.s").forEach(li=>{
+    const ok=!!done[li.dataset.k],s=li.dataset.subj;t[s]++;if(ok)c[s]++;
+    li.classList.toggle("done",ok);li.classList.toggle("today",li.dataset.d===todayKey);
+    li.querySelector("input").checked=ok;
+  });
+  document.getElementById("fos-done").textContent=`${c.FOS}/${t.FOS}`;
+  document.getElementById("val-done").textContent=`${c.VAL}/${t.VAL}`;
+  document.getElementById("fos-bar").style.width=(c.FOS/t.FOS*100)+"%";
+  document.getElementById("val-bar").style.width=(c.VAL/t.VAL*100)+"%";
+  const days=d=>Math.round((dt(d)-dt(todayKey))/864e5);
+  const f=days("2026-12-12"),v=days("2026-12-11");
+  document.getElementById("fos-left").textContent=f>=0?f:"—";
+  document.getElementById("val-left").textContent=v>=0?v:"—";
+}
+
+/* Guardado: base de datos del artifact si está disponible; si no, este navegador */
+let ref=null,writing=Promise.resolve();
+function local(save){try{if(save)localStorage.setItem("mfin-plan",JSON.stringify(done));else{const v=localStorage.getItem("mfin-plan");if(v)done=JSON.parse(v)}}catch(e){}}
+function toggle(k,v){
+  done={...done};if(v)done[k]=true;else delete done[k];
+  render();local(true);
+  if(ref){const snap={...done};writing=writing.then(()=>ref.set({done:snap})).catch(()=>setSync("No se pudo guardar el último cambio en tu cuenta; quedó en este navegador.",true))}
+}
+function setSync(t,warn){const el=document.getElementById("sync");el.textContent=t;el.classList.toggle("warn",!!warn)}
+
+build();local(false);render();
+(async()=>{
+  const db=window.claude?.use?await window.claude.use("db"):null;
+  if(!db){setSync("El progreso se guarda en este navegador.");return}
+  ref=db.doc("progress/combined");
+  const timer=setTimeout(()=>setSync("Todavía no se pudo leer el progreso guardado; se muestra el de este navegador.",true),10000);
+  ref.onSnapshot(s=>{
+    if(!s.metadata.fromCache){clearTimeout(timer);setSync("El progreso se guarda en tu cuenta y se ve en todos tus dispositivos.")}
+    const body=s.exists?s.data():null;
+    if(body&&body.done&&typeof body.done==="object"){done={...body.done};local(true);render()}
+  },()=>{clearTimeout(timer);setSync("No se pudo conectar al guardado; el progreso queda en este navegador.",true)});
+})();
+</script>

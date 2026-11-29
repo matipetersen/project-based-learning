@@ -1,0 +1,276 @@
+<title>Repaso activo FOS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una columna; arriba el estado por tema, al centro la pregunta con el cuadro de respuesta, abajo la devolución */
+:root{
+  --bg:#f6f6f4; --surface:#ffffff; --fg:#1d1f22; --muted:#64686e; --line:#dcdcd8;
+  --accent:#8a1c2b; --accent-soft:#f3e3e5; --ok:#2f6b4f; --ok-soft:#e3efe8; --mid:#8a6a12; --mid-soft:#f6efd8; --bad:#a3402b; --bad-soft:#f6e4de;
+  --display:"Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", Roboto, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141517; --surface:#1c1e21; --fg:#e8e8e6; --muted:#9a9ea4; --line:#2e3135;
+  --accent:#e0707f; --accent-soft:#3a2126; --ok:#7cc9a2; --ok-soft:#1f3329; --mid:#e0c070; --mid-soft:#38301a; --bad:#e8957f; --bad-soft:#3a2520; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141517; --surface:#1c1e21; --fg:#e8e8e6; --muted:#9a9ea4; --line:#2e3135;
+  --accent:#e0707f; --accent-soft:#3a2126; --ok:#7cc9a2; --ok-soft:#1f3329; --mid:#e0c070; --mid-soft:#38301a; --bad:#e8957f; --bad-soft:#3a2520; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:3px solid var(--accent);padding-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,5vw,36px);line-height:1.08;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:17px;margin:0}
+.sub{color:var(--muted);margin:0;max-width:64ch}
+.note{font-size:13px;color:var(--muted);margin:0}
+.note.warn{color:var(--bad)}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tp{font:inherit;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;color:var(--fg)}
+.tp[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tp b{font-weight:600;font-size:14px}
+.tp span{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meter{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.qbox{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.qmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.prompt{font-family:var(--display);font-weight:700;font-size:clamp(18px,3.2vw,22px);line-height:1.3;text-wrap:balance}
+textarea{width:100%;min-height:130px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);resize:vertical}
+textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+:root[data-theme="dark"] .btn.primary{color:#141517}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#141517}}
+.btn[disabled]{opacity:.5;cursor:default}
+.fb{border-left:4px solid var(--line);padding:6px 0 6px 12px;display:flex;flex-direction:column;gap:6px}
+.fb.s2{border-color:var(--ok)} .fb.s1{border-color:var(--mid)} .fb.s0{border-color:var(--bad)}
+.fb .v{font-weight:600}
+.fb .lbl{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ref{background:var(--accent-soft);border-radius:6px;padding:10px 12px;white-space:pre-wrap}
+.pill{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:3px;border:1px solid}
+.pill.s2{color:var(--ok);border-color:var(--ok)} .pill.s1{color:var(--mid);border-color:var(--mid)} .pill.s0{color:var(--bad);border-color:var(--bad)} .pill.new{color:var(--muted);border-color:var(--line)}
+.weak{display:flex;flex-direction:column;gap:6px;padding:0;margin:0;list-style:none}
+.weak li{display:flex;gap:10px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.weak li span.t{min-width:0}
+.empty{color:var(--muted);font-size:14px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">MFIN UTDT · Futuros, Opciones y Swaps</div>
+    <h1>Repaso activo</h1>
+    <p class="sub">Respondé de memoria y por escrito, sin mirar apuntes. Después Claude corrige tu respuesta contra la de referencia, o la comparás vos. Cada intento queda guardado: en el chat pedile a Claude que lea tu repaso y trabaja con vos sobre lo que falló.</p>
+    <p class="note" id="sync">Conectando para guardar los intentos…</p>
+  </header>
+
+  <section>
+    <h2 style="margin-bottom:8px">Temas</h2>
+    <div class="topics" id="topics"></div>
+  </section>
+
+  <section class="qbox" id="qbox" aria-live="polite">
+    <div class="qmeta"><span id="q-topic"></span><span id="q-status"></span></div>
+    <div class="prompt" id="q-prompt"></div>
+    <label for="answer" class="note">Tu respuesta</label>
+    <textarea id="answer" placeholder="Escribí la respuesta completa, con las cuentas si hay cuentas."></textarea>
+    <div class="row">
+      <button class="btn primary" id="grade">Corregir con Claude</button>
+      <button class="btn" id="reveal">Ver la respuesta y autoevaluarme</button>
+      <button class="btn" id="skip">Otra pregunta</button>
+    </div>
+    <div id="feedback"></div>
+  </section>
+
+  <section>
+    <h2 style="margin-bottom:8px">Para trabajar en el chat</h2>
+    <p class="note" style="margin-bottom:8px">Preguntas cuyo último intento salió mal o a medias.</p>
+    <ul class="weak" id="weak"></ul>
+  </section>
+</div>
+
+<script>
+// [id, tema, pregunta, respuesta de referencia]
+const P=[
+["f1","Forwards","Escribí la fórmula general del precio forward con r, c, q e y, y explicá qué suma y qué resta.","F₀ = S₀·e^((r + c − q − y)·T). Suma lo que cuesta mantener el activo hasta T (interés r, almacenamiento c). Resta lo que se cobra por tenerlo (dividendo q, tasa extranjera r_f, convenience yield y)."],
+["f2","Forwards","¿Cuánto vale en t un forward long pactado a K? Dá las dos formas equivalentes.","V_t = S_t − K·e^(−r(T−t)) = (F_t − K)·e^(−r(T−t)). K se paga en T, así que se descuenta. Errores típicos: S_t − K, o F_t − K sin descontar."],
+["f3","Forwards","S = 80, r = 6% continua, dividendo continuo q = 2%, vencimiento a 9 meses. ¿Cuánto vale F₀?","F₀ = 80·e^((0,06 − 0,02)×0,75) = 80·e^(0,03) = 82,44. Si suma q en lugar de restarlo da 84,95 (error)."],
+["f4","Forwards","El forward de mercado está por encima de S·e^(rT). Describí el arbitraje: qué hacés hoy, qué hacés en T y cuánto ganás.","Forward caro: venderlo. Hoy: tomar prestado S, comprar el activo, vender forward a F (flujo neto 0). En T: entregar el activo, cobrar F, devolver S·e^(rT). Ganancia F − S·e^(rT) sin riesgo."],
+["f5","Forwards","El forward de mercado está por debajo de S·e^(rT). ¿Qué hacés y qué supuesto necesitás?","Forward barato: comprarlo. Hoy: vender el activo en corto (pedirlo prestado y venderlo), invertir S, comprar forward. En T: cobrar S·e^(rT), pagar F, devolver el activo. Ganancia S·e^(rT) − F. Requiere poder vender en corto (o tener el activo)."],
+["f6","Forwards","Oro: se compra a 250 y se vende a 249. Se toma prestado al 6% y se presta al 5,5%, capitalización anual, plazo 1 año. ¿Cuál es la banda de precios forward sin arbitraje?","Límite superior: 250 × 1,06 = 265 (comprar con deuda y vender forward). Límite inferior: 249 × 1,055 = 262,695 (vender el oro propio, invertir y recomprar forward). Banda: 262,695 ≤ F ≤ 265. Con capitalización anual no se usa e^(rT)."],
+["g1","Futuros","Comprás 3 futuros de oro de 100 onzas a 2.000. Margen inicial 8.000 por contrato, mantenimiento 6.000. ¿Por debajo de qué precio hay margin call? Si al día siguiente ajusta a 1.970, ¿cuánto depositás?","Colchón: (8.000 − 6.000) × 3 = 6.000; sobre 300 onzas son 20 USD/oz → margin call por debajo de 1.980. A 1.970 se pierden 9.000: saldo 24.000 − 9.000 = 15.000 < 18.000. Se repone hasta el margen inicial: 9.000."],
+["g2","Futuros","¿Cuánto vale un contrato de futuros al cierre de cada día y por qué? ¿En qué difiere del forward?","Vale cero: la liquidación diaria ya transfirió la ganancia o pérdida. El precio futuro no es cero. El forward acumula valor hasta T: V = (F_t − K)·e^(−r(T−t))."],
+["g3","Futuros","Estás vendido. ¿Cuándo preferís que tu posición sea un futuro y cuándo un forward?","Futuro si el precio baja: cobra las ganancias cada día y las reinvierte. Forward si el precio sube: difiere las pérdidas hasta T en lugar de pagarlas día a día."],
+["g4","Futuros","Una empresa tiene un pasivo en dólares e ingresos en pesos. ¿Qué posición toma en futuros de dólar? Si el dólar baja y pierde con el futuro, ¿falló la cobertura?","Compra dólar futuro por el monto del pasivo (contratos = nocional / 1.000). Si el dólar baja pierde con el futuro, pero el pasivo cuesta menos en pesos: el resultado conjunto queda fijado. Perder con el futuro no significa que la cobertura falló."],
+["g5","Futuros","YPF vende un futuro a un año a F₀ = 46,22 y al año lo renueva: spot S₁ = 72,17 y nuevo futuro F₁ = 71,24. ¿Cuál es el precio efectivo de venta? ¿Qué parte era desconocida al invertir?","Precio efectivo = F₀ + (F₁ − S₁) = 46,22 + (71,24 − 72,17) = 45,29 USD/barril. F₀ se conocía al invertir. La base al renovar (F₁ − S₁ = −0,93) era desconocida: es el riesgo de renovar."],
+["g6","Futuros","Un commodity tiene spot 70 y futuro a 1 año de 68. Tasa 5% y almacenamiento 2%, ambos continuos. ¿Cuál es el convenience yield implícito?","De F = S·e^((r + c − y)T): y = r + c − ln(F/S)/T = 0,07 − ln(68/70) = 0,07 + 0,029 = 9,90%."],
+["g7","Futuros","¿Qué relación entre r, c e y produce backwardation? ¿Significa que el mercado espera una baja del spot?","Backwardation si y > r + c (futuros por debajo del spot, curva decreciente). No implica que se espere una baja: refleja inventarios bajos y convenience yield alto. En general F ≠ E[S_T]."],
+["h1","ROFEX","Dólar spot 1.200, futuro a 90 días 1.260. ¿Cuál es la TNA implícita? ¿Cuánto tiene que subir el dólar para que gane el comprador? Si termina en 1.250, ¿cuánto gana o pierde por contrato de 1.000 USD?","Rendimiento 1.260/1.200 − 1 = 5% en 90 días; TNA = 5% × 365/90 = 20,28%. El comprador gana solo si el dólar sube más de 5% (por encima de 1.260). A 1.250: (1.250 − 1.260) × 1.000 = −10.000 ARS."],
+["h2","ROFEX","Armás un sintético de Rofex20: la cartera cuesta 50.000 y el futuro a 30 días cotiza 51.000 / 51.100. ¿Qué TNA obtenés?","Vendés el futuro al bid (51.000): 51.000/50.000 − 1 = 2% en 30 días. TNA = 2% × 365/30 = 24,33%."],
+["h3","ROFEX","¿Qué riesgo tiene un sintético de Rofex20 armado solo con las acciones más líquidas del índice?","Riesgo de desacople: la cartera parcial no replica al índice contra el que liquida el futuro. La tasa queda fijada al vender el futuro, así que ni una baja del índice ni de la tasa implícita afectan."],
+["h4","ROFEX","Si las tasas implícitas de los futuros de dólar suben lo mismo en todos los plazos, ¿qué contratos se mueven más y por qué?","Los largos: ΔF ≈ S × Δtasa × días/365. La misma suba de tasa se aplica sobre más días."],
+["i1","Tasas","Tasas cero continuas: 4% a 1 año, 5% a 2 años, 5,5% a 3 años. ¿Cuáles son las tasas forward del año 2 y del año 3?","r_f(1,2) = (0,05×2 − 0,04×1)/1 = 6%. r_f(2,3) = (0,055×3 − 0,05×2)/1 = 6,5%."],
+["i2","Tasas","Comprado un FRA y comprado un futuro de tasa: ¿cada uno gana con suba o con baja de tasas? ¿A qué equivale cada uno?","FRA comprado = tomar un préstamo a tasa fija: gana si las tasas suben. Futuro de tasa comprado (cotiza 100 − tasa) = fijar la tasa de un plazo fijo: gana si las tasas bajan."],
+["i3","Tasas","Tenés 1 millón de bonos a 0,99 con duration 2. Querés inmunizar con un FRA sobre una tasa de 3 meses. ¿Comprás o vendés el FRA y por qué nocional?","H = D·P/(T₂ − T₁) = 2 × 990.000 / 0,25 = 7.920.000. Comprar el FRA: si suben las tasas el bono pierde y el FRA comprado gana."],
+["j1","Swaps","¿Cómo se calcula la tasa swap sin descuento y con descuento?","Sin descuento: promedio simple de las tasas forward de cada período. Con descuento: promedio de las forwards ponderado por los factores de descuento, S = Σ D·F / Σ D."],
+["j2","Swaps","Escribí el valor de un swap para quien paga fijo y explicá cuándo gana.","V = N·A·(S_t − K), con A = Δ·Σ D(t,Tᵢ). Gana si la tasa par de mercado sube por encima de la K que paga. Para quien recibe fijo el signo se invierte."],
+["j3","Swaps","Una empresa tiene deuda a tasa BADLAR. ¿Cuál es su riesgo y qué swap toma?","Riesgo de suba de tasa. Entra en un swap pagando tasa fija y recibiendo BADLAR: lo que recibe compensa lo que paga en la deuda y le queda un costo fijo."],
+["j4","Swaps","Forwards trimestrales en 2%. Entrás a un swap a 1 año por 100 millones recibiendo fijo al 2%. Al día siguiente las forwards pasan a 1,5% / 2% / 2,5% / 3%. ¿Nueva tasa swap y valor de tu posición, sin descuento?","Nueva tasa swap = (1,5 + 2 + 2,5 + 3)/4 = 2,25%. Receptor de fijo: V = N × 1 × (K − S) = 100.000.000 × (2% − 2,25%) = −250.000. La curva se empinó, la tasa par subió y quien recibe fijo pierde."],
+["k1","CDS","Fórmula del spread de un CDS. Calculalo con probabilidad de default 10% y recupero 35%.","S = λ(1 − R)/(1 − λ) ≈ λ(1 − R). Con λ = 10% y R = 35%: 0,10 × 0,65 / 0,90 = 7,22% (aproximado: 6,5%)."],
+["k2","CDS","Bono riesgoso a 1 año con yield 8,696%, bono libre de riesgo con yield 2,041%, recupero 40%. ¿Probabilidad de default implícita (aproximación de un período)?","Spread = 6,655%. λ ≈ spread/(1 − R) = 0,06655/0,6 = 0,111."],
+["k3","CDS","Compraste protección con un CDS a 5 años y al día siguiente el spread sube 10 pb. ¿Ganaste o perdiste? ¿Cómo estimás el valor si N = 10 millones y la anualidad riesgosa es 4,19?","Ganaste: tenés protección a un precio menor que el de mercado. V ≈ N × Δs × anualidad riesgosa = 10.000.000 × 0,001 × 4,19 ≈ 41.900."],
+["l1","Paridad","Escribí la paridad put-call y derivá a qué equivalen un call cubierto, un put protectivo y una venta en corto sintética de la acción.","C + K·e^(−rT) = P + S. Call cubierto: S − C = K·e^(−rT) − P (vender put y prestar PV(K)). Put protectivo: S + P = C + K·e^(−rT) (comprar call y prestar PV(K)). Short sintético: −S = P − C − K·e^(−rT) (comprar put, vender call, endeudarse en PV(K))."],
+["l2","Paridad","Acción a 100, call europeo at the money a 6 meses a 4, tasa continua 10%. ¿Hay arbitraje? Si lo hay, ¿cómo lo armás?","Cota inferior: S − K·e^(−rT) = 100 − 95,12 = 4,88 > 4. El call está barato: comprar el call, vender la acción en corto y prestar 95,12. Hoy: −4 + 100 − 95,12 = +0,88, y en T la posición no pierde."],
+["l3","Paridad","S = 100, call y put at the money a 6 meses: call 5,56 y put 1,64, sin dividendos. ¿Cuál es el precio forward a 6 meses?","C − P = S − K·e^(−rT): 3,92 = 100 − 100·e^(−rT) → e^(−rT) = 0,9608. F = S·e^(rT) = 100/0,9608 = 104,08."],
+["l4","Opciones","¿Conviene ejercer antes del vencimiento un call americano sin dividendos? ¿Y un put americano? ¿Por qué?","Call: nunca. C ≥ S − K·e^(−rT) > S − K, así que venderlo vale más que ejercerlo y C = c. Put: puede convenir, porque su valor extrínseco puede ser negativo (el costo de diferir la venta, K − K·e^(−rT), juega en contra)."],
+["l5","Paridad","S = 60, K = 60, T = 3 meses, r = 3%, call 5 y put 3, sin dividendos. ¿Hay arbitraje? ¿Cómo y cuánto ganás?","C − P = 2, pero S − K·e^(−rT) = 60 − 59,552 = 0,448. El call está caro respecto del put: vender el call, comprar el put, comprar la acción y endeudarse 59,552. Hoy: 5 − 3 − 60 + 59,552 = +1,552. En T la cartera vale 0 en cualquier escenario."],
+["l6","Opciones","Escribí las cotas superiores e inferiores de calls y puts europeos sin dividendos.","max(S − K·e^(−rT), 0) ≤ c ≤ S. max(K·e^(−rT) − S, 0) ≤ p ≤ K·e^(−rT) (americano: P ≤ K)."],
+["l7","Opciones","¿Qué es el valor intrínseco y el valor extrínseco de una opción? ¿Cuáles son los dos componentes del extrínseco de un call y de un put?","Intrínseco: lo que se cobra si se ejerce ya (max(S − K, 0) o max(K − S, 0)). Extrínseco: precio menos intrínseco. Componente A: valor de la opcionalidad (siempre ≥ 0, crece con la volatilidad). Componente B: para el call, beneficio de diferir la compra (≥ 0, crece con r); para el put, costo de diferir la venta (≤ 0)."],
+["m1","Estrategias","Put con strike 100 a 4 y put con strike 110 a 7. Armás un bear spread. ¿Qué comprás y qué vendés? ¿Ganancia neta máxima y pérdida máxima?","Comprar el put 110 (−7) y vender el put 100 (+4): costo neto 3. Si S_T ≤ 100 cobrás 10: ganancia neta máxima 7. Si S_T ≥ 110 ambos vencen sin valor: pérdida máxima 3."],
+["m2","Estrategias","Bear spread con calls: vendés 100 calls con strike 180 a 11 y comprás 100 calls con strike 200 a 10. ¿Ganancia máxima y pérdida máxima?","Crédito neto: 1.100 − 1.000 = 100, que es la ganancia máxima (S_T ≤ 180). Pérdida máxima: (200 − 180) × 100 − 100 = 1.900 (S_T ≥ 200)."],
+["m3","Estrategias","¿Qué es un straddle y qué es un strangle? ¿A qué apuesta quien los compra?","Straddle: comprar call y put con el mismo strike. Strangle: comprar un put con strike bajo y un call con strike alto (más barato, necesita un movimiento mayor). Quien los compra apuesta a un movimiento grande en cualquier dirección (más volatilidad)."],
+["n1","Binomial","S = 100, u = 1,1, d = 0,9, R = 1,05, call con K = 100 a un período. Calculá Δ, B, el precio del call y la probabilidad neutral al riesgo.","Cu = 10, Cd = 0. Δ = 10/20 = 0,5. B = (10 − 0,5 × 110)/1,05 = −42,86. C = 0,5 × 100 − 42,86 = 7,14. p = (1,05 − 0,9)/0,2 = 0,75; C = 0,75 × 10 / 1,05 = 7,14."],
+["n2","Binomial","¿Cuándo es válido un árbol binomial? ¿Qué son los precios de estado y cómo se calculan?","Válido si d < R < u en cada nodo (0 < p < 1); si no, hay arbitraje. p puede cambiar entre nodos. Precios de estado: q_u = p/R y q_d = (1 − p)/R; el precio de un derivado es q_u × payoff_u + q_d × payoff_d."],
+["n3","Binomial","¿Cómo se valúa una opción americana en un árbol? ¿Qué es la prima de ejercicio anticipado?","En cada nodo, el valor es el máximo entre ejercer ahora y el valor de esperar (valor esperado neutral al riesgo descontado). Prima de ejercicio anticipado = precio americano − precio europeo."],
+["n4","Binomial","Tenés 100 acciones compradas, 100 calls vendidos con delta 0,45 y 100 puts comprados con delta −0,60. ¿Cuál es la delta de la cartera?","100 × 1 − 100 × 0,45 + 100 × (−0,60) = 100 − 45 − 60 = −5."],
+["o1","Griegas","¿Qué pasa con delta y gamma de un call muy fuera del dinero? ¿Y con una cartera de call vendido más put comprado (mismo strike y vencimiento)?","Muy fuera del dinero: Δ → 0 y Γ → 0. Call vendido + put comprado = forward short sintético: Δ = −1 y Γ = 0."],
+["o2","Griegas","Baja la tasa de interés y todo lo demás queda igual. ¿Qué pasa con el valor de los calls y de los puts?","Los calls bajan (diferir la compra rinde menos) y los puts suben (diferir la venta cuesta menos). El efecto sobre una cartera de ambos depende de las cantidades."],
+["p1","Análisis técnico","¿Qué son el soporte y la resistencia? ¿Por qué una resistencia rota se convierte en soporte?","Soporte: nivel donde las compras frenan una baja. Resistencia: donde las ventas frenan una suba. Una resistencia rota pasa a ser soporte porque los vendedores atrapados recompran al volver el precio, los que entraron tarde esperan ese retroceso y hay órdenes límite en ese nivel."],
+["p2","Análisis técnico","Describí el martillo y la shooting star. ¿El harami genera soporte o resistencia?","Martillo: tras una baja, cuerpo chico y sombra inferior de al menos dos veces el cuerpo; el mínimo crea soporte. Shooting star: tras una suba, sombra superior de al menos dos veces el cuerpo; el máximo crea resistencia. El harami solo indica agotamiento: no genera soporte ni resistencia y requiere confirmación."],
+["p3","Análisis técnico","¿Qué es el volumen climático y cuáles son sus tres lecturas posibles?","Volumen muy superior al promedio reciente. Agotamiento: tras una tendencia larga el precio deja de avanzar. Absorción: mucho volumen en una zona clave y el precio no avanza. Confirmación: ruptura con volumen alto, buen cierre y continuidad."]
+];
+const TOPICS=[...new Set(P.map(p=>p[1]))];
+const $=id=>document.getElementById(id);
+let attempts=[],col=null,sample=null,topic=null,cur=null,busy=false;
+
+/* Último intento por pregunta y cuándo vuelve a tocar */
+function lastBy(){const m={};attempts.forEach(a=>{if(!m[a.pid]||a.at>m[a.pid].at)m[a.pid]=a});return m}
+const DAY=864e5;
+function dueAt(a){if(!a)return 0;return a.at+(a.score===2?3*DAY:a.score===1?DAY:0)}
+function pick(){
+  const last=lastBy(),now=Date.now();
+  const pool=P.filter(p=>!topic||p[1]===topic);
+  const due=pool.filter(p=>dueAt(last[p[0]])<=now);
+  const list=due.length?due:pool;
+  // primero lo que salió mal, después lo nuevo, después lo demás
+  const rank=p=>{const a=last[p[0]];return !a?1:a.score===0?0:a.score===1?2:3};
+  const minR=Math.min(...list.map(rank));
+  const best=list.filter(p=>rank(p)===minR&&(!cur||p[0]!==cur[0]||list.length===1));
+  const c=best.length?best:list;
+  return c[Math.floor(Math.random()*c.length)];
+}
+function show(p){
+  cur=p;$("q-topic").textContent=p[1];$("q-prompt").textContent=p[2];
+  const a=lastBy()[p[0]];
+  $("q-status").textContent=a?`Último intento: ${["mal","a medias","bien"][a.score]}`:"Primera vez";
+  $("answer").value="";$("feedback").textContent="";
+  $("grade").disabled=!sample;$("reveal").disabled=false;$("answer").disabled=false;
+}
+function renderTopics(){
+  const last=lastBy(),box=$("topics");box.textContent="";
+  [null,...TOPICS].forEach(t=>{
+    const ps=P.filter(p=>!t||p[1]===t);
+    const tried=ps.filter(p=>last[p[0]]);
+    const pts=tried.reduce((s,p)=>s+last[p[0]].score,0);
+    const pct=ps.length?pts/(2*ps.length):0;
+    const b=document.createElement("button");b.className="tp";b.type="button";b.setAttribute("aria-pressed",String(topic===t));
+    b.innerHTML="<b></b><span></span><div class='meter'><i></i></div>";
+    b.querySelector("b").textContent=t||"Todos los temas";
+    b.querySelector("span").textContent=`${tried.length}/${ps.length} vistas · ${Math.round(pct*100)}%`;
+    b.querySelector("i").style.width=(pct*100)+"%";
+    b.onclick=()=>{topic=t;renderTopics();show(pick())};
+    box.appendChild(b);
+  });
+}
+function renderWeak(){
+  const last=lastBy(),ul=$("weak");ul.textContent="";
+  const w=P.filter(p=>last[p[0]]&&last[p[0]].score<2);
+  if(!w.length){const li=document.createElement("li");li.className="empty";li.textContent="Todavía no hay preguntas falladas.";ul.appendChild(li);return}
+  w.forEach(p=>{const a=last[p[0]];const li=document.createElement("li");
+    li.innerHTML="<span class='pill'></span><span class='t'></span>";
+    li.firstChild.className="pill s"+a.score;li.firstChild.textContent=["mal","a medias"][a.score];
+    li.lastChild.textContent=`${p[1]}: ${p[2]}`;ul.appendChild(li)});
+}
+function renderAll(){renderTopics();renderWeak()}
+
+function showFeedback(score,parts,p){
+  const fb=document.createElement("div");fb.className="fb s"+score;
+  const v=document.createElement("div");v.className="v";v.textContent=["Incorrecta","A medias","Correcta"][score];fb.appendChild(v);
+  parts.forEach(([lbl,txt])=>{if(!txt)return;const l=document.createElement("div");l.className="lbl";l.textContent=lbl;const t=document.createElement("div");t.textContent=txt;fb.appendChild(l);fb.appendChild(t)});
+  const l=document.createElement("div");l.className="lbl";l.textContent="Respuesta de referencia";const r=document.createElement("div");r.className="ref";r.textContent=p[3];
+  fb.appendChild(l);fb.appendChild(r);
+  const nx=document.createElement("button");nx.className="btn";nx.textContent="Siguiente pregunta";nx.style.alignSelf="flex-start";nx.onclick=()=>show(pick());fb.appendChild(nx);
+  const box=$("feedback");box.textContent="";box.appendChild(fb);
+}
+let writing=Promise.resolve();
+function record(p,answer,score,fb,by){
+  const rec={pid:p[0],topic:p[1],prompt:p[2],answer,score,feedback:fb,by,at:Date.now()};
+  attempts=[...attempts,rec];renderAll();
+  if(col){writing=writing.then(()=>col.add(rec)).catch(e=>setSync(e&&e.code==="quota_exceeded"?"Se llenó el espacio de intentos: pedile a Claude que limpie los viejos.":"No se pudo guardar el último intento en tu cuenta.",true))}
+}
+
+$("grade").onclick=async()=>{
+  if(busy||!cur||!sample)return;const p=cur,ans=$("answer").value.trim();
+  if(!ans){$("feedback").textContent="Escribí una respuesta antes de corregir. Si no la sabés, usá «Ver la respuesta y autoevaluarme».";return}
+  busy=true;$("grade").disabled=true;$("reveal").disabled=true;$("answer").disabled=true;
+  $("feedback").textContent="Claude está corrigiendo…";
+  const prompt=`Sos corrector de un examen de la materia Futuros, Opciones y Swaps (Maestría en Finanzas, UTDT). Corregí la respuesta del alumno comparándola con la respuesta de referencia.
+
+Pregunta: ${p[2]}
+
+Respuesta de referencia: ${p[3]}
+
+Respuesta del alumno: ${ans}
+
+Criterio: score 2 si es completa y correcta (aceptá formulaciones equivalentes y diferencias de redondeo menores al 1%); score 1 si la idea central está bien pero falta una parte, hay un error de cálculo menor o un paso sin justificar; score 0 si es incorrecta, confunde el concepto o está vacía. Sé estricto con signos, con la convención de capitalización y con qué se descuenta.
+
+Respondé solo con un objeto JSON, sin texto alrededor, con esta forma: {"score":0,"bien":"","falta":"","error":""}. En español, registro profesional, sin cortesías. "bien": qué está correcto (una frase, o vacío). "falta": qué faltó (una frase, o vacío). "error": el error conceptual o de cálculo concreto, si lo hay (una o dos frases, o vacío).`;
+  try{
+    const r=await sample.json(prompt,{modelTier:"quick",cache:false});
+    const score=[0,1,2].includes(r&&r.score)?r.score:0;
+    const fb={bien:String(r.bien||""),falta:String(r.falta||""),error:String(r.error||"")};
+    showFeedback(score,[["Qué estuvo bien",fb.bien],["Qué faltó",fb.falta],["Error",fb.error]],p);
+    record(p,ans,score,fb,"claude");
+  }catch(e){
+    const msg=e&&e.code==="not_granted"?"No se dio permiso para que Claude corrija. Usá la autoevaluación.":e&&e.code==="rate_limited"?"Claude no está disponible ahora (límite de uso). Usá la autoevaluación.":"No se pudo corregir con Claude. Usá la autoevaluación.";
+    if(e&&e.code==="not_granted"){sample=null}
+    $("feedback").textContent=msg;$("reveal").disabled=false;$("answer").disabled=false;$("grade").disabled=!sample;
+  }finally{busy=false}
+};
+$("reveal").onclick=()=>{
+  if(!cur)return;const p=cur,ans=$("answer").value.trim();
+  $("grade").disabled=true;$("reveal").disabled=true;$("answer").disabled=true;
+  const box=$("feedback");box.textContent="";
+  const fb=document.createElement("div");fb.className="fb";
+  const l=document.createElement("div");l.className="lbl";l.textContent="Respuesta de referencia";
+  const r=document.createElement("div");r.className="ref";r.textContent=p[3];
+  const q=document.createElement("div");q.className="v";q.textContent="¿Cómo te fue?";
+  const row=document.createElement("div");row.className="row";
+  [["No la sabía",0],["A medias",1],["La sabía",2]].forEach(([t,s])=>{const b=document.createElement("button");b.className="btn";b.textContent=t;
+    b.onclick=()=>{record(p,ans,s,{bien:"",falta:"",error:""},"self");showFeedback(s,[],p)};row.appendChild(b)});
+  fb.appendChild(l);fb.appendChild(r);fb.appendChild(q);fb.appendChild(row);box.appendChild(fb);
+};
+$("skip").onclick=()=>show(pick());
+function setSync(t,warn){const el=$("sync");el.textContent=t;el.classList.toggle("warn",!!warn)}
+
+renderAll();show(pick());
+(async()=>{
+  const use=window.claude?.use;
+  const [db,s]=await Promise.all([use?window.claude.use("db"):null,use?window.claude.use("sample"):null]);
+  sample=s;$("grade").disabled=!sample||busy;
+  if(!sample)$("grade").title="La corrección con Claude no está disponible en esta vista";
+  if(!db){setSync("No se pueden guardar los intentos en esta vista: se pierden al cerrar la página.",true);return}
+  col=db.collection("attempts");
+  const timer=setTimeout(()=>setSync("Todavía no se pudieron leer los intentos guardados.",true),10000);
+  col.onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(timer);setSync("Los intentos se guardan en tu cuenta. En el chat, pedile a Claude que lea tu repaso.")}
+    attempts=snap.docs.map(d=>d.data()).filter(a=>a&&a.pid);renderAll();
+    if(cur&&!$("feedback").textContent){const a=lastBy()[cur[0]];$("q-status").textContent=a?`Último intento: ${["mal","a medias","bien"][a.score]}`:"Primera vez"}
+  },()=>{clearTimeout(timer);setSync("No se pudo conectar al guardado de intentos.",true)});
+})();
+</script>
