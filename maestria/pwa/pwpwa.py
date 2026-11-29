@@ -1,0 +1,73 @@
+# Web app (PWA) servida por HTTP, con emulación de iPhone: lanzador, guardado local, respaldo, sin conexión.
+import os,sys,json,threading,functools,http.server
+from playwright.sync_api import sync_playwright
+DOCS=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),"docs")
+BACKUP=sys.argv[1] if len(sys.argv)>1 else None
+srv=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=DOCS))
+srv.RequestHandlerClass.log_message=lambda *a:None;threading.Thread(target=srv.serve_forever,daemon=True).start()
+URL=f"http://127.0.0.1:{srv.server_address[1]}/";errs=[];ok=0
+def chk(n,c,x=""):
+    global ok
+    if c:ok+=1
+    else:errs.append(n+" → "+str(x))
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    for name,kw in (("iPhone",dict(**p.devices["iPhone 13"])),("desktop",dict(viewport={'width':1000,'height':850}))):
+        ctx=b.new_context(timezone_id="America/Argentina/Buenos_Aires",accept_downloads=True,**kw);pg=ctx.new_page()
+        pg.on("pageerror",lambda x:errs.append(f"JS {name} {x}"));pg.on("requestfailed",lambda r:print("FAILED",name,r.url[:90],r.failure));pg.on("console",lambda m:errs.append(f"console {name} {m.text}") if m.type=="error" else None)
+        W=pg.viewport_size["width"]
+        pg.goto(URL);pg.wait_for_timeout(600)
+        chk(f"{name} lanzador",pg.locator("a.subj").count()==2)
+        chk(f"{name} cuenta regresiva",pg.inner_text("#c-val .n strong").strip().isdigit(),pg.inner_text("#c-val .n strong"))
+        chk(f"{name} manifest",pg.evaluate("fetch('manifest.webmanifest').then(r=>r.json()).then(j=>j.display)")=="standalone")
+        pg.wait_for_function("navigator.serviceWorker&&navigator.serviceWorker.controller!==undefined",timeout=5000)
+        chk(f"{name} sw registrado",pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>!!r)"))
+        chk(f"{name} sin scroll horizontal (inicio)",pg.evaluate("document.documentElement.scrollWidth")<=W)
+        if name=="iPhone":pg.screenshot(path=os.path.join(DOCS,"..","maestria","out","p_home.png"))
+        # Valuación
+        pg.click("#c-val");pg.wait_for_timeout(800)
+        chk(f"{name} Valuación conectada",pg.evaluate("dbOk")==True)
+        pg.evaluate("save({cid:'pwa1',kind:'train',topic:'Costo de capital',title:'t',correct:true,firstTry:true,answer:'',xp:45,at:Date.now()})")
+        chk(f"{name} Valuación guarda local",pg.evaluate("'pwa1' in JSON.parse(localStorage.getItem('mfin:val'))"))
+        chk(f"{name} meta cumplida",pg.inner_text("#day").find("Meta")>=0,pg.inner_text("#day"))
+        chk(f"{name} botón Materias",pg.locator(".mfin-back").is_visible())
+        chk(f"{name} sin scroll horizontal (val)",pg.evaluate("document.documentElement.scrollWidth")<=W)
+        if name=="iPhone":pg.screenshot(path=os.path.join(DOCS,"..","maestria","out","p_val.png"))
+        pg.reload();pg.wait_for_timeout(800);chk(f"{name} Valuación persiste",pg.evaluate("logs.some(r=>r.cid==='pwa1')"))
+        # FOS
+        pg.click(".mfin-back");pg.wait_for_timeout(500);pg.click("#c-fos");pg.wait_for_timeout(900)
+        chk(f"{name} FOS conectada",pg.evaluate("col!==null"))
+        pg.evaluate("setTab('play')");pg.evaluate("award(cur,true,true,'pwa')");pg.wait_for_timeout(100)
+        chk(f"{name} FOS guarda local",pg.evaluate("Object.values(JSON.parse(localStorage.getItem('mfin:fos'))).some(r=>r.answer==='pwa')"))
+        pg.reload();pg.wait_for_timeout(900);chk(f"{name} FOS persiste",pg.evaluate("log.some(r=>r.answer==='pwa')"))
+        chk(f"{name} FOS sin duplicados",pg.evaluate("log.filter(r=>r.answer==='pwa').length")==1,pg.evaluate("log.filter(r=>r.answer==='pwa').length"))
+        chk(f"{name} sin scroll horizontal (fos)",pg.evaluate("document.documentElement.scrollWidth")<=W)
+        if name=="iPhone":pg.screenshot(path=os.path.join(DOCS,"..","maestria","out","p_fos.png"))
+        pg.click(".mfin-back");pg.wait_for_timeout(500)
+        chk(f"{name} lanzador ve progreso",pg.inner_text("#c-val .s").startswith("Hoy: 45"),pg.inner_text("#c-val .s"))
+        # importar respaldo real (dos veces: la segunda no debe sumar nada)
+        if BACKUP:
+            pg.set_input_files("#imp",BACKUP);pg.wait_for_timeout(400);m1=pg.inner_text("#msg")
+            pg.set_input_files("#imp",BACKUP);pg.wait_for_timeout(400);m2=pg.inner_text("#msg")
+            ids=json.load(open(BACKUP));have=pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('mfin:val')))")
+            chk(f"{name} importa todo Valuación",all(r["cid"] in have for r in ids["val"]),m1)
+            chk(f"{name} importa todo FOS","189 de FOS" in m1,m1)
+            chk(f"{name} reimportar no duplica","0 registros nuevos de Valuación y 0 de FOS" in m2,m2)
+            pg.click("#c-fos");pg.wait_for_timeout(900)
+            chk(f"{name} FOS con historial importado",pg.evaluate("log.length")>=190,pg.evaluate("log.length"))
+            chk(f"{name} repaso con historial",pg.evaluate("revDue().length")>=30,pg.evaluate("revDue().length"))
+            pg.click(".mfin-back");pg.wait_for_timeout(400);pg.click("#c-val");pg.wait_for_timeout(800)
+            chk(f"{name} Valuación lecciones importadas",pg.evaluate("LES.filter(l=>starsOf(l.id)>0).length")>=5,pg.evaluate("LES.filter(l=>starsOf(l.id)>0).length"))
+            pg.click(".mfin-back");pg.wait_for_timeout(400)
+        # exportar
+        with pg.expect_download() as d:pg.click("#exp")
+        j=json.load(open(d.value.path()));chk(f"{name} exporta",len(j["val"])>=1 and len(j["fos"])>=1,(len(j["val"]),len(j["fos"])))
+        # sin conexión
+        pg.wait_for_timeout(500);ctx.set_offline(True)
+        try:
+            pg.reload();pg.wait_for_timeout(500);chk(f"{name} inicio sin conexión",pg.locator("a.subj").count()==2)
+            pg.click("#c-fos");pg.wait_for_timeout(900);chk(f"{name} FOS sin conexión",pg.evaluate("typeof revState")=="function")
+        except Exception as e:errs.append(f"{name} offline {e}")
+        ctx.set_offline(False);ctx.close()
+    b.close()
+srv.shutdown();print(ok,"ok");print("ERRS",[e for e in errs if "net::ERR_INTERNET_DISCONNECTED" not in e and "fonts.g" not in e])

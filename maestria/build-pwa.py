@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Arma la web app instalable (PWA) en <repo>/docs/ para GitHub Pages:
+index.html (materias + respaldo), valuacion.html, fos.html, manifest, service worker e íconos.
+El progreso queda en el dispositivo (localStorage) vía pwa/shim.js; nada personal va al repo."""
+import os,re,json,hashlib,subprocess
+from PIL import Image,ImageDraw,ImageFont
+H=os.path.dirname(os.path.abspath(__file__));OUT=os.path.join(os.path.dirname(H),"docs")
+subprocess.run(["sh",os.path.join(H,"valuacion","build.sh")],check=True)
+os.makedirs(OUT,exist_ok=True)
+rd=lambda p:open(os.path.join(H,p),encoding="utf-8").read()
+def wr(n,s,b=False):
+    with open(os.path.join(OUT,n),"wb" if b else "w",**({} if b else {"encoding":"utf-8"})) as f:f.write(s)
+# íconos: fondo tinta, "MF" y dos franjas (azul Valuación, bordó FOS)
+def icon(n):
+    im=Image.new("RGB",(n,n),"#16191d");d=ImageDraw.Draw(im)
+    d.rectangle([0,int(n*.80),n//2,n],fill="#2f6fed");d.rectangle([n//2,int(n*.80),n,n],fill="#8e1f2f")
+    f=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",int(n*.40))
+    w=d.textlength("MF",font=f);d.text(((n-w)/2,n*.18),"MF",font=f,fill="#ffffff");return im
+for n in (180,192,512):icon(n).save(os.path.join(OUT,f"icon-{n}.png"))
+HEAD=('<link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">'
+      '<meta name="theme-color" content="#16191d"><meta name="apple-mobile-web-app-capable" content="yes">'
+      '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MFIN">'
+      '<meta name="apple-mobile-web-app-status-bar-style" content="default">')
+SK=('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+    '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+    'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>')
+BACK=('<a href="index.html" class="mfin-back" aria-label="Volver a las materias">‹ Materias</a><style>.mfin-back{position:fixed;z-index:50;'
+      'left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;'
+      'min-height:44px;padding:0 14px;border-radius:22px;background:#16191d;color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;'
+      'box-shadow:0 4px 14px rgba(0,0,0,.25)}.mfin-back:focus-visible{outline:3px solid #6b9bff;outline-offset:2px}</style>'
+      '<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>')
+SHIM=rd("pwa/shim.js")
+def app(src,subj,fixes):
+    h=rd(src)
+    if not h.lstrip()[:15].lower().startswith("<!doctype"):h=SK+h+"</body></html>"
+    for a,b in fixes:
+        assert h.count(a)==1,(src,a,h.count(a));h=h.replace(a,b)
+    pre=HEAD+f'<script>window.__SUBJ="{subj}";\n{SHIM}</script>'
+    h=re.sub(r"<head>",lambda m:"<head>"+pre,h,count=1,flags=re.I)
+    i=h.lower().rindex("</body>");return h[:i]+BACK+h[i:]
+val=app("valuacion/out.html","val",[("Datos: ${dbOk?\"guardados en la base\":\"solo en esta sesión\"}","Datos: ${dbOk?\"guardados en este dispositivo (exportá un respaldo desde Materias)\":\"solo en esta sesión\"}")])
+fos=app("fos/desafios-fos.html","fos",[("El progreso se guarda en tu cuenta. En el chat, pedile a Claude que revise tus desafíos.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
+wr("valuacion.html",val);wr("fos.html",fos)
+wr("index.html",rd("pwa/launcher.html").replace("__PWAHEAD__",HEAD))
+wr("manifest.webmanifest",json.dumps({"name":"Finales MFIN","short_name":"MFIN","lang":"es","start_url":"./index.html","scope":"./",
+   "display":"standalone","background_color":"#16191d","theme_color":"#16191d",
+   "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]},ensure_ascii=False,indent=1))
+ver=hashlib.sha1((val+fos+rd("pwa/launcher.html")).encode()).hexdigest()[:10]
+wr("sw.js",rd("pwa/sw.js").replace("__VER__",ver));wr(".nojekyll","")
+print("PWA OK:",OUT,"versión",ver,{f:round(os.path.getsize(os.path.join(OUT,f))/1024) for f in sorted(os.listdir(OUT))})
