@@ -3,7 +3,8 @@ import os,json,sys
 from playwright.sync_api import sync_playwright
 HTML=sys.argv[1] if len(sys.argv)>1 else "desafios-fos.html"
 URL="file://"+os.path.abspath(HTML);errs=[]
-HIST=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"historial-game.json")))
+_hp=os.path.join(os.path.dirname(os.path.abspath(__file__)),"historial-game.json")
+HIST=json.load(open(_hp)) if os.path.exists(_hp) else []  # historial real: local, fuera de git
 # Adaptador con la forma que documenta el runtime: {docs,size,empty,docChanges()} y SIN metadata.
 MOCK="""window.__H=%s;window.claude={use:async n=>{if(n!=='db')return null;const K='mkfos';const rd=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}};if(!rd())localStorage.setItem(K,JSON.stringify(window.__H));const subs=[];
  const snap=()=>{const a=rd();const docs=a.map((r,i)=>({id:'d'+i,exists:true,data:()=>r}));return{docs,size:docs.length,empty:!docs.length,docChanges:()=>[]}};
@@ -16,6 +17,21 @@ STRESS=r"""()=>{const bad=[];const F=(...a)=>{if(bad.length<30)bad.push(a.join('
  LESSONS.forEach(L=>(L.q||[]).forEach((q,j)=>{for(let i=0;i<200;i++)one(typeof q==='function'?q():q)}));
  for(let i=0;i<200;i++){const X=buildFinal();if(X.length!==30)F('final len',X.length);if(X.filter(q=>q.kind==='p').length!==15)F('final 15p');X.forEach(one)}
  GQ.forEach(q=>one(mcGQ(q)));
+ // revState: Leitner derivado del log
+ {const D=864e5,t0=new Date(2026,10,20,12).getTime(),r=(c,at,ok)=>({cid:c==='a'?B[0].id:c,kind:'build',topic:'CDS',title:c,correct:ok,firstTry:ok,answer:'',xp:0,at});
+  const E=(n,got,exp)=>{if(JSON.stringify(got)!==JSON.stringify(exp))F('rev',n,JSON.stringify(got),'≠',JSON.stringify(exp))};
+  const st=(L,now)=>{const x=revState(L,now);return Object.keys(x).sort().map(k=>(k===B[0].id?'a':k)+':'+x[k].box+':'+(x[k].ready?1:0))};
+  E('sin errores',st([r('a',t0,true)],t0+D),[]);
+  E('error → listo ya',st([r('a',t0,false)],t0+60e3),['a:0:1']);
+  E('acierto mismo día → espera',st([r('a',t0,false),r('a',t0+3600e3,true)],t0+7200e3),['a:1:0']);
+  E('al día siguiente → listo',st([r('a',t0,false),r('a',t0+3600e3,true)],t0+D),['a:1:1']);
+  E('2 aciertos mismo día no sacan',st([r('a',t0,false),r('a',t0+3600e3,true),r('a',t0+7200e3,true)],t0+8000e3),['a:1:0']);
+  E('2.º acierto otro día → sale',st([r('a',t0,false),r('a',t0+3600e3,true),r('a',t0+D,true)],t0+D+60e3),[]);
+  E('re-falla → vuelve a 0',st([r('a',t0,false),r('a',t0+3600e3,true),r('a',t0+D,false)],t0+D+60e3),['a:0:1']);
+  E('error de hace 15 días no entra',st([r('a',t0,false)],t0+15*D),[]);
+  E('rapid/lesson no entran',st([{...r('a',t0,false),kind:'rapid'},{...r('a',t0,false),kind:'lesson'}],t0+60e3),[]);
+  E('ids viejos no entran',st([{...r('a',t0,false),cid:'c9'}],t0+60e3),[]);
+ }
  return bad}"""
 with sync_playwright() as p:
     b=p.chromium.launch()
@@ -33,7 +49,20 @@ with sync_playwright() as p:
             sw=pg.evaluate("document.documentElement.scrollWidth")
             if sw>w:errs.append(f"{w} {m} scroll horizontal {sw}")
             if not pg.inner_text("#card").strip():errs.append(f"{w} {m} tarjeta vacía")
+        pg.click('.mode[data-m="rev"]');pg.wait_for_timeout(150);rv=pg.inner_text("#rev-btn");nt=pg.inner_text("#pool-note");print(w,"repaso:",rv,"|",nt)
+        if rv.split("(")[-1].rstrip(")")!=nt.split(" ")[0]:errs.append(f"{w} contador ≠ pool: {rv} / {nt}")
+        if HIST:
+            n0=pg.evaluate("revDue().length");pg.evaluate("award(cur,true,true,'test')");pg.wait_for_timeout(100)
+            n1=pg.evaluate("revDue().length");tt=pg.inner_text("#toast")
+            if n1!=n0-1 or not ("Vuelve mañana" in tt or "Fuera del repaso" in tt):errs.append(f"{w} acierto en repaso: {n0}->{n1} toast={tt!r}")
+            if "(%d)"%n1 not in pg.inner_text("#rev-btn"):errs.append(f"{w} etiqueta no se actualizó")
+        if HIST and "(0)" in rv:errs.append(f"{w} repaso vacío con historial real")
         pg.click("#tab-learn");pg.wait_for_timeout(100)
+        if HIST and pg.get_by_role("button",name="Repasar ahora").count()!=1:errs.append(f"{w} falta aviso de repaso en Aprender")
+        if HIST:
+            pg.get_by_role("button",name="Repasar ahora").click();pg.wait_for_timeout(150)
+            if pg.get_attribute('.mode[data-m="rev"]',"aria-pressed")!="true":errs.append(f"{w} Repasar ahora no abre el modo")
+            pg.click("#tab-learn");pg.wait_for_timeout(100)
         if pg.evaluate("document.documentElement.scrollWidth")>w:errs.append(f"{w} learn scroll horizontal")
         ctx.close()
     b.close()

@@ -264,6 +264,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <div id="play" role="tabpanel" aria-labelledby="tab-play" hidden>
   <div class="modes" role="group" aria-label="Modo">
     <button class="mode" data-m="mix" aria-pressed="true">Mezcla</button>
+    <button class="mode" data-m="rev" aria-pressed="false" id="rev-btn">Repaso de errores</button>
     <button class="mode" data-m="calc" aria-pressed="false">Cálculos</button>
     <button class="mode" data-m="build" aria-pressed="false">Armar la ecuación</button>
     <button class="mode" data-m="words" aria-pressed="false">Completar</button>
@@ -704,16 +705,32 @@ function award(item,correct,firstTry,answer,o={}){
   if(cf)rec.conf=cf;if(o.errs&&Object.keys(o.errs).length)rec.errs=o.errs;if(o.cal)rec.cal=o.cal;if(o.seq)rec.seq=o.seq;
   floatXP(xp);if(!correct&&o.flat===undefined)bump($("card"),"shake");
   log=[...log,rec];renderBoard();
+  if(mode==="rev"&&REVK.has(item.k)){const s=revState(log,Date.now())[item.id];if(correct)toast(!s?"Fuera del repaso ✓":s.box===1&&!s.ready?"Bien. Vuelve mañana: si lo acertás de nuevo, sale del repaso.":"Bien, pero hoy no cuenta doble: vuelve mañana.","up");noteFor()}
   if(col){writing=writing.then(()=>col.add(rec)).catch(()=>setSync("No se pudo guardar el último resultado en tu cuenta.",true))}
   return xp;
 }
 function setSync(t,w){const e=$("sync");e.textContent=t;e.classList.toggle("warn",!!w)}
 
+/* ======================= Repaso de errores (derivado del log) =======================
+ Entra al repaso todo ítem con un error en los últimos 14 días. Después del último error:
+ 1.er acierto → vuelve al día siguiente; 2.º acierto en un día posterior → sale del repaso.
+ Un acierto el mismo día no avanza (mide memoria de corto plazo, no retención). */
+const REVK=new Set(["build","calc","words","error","chart","arb"]),REVWIN=14*864e5;
+function revState(L,now){const ids=new Set(allItems().map(x=>x.id)),by={},out={},day=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+  L.forEach(r=>{if(r&&REVK.has(r.kind)&&ids.has(r.cid))(by[r.cid]=by[r.cid]||[]).push(r)});
+  Object.entries(by).forEach(([cid,rs])=>{rs.sort((a,b)=>a.at-b.at);let lf=-1;rs.forEach((r,i)=>{if(!r.correct)lf=i});if(lf<0)return;const fl=rs[lf];if(now-fl.at>REVWIN)return;
+    let box=0,due=fl.at;for(const r of rs.slice(lf+1)){if(box===0){box=1;due=day(r.at)+864e5}else if(r.at>=due){box=2;break}}
+    if(box<2)out[cid]={box,due,ready:now>=due,topic:fl.topic,title:fl.title,fails:rs.filter(r=>!r.correct&&now-r.at<=REVWIN).length}});return out}
+const revDue=()=>{const st=revState(log,Date.now());return Object.keys(st).filter(k=>st[k].ready)};
+function revLabel(){const st=revState(log,Date.now()),v=Object.values(st),n=v.filter(x=>x.ready).length,b=$("rev-btn");if(b)b.textContent=`Repaso de errores (${n})`;return{n,wait:v.length-n,st}}
 /* ======================= Selección ======================= */
 function pool(){
-  const t=$("f-topic").value,all=[...B.map(x=>({...x,k:"build"})),...W.map(x=>({...x,k:"words"})),...E.map(x=>({...x,k:"error"})),
-    ...Object.entries(G).map(([k,g])=>({id:"g:"+k,k:"calc",t:g.t,title:g.title,g})),...ARB.map(a=>({...a,k:"arb"})),{id:"g:chart",k:"chart",t:"Estrategias",title:"¿Qué estrategia es?"}];
-  return all.filter(x=>(mode==="mix"||x.k===mode)&&(!t||x.t===t));
+  const t=$("f-topic").value,all=allItems();
+  const due=mode==="rev"?new Set(revDue()):null;
+  return all.filter(x=>(mode==="mix"||(due?due.has(x.id):x.k===mode))&&(!t||x.t===t));
+}
+let _all=null;function allItems(){return _all||(_all=[...B.map(x=>({...x,k:"build"})),...W.map(x=>({...x,k:"words"})),...E.map(x=>({...x,k:"error"})),
+    ...Object.entries(G).map(([k,g])=>({id:"g:"+k,k:"calc",t:g.t,title:g.title,g})),...ARB.map(a=>({...a,k:"arb"})),{id:"g:chart",k:"chart",t:"Estrategias",title:"¿Qué estrategia es?"}])
 }
 function pick(){
   const ps=pool();if(!ps.length)return null;
@@ -721,14 +738,14 @@ function pick(){
   const acc=topicAcc(),w=ps.map(x=>{const l=last[x.id];let wt=!l?3:!l.correct?5:x.k==="calc"||x.k==="chart"||x.k==="arb"?2:0.6;wt*=weakW(acc,x.t);if(cur&&x.id===cur.id)wt*=0.05;return wt});
   let s=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<ps.length;i++){s-=w[i];if(s<=0)return ps[i]}return ps[ps.length-1];
 }
-function noteFor(){const n=pool().length;$("pool-note").textContent=mode==="rapid"||mode==="exam"?"":`${n} desafío${n===1?"":"s"} en este modo${mode==="calc"||mode==="mix"?"; los cálculos cambian de números cada vez":""}.`}
+function noteFor(){const n=pool().length;if(mode==="rev"){const r=revLabel();$("pool-note").textContent=`${n} para repasar ahora${r.wait?` · ${r.wait} vuelven mañana`:""}. Cada ítem sale con 2 aciertos en días distintos.`;return}$("pool-note").textContent=mode==="rapid"||mode==="exam"?"":`${n} desafío${n===1?"":"s"} en este modo${mode==="calc"||mode==="mix"?"; los cálculos cambian de números cada vez":""}.`}
 
 /* ======================= Render ======================= */
 function show(item){
   clearInterval(rapidTimer);cur=item;const card=$("card");card.textContent="";
   if(mode==="rapid"){renderRapid(card);return}
   if(mode==="exam"){renderExam(card);return}
-  if(!item){card.innerHTML="<p class='note'>No hay desafíos con esos filtros.</p>";return}
+  if(!item){card.innerHTML=mode==="rev"?"<p class='note'><b>Nada para repasar ahora.</b> Los errores de los últimos 14 días entran acá; lo que acertaste hoy vuelve mañana para confirmarlo. Seguí con la Mezcla o con una lección.</p>":"<p class='note'>No hay desafíos con esos filtros.</p>";return}
   if(item.k==="calc")item.inst=item.g.gen();
   card.insertAdjacentHTML("beforeend",`<div class="cmeta"><span class="kind">${KIND[item.k]}</span><span>${item.t}</span></div>`);
   const h=document.createElement("h3");h.className="ctitle";h.textContent=item.title;card.appendChild(h);confBar(card);
@@ -1328,6 +1345,10 @@ function renderLearn(){
   lview="map";const b=lbody();
   const top=el("div","lhead");top.appendChild(el("h2",null,"Camino de aprendizaje"));
   const done=LESSONS.filter(L=>bestStars(L.id)>0).length;top.appendChild(el("span","note",`${done} de ${LESSONS.length} lecciones aprobadas`));b.appendChild(top);
+  {const r=revLabel();if(r.n){const c=el("div","note");c.style.cssText="border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap";
+    const tp={};Object.values(r.st).filter(x=>x.ready).forEach(x=>tp[x.topic]=(tp[x.topic]||0)+1);
+    c.appendChild(el("span",null,`Tenés ${r.n} ${r.n===1?"error":"errores"} para repasar: ${Object.entries(tp).sort((a,b)=>b[1]-a[1]).map(([t,n])=>t+" "+n).join(" · ")}.`));
+    const go=el("button",null,"Repasar ahora");go.type="button";go.style.cssText="min-height:44px;font:inherit;font-weight:600;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer";go.onclick=()=>{setTab("play");setMode("rev")};c.appendChild(go);b.appendChild(c)}}
   b.appendChild(el("p","note","Cada lección: concepto, fórmulas, la trampa típica, un ejemplo resuelto, 3 ejercicios guiados con pistas gratis y una prueba de 3 preguntas (se aprueba con 2). Aprobar desbloquea la siguiente. Primera aprobación +60 XP; cada estrella nueva +20."));
   const path=el("div","path");
   LESSONS.forEach((L,i)=>{const st=bestStars(L.id),ok=unlocked(i),nd=el("button","node"+(st?" done":ok?" open":" locked"));nd.type="button";nd.disabled=!ok;
@@ -1451,7 +1472,7 @@ document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>setMode(b.dataset.m)
 function setTab(t){const L=t==="learn";$("learn").hidden=!L;$("play").hidden=L;$("tab-learn").setAttribute("aria-selected",String(L));$("tab-play").setAttribute("aria-selected",String(!L));
   if(L){clearInterval(rapidTimer);if(lview==="map")renderLearn()}else show(pick());try{localStorage.setItem("fos-tab",t)}catch(e){}}
 $("tab-learn").onclick=()=>setTab("learn");$("tab-play").onclick=()=>setTab("play");
-renderBoard();noteFor();renderLearn();let t0="learn";try{t0=localStorage.getItem("fos-tab")||"learn"}catch(e){}setTab(t0);
+renderBoard();revLabel();noteFor();renderLearn();let t0="learn";try{t0=localStorage.getItem("fos-tab")||"learn"}catch(e){}setTab(t0);
 (async()=>{
   const use=window.claude?.use;
   const [db,smp]=await Promise.all([use?window.claude.use("db").catch(()=>null):null,use?window.claude.use("sample").catch(()=>null):null]);
@@ -1462,7 +1483,7 @@ renderBoard();noteFor();renderLearn();let t0="learn";try{t0=localStorage.getItem
   col.onSnapshot(snap=>{
     if(!(snap&&snap.metadata&&snap.metadata.fromCache)){clearTimeout(timer);setSync("El progreso se guarda en tu cuenta. En el chat, pedile a Claude que revise tus desafíos.")}
     const remote=((snap&&snap.docs)||[]).map(d=>typeof d.data==="function"?d.data():d).filter(r=>r&&r.cid),keys=new Set(remote.map(r=>r.cid+"|"+r.at));
-    log=[...remote,...log.filter(r=>!keys.has(r.cid+"|"+r.at))];if(quiet){streak=curStreak(season());prevLvl=null;prevAch=null}renderBoard();if(!$("learn").hidden&&lview==="map")renderLearn();quiet=false;
+    log=[...remote,...log.filter(r=>!keys.has(r.cid+"|"+r.at))];if(quiet){streak=curStreak(season());prevLvl=null;prevAch=null}renderBoard();revLabel();if(mode==="rev")noteFor();if(!$("learn").hidden&&lview==="map")renderLearn();quiet=false;
   },()=>{clearTimeout(timer);setSync("No se pudo conectar al guardado del progreso.",true)});
 })();
 </script>
