@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Arma maestria/out/finales-mfin.html: barra de materias + las dos apps embebidas (cada una en su marco)."""
+import json,os,subprocess
+H=os.path.dirname(os.path.abspath(__file__))
+subprocess.run(["sh",os.path.join(H,"valuacion","build.sh")],check=True)
+# Las páginas publicadas como artefacto no traen esqueleto (claude.ai lo agrega al publicar). Dentro de un marco
+# hay que agregarlo igual que la plataforma, o la app carga en modo quirks y sin <head> donde conectar la base.
+SK=('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
+    '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+    'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>')
+def page(p):
+    h=open(p,encoding="utf-8").read()
+    return h if h.lstrip()[:15].lower().startswith("<!doctype") else SK+h+"</body></html>"
+def emb(p):return json.dumps(page(p),ensure_ascii=False).replace("<","\\u003c")
+t=open(os.path.join(H,"hub","hub.html"),encoding="utf-8").read()
+assert t.count("__VAL__")==1 and t.count("__FOS__")==1
+t=t.replace("__VAL__",emb(os.path.join(H,"valuacion","out.html"))).replace("__FOS__",emb(os.path.join(H,"fos","desafios-fos.html")))
+os.makedirs(os.path.join(H,"out"),exist_ok=True);o=os.path.join(H,"out","finales-mfin.html");open(o,"w",encoding="utf-8").write(t)
+print("hub OK:",o,round(len(t.encode())/1024),"KB")

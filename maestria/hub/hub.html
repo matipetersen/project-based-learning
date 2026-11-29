@@ -1,0 +1,51 @@
+<title>Finales MFIN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: una barra fija de 2 materias arriba; debajo, la app elegida ocupa el resto de la pantalla en su propio marco. */
+:root{--bg:#eef0f3;--bar:#ffffff;--fg:#16191d;--mu:#5d6672;--ln:#d5dae1;--val:#2f6fed;--fos:#8e1f2f;--on:#ffffff;--warn:#9a6400}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--bar:#1a1d22;--fg:#e9ecf0;--mu:#9aa4b1;--ln:#2e343d;--val:#6b9bff;--fos:#e0707f;--on:#0f1114;--warn:#e0b04a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111317;--bar:#1a1d22;--fg:#e9ecf0;--mu:#9aa4b1;--ln:#2e343d;--val:#6b9bff;--fos:#e0707f;--on:#0f1114;--warn:#e0b04a;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bar)}
+#bar{flex:none;background:var(--bar);border-bottom:1px solid var(--ln);padding-block:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#brand{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px;color:var(--mu);margin-right:auto}
+#subj{display:flex;gap:6px;min-width:0}
+#subj button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:44px;padding:4px 12px;border:1px solid var(--ln);border-radius:10px;background:transparent;color:var(--fg);font:inherit;cursor:pointer;text-align:left}
+#subj button b{font-size:14px}#subj button small{font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}
+#subj button[aria-pressed="true"][data-s="val"]{background:var(--val);border-color:var(--val);color:var(--on)}
+#subj button[aria-pressed="true"][data-s="fos"]{background:var(--fos);border-color:var(--fos);color:var(--on)}
+#subj button[aria-pressed="true"] small{color:inherit;opacity:.85}
+#subj button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#note{flex-basis:100%;font-size:12px;color:var(--warn)}
+#frames{flex:1;min-height:0;position:relative}
+#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+@media (max-width:420px){#brand{display:none}#subj{flex:1}#subj button{flex:1}}
+</style>
+<header id="bar"><span id="brand">Finales MFIN</span><nav id="subj" aria-label="Materia"></nav><div id="note" hidden></div></header>
+<main id="frames"></main>
+<script type="application/json" id="src-val">__VAL__</script>
+<script type="application/json" id="src-fos">__FOS__</script>
+<script>
+(()=>{
+/* Cada app corre en su marco con su propio espacio de nombres. Usa el mismo window.claude de esta página,
+   pero su colección "game" se traduce a la colección de la materia ("val" o "fos"). */
+const S={val:{n:"Valuación",exam:[2026,11,11],dia:"Vie 11/12"},fos:{n:"FOS",exam:[2026,11,12],dia:"Sáb 12/12"}};
+window.__hubClaude=key=>({use:async name=>{const c=window.claude&&await window.claude.use(name);if(name!=="db"||!c)return c;
+  const map=p=>p==="game"?key:key+"_"+p;return{collection:p=>c.collection(map(p)),doc:p=>c.doc(key+"_"+p)}}});
+const nav=document.getElementById("subj"),frames=document.getElementById("frames"),note=document.getElementById("note"),made={};
+const left=k=>{const[y,m,d]=S[k].exam,t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),b=new Date(y,m,d);return Math.round((b-a)/864e5)};
+const when=k=>{const n=left(k);return n>1?`${S[k].dia} · faltan ${n} días`:n===1?`${S[k].dia} · es mañana`:n===0?"Hoy rendís":"Rendido"};
+Object.keys(S).forEach(k=>{const b=document.createElement("button");b.type="button";b.dataset.s=k;b.innerHTML="<b></b><small></small>";
+  b.querySelector("b").textContent=S[k].n;b.querySelector("small").textContent=when(k);b.onclick=()=>show(k);nav.appendChild(b)});
+function frame(k){if(made[k])return made[k];const html=JSON.parse(document.getElementById("src-"+k).textContent);
+  const pre=`<script>try{window.claude=parent.__hubClaude(${JSON.stringify(k)})}catch(e){}<\/script>`;
+  const f=document.createElement("iframe");f.title=S[k].n;f.srcdoc=html.replace(/<head>/i,"<head>"+pre);frames.appendChild(f);made[k]=f;return f}
+function show(k){if(!S[k])k="val";const f=frame(k);Object.keys(made).forEach(x=>made[x].hidden=x!==k);
+  [...nav.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===k)));
+  try{localStorage.setItem("mfin-subj",k)}catch(e){}if(location.hash!=="#"+k)history.replaceState(null,"","#"+k);try{f.contentWindow.focus()}catch(e){}}
+let k0=location.hash.slice(1);if(!S[k0]){try{k0=localStorage.getItem("mfin-subj")}catch(e){}}show(S[k0]?k0:"val");
+addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(S[k])show(k)});
+(async()=>{const db=window.claude&&await window.claude.use("db");if(!db){note.textContent="En esta vista el progreso no se guarda: abrí la app desde claude.ai con tu cuenta.";note.hidden=false}})();
+})();
+</script>
