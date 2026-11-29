@@ -7,7 +7,8 @@ const tierOf=n=>n<=6?0:n<=13?1:2;
 const TIER=[{nm:"Normal",tries:3,hint:5,mult:1,tol:0.005},{nm:"Difícil",tries:2,hint:8,mult:1.5,tol:0.003},{nm:"Examen",tries:1,hint:null,mult:2,tol:0.002}];
 const TOPICS=["Costo de capital","Flujo de fondos","Capital de trabajo","Valor terminal","APV y deuda","Moneda y país","Leases","Múltiplos y equity","Bancos y dividendos"];
 const ERRN={moneda:"Moneda/inflación",tasa:"Tasa y flujo",doble:"Doble conteo",cto:"Signo CTO",imp:"Impuestos",timing:"Timing",apal:"Apalancamiento",concepto:"Concepto",unidades:"Unidades",dir:"Dirección"};
-let logs=[],col=null,sampleFn=null,streak=0,bestStreak=0,quiet=true,dbOk=false;
+let logs=[],col=null,sampleFn=null,streak=0,bestStreak=0,quiet=true,dbOk=false,loaded=false;
+let _ds=null;const dstat=()=>_ds||(_ds=daysStreak(logs,Date.now()));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const inSeason=r=>r.at>=SEASON;
 const xpTotal=()=>Math.max(0,logs.filter(inSeason).reduce((a,r)=>a+(r.xp||0),0));
@@ -15,7 +16,14 @@ const curLvl=()=>lvlOf(xpTotal());
 const curTier=()=>TIER[tierOf(Math.max(1,curLvl()))];
 const streakMult=()=>streak>=15?3:streak>=10?2.5:streak>=6?2:streak>=3?1.5:1;
 let conf=null;
-function save(rec){logs.push(rec);if(col){try{col.doc(rec.cid).set(rec).catch(()=>{})}catch(e){}}refreshHead()}
+function save(rec){const b4=dstat(),i=logs.findIndex(r=>r.cid===rec.cid);if(i>=0)logs[i]=rec;else logs.push(rec);_ds=null;
+ if(col){try{col.doc(rec.cid).set(rec).catch(()=>{})}catch(e){}}
+ const af=dstat();if(!b4.done&&af.done&&!NOREAL.includes(rec.kind))goalMet(af);refreshHead()}
+function goalMet(d){toast(`Meta diaria cumplida: ${d.today}/${d.goal} XP · 🔥 ${d.streak} ${d.streak===1?"día":"días"}`);confetti();
+ const m=$("#main"),b=box("good",`<b>¡Meta de hoy cumplida!</b> ${d.streak===1?"Arrancaste una racha nueva.":"Racha de "+d.streak+" días."} Lo que sumes ahora es extra.`);b.id="goalmsg";const o=$("#goalmsg");if(o)o.remove();m.prepend(b);setTimeout(checkAch,0)}
+function ensureFreezes(){if(!loaded)return;dstat().newFreezes.forEach(k=>{const cid="fz:"+k;if(logs.some(r=>r.cid===cid))return;
+ save({cid,kind:"freeze",topic:"",title:"Congelador de racha",correct:true,firstTry:true,answer:k,xp:0,at:Date.now()});toast(`🧊 Usaste un congelador por el ${k.split("-").reverse().slice(0,2).join("/")}: tu racha sigue en ${dstat().streak}`)})}
+function setGoal(g){if(!GOALS.includes(g))return;save({cid:"cfg:goal",kind:"cfg",topic:"",title:"Meta diaria",correct:true,firstTry:true,answer:String(g),xp:0,at:Date.now()});toast("Meta diaria: "+g+" XP");render()}
 function award(o){ // o:{kind,topic,title,correct,firstTry,answer,base,hints,errs,score,miss,cal,seq}
  const T=curTier();let xp;
  if(o.correct){streak++;bestStreak=Math.max(bestStreak,streak);
@@ -26,7 +34,7 @@ function award(o){ // o:{kind,topic,title,correct,firstTry,answer,base,hints,err
  const rec=Object.assign({cid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:o.kind,topic:o.topic,title:o.title,correct:!!o.correct,firstTry:!!o.firstTry,answer:String(o.answer||"").slice(0,600),xp,at:Date.now()},conf?{conf}:{} ,o.errs&&Object.keys(o.errs).length?{errs:o.errs}:{});
  ["score","miss","cal","seq"].forEach(k=>{if(o[k]!==undefined)rec[k]=o[k]});
  const before=curLvl();save(rec);conf=null;
- floatXP(xp);if(o.correct&&streak>0&&[3,6,10,15].includes(streak))toast(`Racha ${streak}: ×${streakMult()}`);
+ floatXP(xp);if(o.correct&&streak>0&&[3,6,10,15].includes(streak))toast(`Combo ${streak}: ×${streakMult()}`);
  if(curLvl()>before){confetti();toast(`Nivel ${curLvl()}: ${LN[curLvl()-1]}`)}
  checkMissions();checkAch();return xp}
 /* ===== UI base ===== */
@@ -37,8 +45,11 @@ function toast(t){const d=document.createElement("div");d.className="toast";d.te
 function floatXP(x){if(RM||!x)return;const d=document.createElement("div");d.className="fxp "+(x>0?"up":"dn");d.textContent=(x>0?"+":"")+x+" XP";$("#xpb").appendChild(d);setTimeout(()=>d.remove(),1200)}
 function confetti(){if(RM)return;const c=document.createElement("div");c.className="conf";for(let i=0;i<40;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.background=["#2f6fed","#e0a100","#1f9d55","#d6336c"][i%4];s.style.animationDelay=Math.random()*.4+"s";c.appendChild(s)}document.body.appendChild(c);setTimeout(()=>c.remove(),2200)}
 function shake(el){if(RM)return;el.classList.remove("shk");void el.offsetWidth;el.classList.add("shk")}
-function refreshHead(){const x=xpTotal(),n=curLvl(),a=TH(n),b=TH(n+1);$("#lv").textContent=n?`Nivel ${n} · ${LN[n-1]}`:"Nivel 0 · Sin rango";$("#xp").textContent=x+" XP";$("#bar").style.width=Math.min(100,n>=20?100:(x-a)/(b-a)*100)+"%";$("#tier").textContent=TIER[tierOf(Math.max(1,n))].nm;$("#stk").textContent="Racha "+streak+" (×"+streakMult()+")";
+function refreshHead(){const x=xpTotal(),n=curLvl(),a=TH(n),b=TH(n+1);$("#lv").textContent=n?`Nivel ${n} · ${LN[n-1]}`:"Nivel 0 · Sin rango";$("#xp").textContent=x+" XP";$("#bar").style.width=Math.min(100,n>=20?100:(x-a)/(b-a)*100)+"%";$("#tier").textContent=TIER[tierOf(Math.max(1,n))].nm+" · Combo "+streak+" (×"+streakMult()+")";ensureFreezes();drawDay();
  if(!quiet&&tab==="prog")render()}
+function drawDay(){const d=dstat(),p=Math.min(1,d.today/d.goal),C=2*Math.PI*8,el=$("#day");if(!el)return;
+ el.innerHTML=`<span class="fire${d.done?" lit":""}">🔥 ${d.streak}</span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8" class="rg0"/><circle cx="10" cy="10" r="8" class="rg1${d.done?" ok":""}" stroke-dasharray="${(p*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 10 10)"/></svg><span>${d.done?"Meta ✓":Math.min(d.today,d.goal)+"/"+d.goal+" XP hoy"}</span>`;
+ el.setAttribute("aria-label",`Racha de ${d.streak} días. Hoy ${d.today} de ${d.goal} XP${d.done?", meta cumplida":""}. Abrir progreso.`)}
 function confBar(){const d=document.createElement("div");d.className="conf-bar";d.innerHTML='<span>Confianza:</span><button data-c="s">Seguro</button><button data-c="d">Dudo</button>';d.onclick=e=>{const c=e.target.dataset&&e.target.dataset.c;if(!c)return;conf=conf===c?null:c;[...d.querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.dataset.c===conf))};return d}
 function box(cls,html){const d=document.createElement("div");d.className="rb "+cls;d.innerHTML=html;return d}
 function nextBtn(label,fn){const b=document.createElement("button");b.className="btn pri";b.textContent=label||"Siguiente";b.onclick=fn;return b}
@@ -245,16 +256,20 @@ const MIS=[
  {id:"m5",n:"Armá 3 flujos o ecuaciones",p:()=>byDay().filter(r=>(r.kind==="flow"||r.kind==="build")).length,g:3},
  {id:"m6",n:"Hacé 8 preguntas de simulacro",p:()=>byDay().filter(r=>r.kind==="mc"||r.kind==="case").length,g:8},
  {id:"m8",n:"Completá una lección",p:()=>byDay().filter(r=>r.kind==="lesson").length,g:1},
- {id:"m7",n:"Racha de 5 aciertos",p:()=>Math.min(5,bestStreak),g:5}];
+ {id:"m7",n:"Combo de 5 aciertos",p:()=>Math.min(5,bestStreak),g:5}];
 function missionsFor(){const d=today(),a=[...MIS],o=[];for(let i=0;o.length<3;i++){const k=hsh(d+i)%a.length;o.push(a.splice(k,1)[0])}return o}
 function checkMissions(){const d=today(),ms=missionsFor();let all=true;
  ms.forEach(x=>{const cid="m:"+d+":"+x.id;if(x.p()>=x.g){if(!logs.some(r=>r.cid===cid)){save({cid,kind:"mission",topic:"",title:x.n,correct:true,firstTry:true,answer:"",xp:100,at:Date.now()});toast("Misión cumplida: +100 XP")}}else all=false});
  const ca="m:"+d+":all";if(all&&!logs.some(r=>r.cid===ca)){save({cid:ca,kind:"mission",topic:"",title:"Tres misiones",correct:true,firstTry:true,answer:"",xp:150,at:Date.now()});toast("Tres misiones: +150 XP");confetti()}}
-const real=()=>logs.filter(r=>!["mission","ach","why"].includes(r.kind));
+const real=()=>logs.filter(r=>!NOREAL.includes(r.kind));
 function masteryOf(t){const l=real().filter(r=>r.topic===t).slice(-10);return l.length>=5&&l.filter(r=>r.correct).length/l.length>=0.8}
 const ACH=[
  {id:"a1",n:"Primer acierto",t:()=>real().some(r=>r.correct)},
- {id:"a2",n:"Racha de 10",t:()=>bestStreak>=10},
+ {id:"a2",n:"Combo de 10 aciertos",t:()=>bestStreak>=10},
+ {id:"d1",n:"Racha de 3 días",t:()=>dstat().streak>=3},
+ {id:"d2",n:"Racha de 7 días",t:()=>dstat().streak>=7},
+ {id:"d3",n:"Racha de 30 días",t:()=>dstat().streak>=30},
+ {id:"d4",n:"7 días de meta cumplida",t:()=>dstat().metDays>=7},
  {id:"a3",n:"50 ejercicios",t:()=>real().length>=50},
  {id:"a4",n:"Dominio de un tema (80% de los últimos 10)",t:()=>TOPICS.some(masteryOf)},
  {id:"a5",n:"Calibración: 20 'Seguro' con 85%",t:()=>{const s=logs.filter(r=>r.conf==="s");return s.length>=20&&s.filter(r=>r.correct).length/s.length>=0.85}},
@@ -272,6 +287,7 @@ function checkAch(){ACH.forEach(a=>{const cid="a:"+a.id;if(!logs.some(r=>r.cid==
 /* ===== Progreso ===== */
 function rProg(m){head(m,"Estado","Progreso");const n=curLvl();
  m.appendChild(box("ctx",`<b>${n?LN[n-1]:"Sin rango"}</b> · ${xpTotal()} XP · próximo nivel en ${n>=20?"—":TH(n+1)-xpTotal()} XP.<br>Datos: ${dbOk?"guardados en la base":"solo en esta sesión"}.`.replace(/<\/?b>/g,"")));
+ m.appendChild(goalCard());
  const ms=missionsFor(),d=today();let h="<h3>Misiones de hoy</h3>";ms.forEach(x=>{const done=logs.some(r=>r.cid==="m:"+d+":"+x.id);h+=`<div class="mi ${done?"done":""}">${esc(x.n)} <i>${Math.min(x.g,x.p())}/${x.g}${done?" · hecha":""}</i></div>`});
  m.appendChild(box("",h));
  let t="<h3>Dominio por tema (últimos 10)</h3>";TOPICS.forEach(tp=>{const l=real().filter(r=>r.topic===tp).slice(-10),p=l.length?Math.round(l.filter(r=>r.correct).length/l.length*100):null;t+=`<div class="mi">${esc(tp)} <i>${p===null?"sin datos":p+"% de "+l.length+(masteryOf(tp)?" · dominado":"")}</i></div>`});m.appendChild(box("",t));
@@ -280,6 +296,11 @@ function rProg(m){head(m,"Estado","Progreso");const n=curLvl();
  const sg=logs.filter(r=>r.conf==="s"),dd=logs.filter(r=>r.conf==="d"),pc=a=>a.length?Math.round(a.filter(r=>r.correct).length/a.length*100)+"% de "+a.length:"sin datos";
  m.appendChild(box("",`<h3>Calibración</h3><div class="mi">Seguro <i>${pc(sg)}</i></div><div class="mi">Dudo <i>${pc(dd)}</i></div><small>Ideal: Seguro ≥ 85%.</small>`));
  m.appendChild(box("",`<h3>Logros</h3>`+ACH.map(a=>`<div class="mi ${logs.some(r=>r.cid==="a:"+a.id)?"done":""}">${esc(a.n)}</div>`).join("")))}
+function goalCard(){const d=dstat(),w=box("",`<h3>Racha y meta diaria</h3><div class="mi">Racha <i>🔥 ${d.streak} ${d.streak===1?"día":"días"}</i></div><div class="mi">Hoy <i>${d.today}/${d.goal} XP${d.done?" · cumplida":""}</i></div><div class="mi">Días con meta cumplida <i>${d.metDays}</i></div><div class="mi">Congelador <i>${d.freezeReady?"🧊 disponible":"se gana con 5 de 7 días cumplidos"}</i></div>
+ <div class="small">Últimos 14 días:</div><div class="cal">${d.cal.map(c=>{const t={met:"✓",frozen:"🧊",today:"hoy",miss:"·"}[c.s],dd=c.k.split("-");return `<span class="c ${c.s}" title="${dd[2]}/${dd[1]}: ${c.xp} XP">${dd[2]}<b>${t}</b></span>`}).join("")}</div>
+ <div class="small">Meta diaria (XP ganado por día; los errores no restan para la meta):</div>`);
+ const r=document.createElement("div");r.className="row goal";GOALS.forEach(g=>{const b=document.createElement("button");b.className="btn"+(g===d.goal?" on":"");b.textContent=g+" XP"+(g===20?" · tranqui":g===40?" · normal":" · intenso");b.setAttribute("aria-pressed",g===d.goal);b.onclick=()=>setGoal(g);r.appendChild(b)});w.appendChild(r);
+ w.appendChild(box("meta","Cambiar la meta recalcula la racha con la meta nueva (también los días pasados). Los congeladores ya usados se mantienen."));return w}
 /* ===== Calculadora ===== */
 (function(){const inp=$("#cin"),out=$("#cout"),hist=$("#chist");let ans=0,H=[];
  const fmt=v=>{let s=Number(v.toPrecision(10)).toLocaleString("es-AR",{maximumFractionDigits:8});return s};
@@ -390,6 +411,7 @@ function trainSave(topic,title,ok,xp){save({cid:uid(),kind:"train",topic,title,c
 function rLearn(m){
  if(!cur){const done=LES.filter(l=>starsOf(l.id)>0).length,st=LES.reduce((a,l)=>a+starsOf(l.id),0);
   head(m,"Camino de recuperación","Aprender y entrenar");
+  {const d=dstat(),hr=new Date().getHours();if(!d.done&&hr>=20)m.appendChild(box("warn late",`<b>Son más de las 20 h.</b> Te faltan ${d.goal-d.today} XP para la meta de hoy${d.streak?" y tu racha de "+d.streak+(d.streak===1?" día":" días")+" está en juego":""}${d.freezeReady?" (tenés un congelador, pero no lo gastes al pedo)":""}.`))}
   m.appendChild(box("ctx",`Lecciones: <b>${done}/${LES.length}</b> · Estrellas: <b>${st}/${LES.length*3}</b>. Cada lección: concepto → ejemplo resuelto → 3 ejercicios guiados (pistas gratis) → prueba de 3 preguntas. Sin penalidades.`.replace(/<\/?b>/g,"")));
   const wd=logs.some(r=>r.cid==="w:"+today());const wb=document.createElement("button");wb.className="btn pri";wb.textContent=wd?"Calentamiento de hoy hecho ✓":"Calentamiento diario (5 preguntas, +40 XP)";wb.disabled=wd;wb.onclick=()=>{cur={mode:"warm",i:0,ok:0,qs:Object.keys(MCB).sort(()=>Math.random()-0.5).slice(0,5).map(k=>MCB[k]())};render()};m.appendChild(wb);
   const path=document.createElement("div");path.className="pathw";
@@ -426,5 +448,6 @@ function startLesson(i){return{mode:"lesson",i,ph:0,pr:0,ck:0,cq:mkChecks(LES[i]
 /* ===== Arranque ===== */
 refreshHead();nav();render();
 (async()=>{try{const db=await claude.use("db");if(db){col=db.collection("game");dbOk=true;
-  col.onSnapshot(s=>{const seen=new Set(logs.map(r=>r.cid));(s.docs||[]).forEach(d=>{const r=typeof d.data==="function"?d.data():d;if(r&&r.cid&&!seen.has(r.cid)){logs.push(r);seen.add(r.cid)}});logs.sort((a,b)=>a.at-b.at);quiet=true;refreshHead();checkMissions();if(!cur&&(tab==="prog"||tab==="learn"))render()},()=>{})}}catch(e){}
- try{sampleFn=await claude.use("sample")}catch(e){}quiet=false;refreshHead()})();
+  col.onSnapshot(s=>{const seen=new Set(logs.map(r=>r.cid));(s.docs||[]).forEach(d=>{const r=typeof d.data==="function"?d.data():d;if(r&&r.cid&&!seen.has(r.cid)){logs.push(r);seen.add(r.cid)}else if(r&&r.kind==="cfg"){const i=logs.findIndex(x=>x.cid===r.cid);if(i>=0&&(logs[i].at||0)<=(r.at||0))logs[i]=r}});logs.sort((a,b)=>a.at-b.at);_ds=null;loaded=true;quiet=true;refreshHead();checkMissions();if(!cur&&(tab==="prog"||tab==="learn"))render()},()=>{})}}catch(e){}
+ try{sampleFn=await claude.use("sample")}catch(e){}if(!col)loaded=true;quiet=false;refreshHead()})();
+$("#day").onclick=()=>{tab="prog";cur=null;nav();render()};

@@ -1,5 +1,5 @@
 const fs=require('fs');const src=fs.readFileSync(require('path').join(__dirname,'gens.js'),'utf8');
-const m=new Function(src+";return{PC2MC,QT,QTV,FINAL20,buildFinal,C6,APPLE5,G,B,W,E,RQL,TEO,MCB,genFlow,genCase,buildExam,APPLE5,FL,num,f,closeTo,shuffle}")();
+const m=new Function(src+";return{daysStreak,goalOf,dayNum,PC2MC,QT,QTV,FINAL20,buildFinal,C6,APPLE5,G,B,W,E,RQL,TEO,MCB,genFlow,genCase,buildExam,APPLE5,FL,num,f,closeTo,shuffle}")();
 let bad=0;const fail=(...a)=>{bad++;if(bad<25)console.log("FAIL",...a)};
 const finite=x=>typeof x==="number"&&isFinite(x);
 for(const [k,g] of Object.entries(m.G)){for(let i=0;i<3000;i++){const I=g.gen();
@@ -31,4 +31,53 @@ console.log("flow ok");
 m.B.forEach(b=>{b.ans.forEach(a=>{const cnt={};b.tiles.forEach(t=>cnt[t]=(cnt[t]||0)+1);a.forEach(t=>{cnt[t]=(cnt[t]||0)-1;if(cnt[t]<0)fail("tile missing",b.id,t)})})});
 m.W.forEach(w=>w.parts.forEach(p=>{if(Array.isArray(p)&&new Set(p).size!==p.length)fail("w dup",w.id)}));
 m.E.forEach(e=>{if(!(e.bad>=0&&e.bad<e.steps.length))fail("E bad",e.id)});
+
+// ===== Racha diaria (Fase 1) — huso Argentina: tz=180 =====
+{const TZ=180,ART=(y,mo,d,h=12,mi=0)=>Date.UTC(y,mo-1,d,h+3,mi);let n=0;
+ const rec=(at,xp,kind="train")=>({cid:"x"+(n++),kind,topic:"t",title:"t",correct:true,firstTry:true,answer:"",xp,at});
+ const days=(list,xp=45)=>list.map(([y,mo,d])=>rec(ART(y,mo,d),xp));
+ const S=(L,now,o)=>m.daysStreak(L,now,Object.assign({tz:TZ},o||{}));
+ const eq=(name,got,exp)=>{if(got!==exp)fail("racha",name,"got",got,"exp",exp)};
+ const five=days([[2026,11,25],[2026,11,26],[2026,11,27],[2026,11,28],[2026,11,29]]);
+ eq("5 seguidos, hoy cumplido",S(five,ART(2026,11,29,21)).streak,5);
+ eq("5 seguidos, hoy sin cumplir aún",S(five,ART(2026,11,30,9)).streak,5);
+ eq("hoy sin cumplir: done=false",S(five,ART(2026,11,30,9)).done,false);
+ // cambio de mes
+ eq("cambio de mes",S(days([[2026,11,28],[2026,11,29],[2026,11,30],[2026,12,1],[2026,12,2]]),ART(2026,12,2,22)).streak,5);
+ eq("cambio de año",S(days([[2026,12,30],[2026,12,31],[2027,1,1]]),ART(2027,1,1,22)).streak,3);
+ // salteo con congelador: 5 cumplidos, falta el 30, hoy 1/12 sin cumplir
+ let r=S(five,ART(2026,12,1,10));eq("salteo con congelador",r.streak,5);eq("congelador nuevo",r.newFreezes.join(),"2026-11-30");
+ eq("salteo con congelador + hoy cumplido",S(five.concat(days([[2026,12,1]])),ART(2026,12,1,22)).streak,6);
+ // congelador ya persistido: se respeta y no se repite
+ const fzr={cid:"fz:2026-11-30",kind:"freeze",topic:"",title:"",correct:true,firstTry:true,answer:"",xp:0,at:ART(2026,12,1,10)};
+ r=S(five.concat([fzr]),ART(2026,12,1,10));eq("congelador persistido",r.streak,5);eq("sin duplicar congelador",r.newFreezes.length,0);
+ // sin congelador (solo 3 días previos): vuelve a 0, y a 1 al cumplir hoy
+ const three=days([[2026,11,25],[2026,11,26],[2026,11,27]]);
+ eq("sin congelador",S(three,ART(2026,11,29,10)).streak,0);
+ eq("sin congelador, hoy cumplido",S(three.concat(days([[2026,11,29]])),ART(2026,11,29,22)).streak,1);
+ // dos días seguidos sin práctica: no hay congelador que alcance
+ eq("dos días faltantes",S(five,ART(2026,12,2,10)).streak,0);
+ // máximo 1 congelador por semana
+ const wk=five.concat([fzr],days([[2026,12,1],[2026,12,2]]));
+ eq("segundo congelador en <7 días",S(wk,ART(2026,12,4,10)).streak,0);
+ // múltiples registros por día: 3×15=45 cumple; 2×15=30 no
+ eq("varios registros cumplen",S([rec(ART(2026,11,29,9),15),rec(ART(2026,11,29,13),15),rec(ART(2026,11,29,18),15)],ART(2026,11,29,22)).streak,1);
+ eq("varios registros no alcanzan",S([rec(ART(2026,11,29,9),15),rec(ART(2026,11,29,13),15)],ART(2026,11,29,22)).streak,0);
+ // huso: 23:30 ART del 29 (= 02:30 UTC del 30) cuenta para el 29
+ r=S([rec(ART(2026,11,29,23,30),45)],ART(2026,11,29,23,45));eq("23:30 ART es el mismo día",r.streak,1);eq("hoy cumplido 23:30",r.done,true);
+ eq("00:10 ART es el día siguiente",S([rec(ART(2026,11,29,23,30),45)],ART(2026,11,30,0,10)).done,false);
+ // registros que no cuentan: misión, logro, cfg; XP negativo no resta
+ eq("misión no cuenta",S([rec(ART(2026,11,29),100,"mission")],ART(2026,11,29,22)).streak,0);
+ eq("XP negativo no resta",S([rec(ART(2026,11,29,9),45),rec(ART(2026,11,29,10),-20)],ART(2026,11,29,22)).streak,1);
+ // meta configurable
+ const g20={cid:"cfg:goal",kind:"cfg",answer:"20",xp:0,at:ART(2026,11,1)},g99={cid:"cfg:goal",kind:"cfg",answer:"99",xp:0,at:ART(2026,11,1)};
+ eq("meta 20",S([g20,rec(ART(2026,11,29),25)],ART(2026,11,29,22)).streak,1);
+ eq("meta 80 explícita",S([rec(ART(2026,11,29),45)],ART(2026,11,29,22),{goal:80}).streak,0);
+ eq("meta inválida → 40",m.goalOf([g99]),40);
+ eq("días cumplidos",S(five,ART(2026,11,29,22)).metDays,5);
+ eq("calendario 14 días",S(five,ART(2026,11,29,22)).cal.length,14);
+ eq("vacío",S([],Date.now()).streak,0);
+ // estrés: logs aleatorios no rompen ni dan NaN
+ for(let i=0;i<300;i++){const L=[];const k=Math.floor(Math.random()*120);for(let j=0;j<k;j++)L.push(rec(ART(2026,10,1)+Math.random()*90*864e5,Math.round(Math.random()*60-10)));const q=S(L,ART(2026,12,31,22));if(!(q.streak>=0&&q.streak<=91))fail("racha estrés",q.streak)}
+ console.log("racha ok")}
 console.log(bad?"FALLAS "+bad:"TODO OK");

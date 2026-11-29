@@ -720,3 +720,31 @@ VF("APV y deuda","P-II 1e: costo del capital mayor a 10%",E1+"Afirmación: «Ser
 VF("APV y deuda","P-II 1f: costo del capital menor a 10%",E1+"Afirmación: «Será aceptable si el costo del capital es menor al 10%».",false,"Falso. Con r < 10% el VAN es negativo: pedir prestado al 10% sale más caro que tu costo de oportunidad."),
 {t:"APV y deuda",title:"P-II 2: elección de proyectos",q:"Tenés $8.000 para invertir; los proyectos no son repetibles y el costo de oportunidad es 10%. Flujos (períodos 0 a 4): A: −8.000, 2.000, 3.000, 3.000, 6.000. B: −8.000, 2.000, 3.000, 6.000. C: −4.000, 1.500, 2.000, 2.500. D: −4.000, 1.500, 1.800, 2.000, 2.500. ¿Qué elegís?",opts:[{s:"C + D juntos",err:null},{s:"A solo",err:"concepto"},{s:"B solo",err:"concepto"},{s:"D solo (mayor TIR)",err:"concepto"}],exp:"VAN al 10%: A = 2.650 (TIR 22,1%); B = 805 (TIR 14,7%); C = 895 (TIR 21,3%); D = 2.061 (TIR 30,1%). C y D cuestan 4.000 cada uno: entre ambos usan los 8.000 y suman VAN 2.956 > 2.650 de A. Con racionamiento de capital se maximiza el VAN total, no la TIR de un proyecto aislado (D solo usa la mitad del presupuesto).",fixed:true,orig:true}
 ];
+
+/* ===== Racha diaria (lógica pura, sin DOM) =====
+ tz = minutos de Date#getTimezoneOffset (Argentina = 180). Si se omite, se usa el del entorno para cada registro.
+ Día de práctica = día calendario local con XP ganado ≥ meta (suma de XP positivo de registros reales).
+ Congelador: cubre un día faltante aislado (el día anterior cumplió la meta) si en los 7 días previos hubo ≥5 días cumplidos
+ y no hay otro congelador a menos de 7 días. Los congeladores ya usados (registros kind:"freeze", cid "fz:Y-M-D") se respetan. */
+const DAYMS=864e5,NOREAL=["mission","ach","why","cfg","freeze"],GOALS=[20,40,80];
+const dayNum=(at,tz)=>Math.floor((at-(tz===undefined?new Date(at).getTimezoneOffset():tz)*60000)/DAYMS);
+const dnKey=n=>{const d=new Date(n*DAYMS);return d.getUTCFullYear()+"-"+(d.getUTCMonth()+1)+"-"+d.getUTCDate()};
+const keyDn=k=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(k||"");return m?Math.round(Date.UTC(+m[1],m[2]-1,+m[3])/DAYMS):null};
+function goalOf(logs){let g=40;(logs||[]).forEach(r=>{if(r&&r.cid==="cfg:goal"){const v=parseInt(r.answer,10);if(GOALS.includes(v))g=v}});return g}
+function daysStreak(logs,now,o){o=o||{};const tz=o.tz,goal=o.goal||goalOf(logs),xp={},fz=new Set();
+ (logs||[]).forEach(r=>{if(!r||typeof r.at!=="number")return;
+  if(r.kind==="freeze"){const n=keyDn(String(r.cid||"").slice(3));if(n!==null)fz.add(n);return}
+  if(NOREAL.includes(r.kind)||!(r.xp>0))return;const n=dayNum(r.at,tz);xp[n]=(xp[n]||0)+r.xp});
+ const T=dayNum(now,tz),met=n=>(xp[n]||0)>=goal,used=new Set(fz),newF=[];
+ const metIn=(a,b)=>{let c=0;for(let n=a;n<=b;n++)if(met(n))c++;return c};
+ const near=d=>[...used].some(u=>u!==d&&Math.abs(u-d)<7);
+ const canFreeze=d=>met(d-1)&&metIn(d-7,d-1)>=5&&!near(d);
+ let d=met(T)?T:T-1,streak=0;
+ for(let guard=0;guard<4000;guard++){
+  if(met(d)){streak++;d--;continue}
+  if(fz.has(d)&&met(d-1)){d--;continue}
+  if(!fz.has(d)&&canFreeze(d)){used.add(d);newF.push(dnKey(d));d--;continue}
+  break}
+ const metDays=Object.keys(xp).filter(n=>xp[n]>=goal).length;
+ const cal=[];for(let n=T-13;n<=T;n++)cal.push({k:dnKey(n),xp:xp[n]||0,s:met(n)?"met":used.has(n)?"frozen":n===T?"today":"miss"});
+ return{streak,goal,today:xp[T]||0,done:met(T),newFreezes:newF,metDays,freezeReady:metIn(T-7,T-1)>=5&&![...used].some(u=>T-u<7),cal}}
