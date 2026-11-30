@@ -25,6 +25,7 @@ function ensureFreezes(){if(!loaded)return;dstat().newFreezes.forEach(k=>{const 
  save({cid,kind:"freeze",topic:"",title:"Congelador de racha",correct:true,firstTry:true,answer:k,xp:0,at:Date.now()});toast(`🧊 Usaste un congelador por el ${k.split("-").reverse().slice(0,2).join("/")}: tu racha sigue en ${dstat().streak}`)})}
 function setGoal(g){if(!GOALS.includes(g))return;save({cid:"cfg:goal",kind:"cfg",topic:"",title:"Meta diaria",correct:true,firstTry:true,answer:String(g),xp:0,at:Date.now()});toast("Meta diaria: "+g+" XP");render()}
 function award(o){ // o:{kind,topic,title,correct,firstTry,answer,base,hints,errs,score,miss,cal,seq}
+ if(peek&&o.correct&&BK.has(o.kind))o.firstTry=false;
  const T=curTier();let xp;
  if(o.correct){streak++;bestStreak=Math.max(bestStreak,streak);
   xp=o.base*T.mult*(o.firstTry?1:0.6)*streakMult()-(o.hints||0)*(T.hint||0);
@@ -36,6 +37,8 @@ function award(o){ // o:{kind,topic,title,correct,firstTry,answer,base,hints,err
  const before=curLvl();save(rec);conf=null;
  floatXP(xp);if(o.correct&&streak>0&&[3,6,10,15].includes(streak))toast(`Combo ${streak}: ×${streakMult()}`);
  if(curLvl()>before){confetti();toast(`Nivel ${curLvl()}: ${LN[curLvl()-1]}`)}
+ if(bridge&&o.topic===bridge.t&&BK.has(o.kind)){const b=bridgeDone();if(b.n>=bridge.n){const t=bridge.t;bridge=null;
+  toast(`Puente de ${t} completo: ${b.ok} de ${b.n} bien. ${b.ok>=4?"Pasá a practicar con todo lo aprendido.":"Repetí la lección o hacé otro puente."}`);if(b.ok>=4)confetti()}}
  checkMissions();checkAch();return xp}
 /* ===== UI base ===== */
 const $=s=>document.querySelector(s);
@@ -72,7 +75,31 @@ let tab="learn",cur=null;
 const MODES=[["learn","Aprender"],["calc","Cálculo"],["build","Ecuación"],["words","Completar"],["flow","Flujo"],["err","Error"],["rapid","Ronda"],["teo","Teoría"],["case","Caso"],["final","Final"],["quick","Quick"],["pc2","Práctica II"],["exam","Simulacro"],["prog","Progreso"]];
 function nav(){$("#tabs").innerHTML=MODES.map(([k,n])=>`<button data-t="${k}" class="${k===tab?"on":""}">${n}</button>`).join("")}
 $("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;cur=null;conf=null;nav();render()}};
-function render(){const m=$("#main");m.innerHTML="";({learn:rLearn,calc:rCalc,build:rBuild,words:rWords,flow:rFlow,err:rErr,rapid:rRapid,teo:rTeo,case:rCase,exam:rExam,final:rFinal,quick:rQuick,pc2:rPc2,prog:rProg})[tab](m)}
+function render(){const m=$("#main");m.innerHTML="";
+ ({learn:rLearn,calc:rCalc,build:rBuild,words:rWords,flow:rFlow,err:rErr,rapid:rRapid,teo:rTeo,case:rCase,exam:rExam,final:rFinal,quick:rQuick,pc2:rPc2,prog:rProg})[tab](m);
+ if(cur!==peekCur){peek=false;sheetOpen=false;peekCur=cur}
+ if(LFT.has(tab)){m.insertBefore(learnBar(),m.children[1]||null);const t=curTopic(),Ls=LES.filter(L=>L.topic===t);
+  if(t&&Ls.length){const b=document.createElement("button");b.className="btn fbtn";b.type="button";b.textContent="Fórmulas del tema ("+t+")";b.setAttribute("aria-expanded",String(sheetOpen));
+   const sh=box("fm fsheet",Ls.map(L=>`<div><b>${esc(L.n)}</b></div>`+L.fm.map(x=>"<div>"+esc(x)+"</div>").join("")+`<div class="small">Trampa: ${esc(L.trap)}</div>`).join("")+'<div class="small">Usaste la hoja: este ejercicio ya no cuenta como primer intento. En el examen no la vas a tener.</div>');sh.hidden=!sheetOpen;
+   b.onclick=()=>{peek=true;sheetOpen=!sheetOpen;sh.hidden=!sheetOpen;b.setAttribute("aria-expanded",String(sheetOpen))};m.insertBefore(sh,m.children[2]||null);m.insertBefore(b,sh)}}}
+/* ===== Puente Aprender → Desafíos ===== */
+const LFT=new Set(["calc","build","words","err","teo"]),BK=new Set(["calc","build","words","err"]);
+let peek=false,sheetOpen=false,peekCur=null,bridge=null,onlyL=true;try{const v=localStorage.getItem("val-learned");if(v!==null)onlyL=v==="1"}catch(e){}
+const learnedT=()=>new Set(LES.filter(L=>starsOf(L.id)>0).map(L=>L.topic));
+function lf(arr){if(bridge)return arr.filter(a=>a.t===bridge.t);if(!onlyL)return arr;const s=learnedT();return arr.filter(a=>s.has(a.t))}
+function curTopic(){if(!cur)return null;return tab==="calc"?(G[cur.k]&&G[cur.k].t):cur.t}
+function bridgeDone(){if(!bridge)return{n:0,ok:0};const rs=logs.filter(r=>BK.has(r.kind)&&r.topic===bridge.t&&r.at>=bridge.start);return{n:rs.length,ok:rs.filter(r=>r.correct).length}}
+function learnBar(){const d=document.createElement("div");d.className="lbarw";
+ if(bridge){const b=bridgeDone();d.innerHTML=`<span><b>Puente de ${esc(bridge.t)}: ${b.n} de ${bridge.n}.</b> Cálculo, Ecuación, Completar y Error muestran solo este tema; podés alternar entre ellas.</span>`;
+  const x=document.createElement("button");x.className="btn";x.textContent="Salir del puente";x.onclick=()=>{bridge=null;cur=null;render()};d.appendChild(x);return d}
+ const s=[...learnedT()];d.innerHTML=`<label class="lchk"><input type="checkbox" id="f-learned"${onlyL?" checked":""}> Solo temas con lección aprobada</label><span class="small">${onlyL?(s.length?esc(s.join(", ")):"Todavía ninguno"):"Todos los temas"}</span>`;
+ d.querySelector("input").onchange=e=>{onlyL=e.target.checked;try{localStorage.setItem("val-learned",onlyL?"1":"0")}catch(_){}cur=null;render()};return d}
+function emptyLearned(m,nm){head(m,nm,bridge?"Sin ejercicios de este tema acá":"Primero, una lección");
+ m.appendChild(box("meta",bridge?`Esta pestaña no tiene ejercicios de ${esc(bridge.t)}. Probá otra pestaña de desafío o salí del puente.`:learnedT().size?"Ningún ejercicio de esta pestaña es de un tema con lección aprobada. Aprobá otra lección o destildá «Solo temas con lección aprobada».":"Las pestañas de desafío usan solo temas con lección aprobada. Empezá por Aprender, o destildá la casilla de arriba."));
+ if(!bridge){const b=nextBtn("Ir a Aprender",()=>{tab="learn";cur=null;nav();render()});m.appendChild(b)}}
+function startBridge(L){const t=L.topic,has=k=>k==="calc"?Object.values(G).some(g=>g.t===t):({build:B,words:W,err:E})[k].some(x=>x.t===t);
+ const t0=["calc","build","words","err"].find(has);if(!t0){toast("No hay desafíos de "+t+" todavía");return}
+ bridge={t,start:Date.now(),n:5};tab=t0;cur=null;nav();render();window.scrollTo(0,0)}
 function head(m,t,sub){const h=document.createElement("div");h.innerHTML=`<div class="tag">${esc(t)}</div><h2>${esc(sub)}</h2>`;m.appendChild(h)}
 function weak(arr){ // prioriza temas débiles
  const st={};logs.filter(r=>r.topic).forEach(r=>{(st[r.topic]=st[r.topic]||[]).push(r.correct)});
@@ -80,7 +107,7 @@ function weak(arr){ // prioriza temas débiles
  const w=arr.map(a=>Math.max(0.15,1.2-sc(a)));let s=w.reduce((a,b)=>a+b,0),r=Math.random()*s;for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i]}return arr[0]}
 /* Cálculo */
 function rCalc(m){
- const keys=Object.keys(G);const k=cur&&cur.k||weak(keys.map(k=>({t:G[k].t,k}))).k;
+ const pk=lf(Object.keys(G).map(k=>({t:G[k].t,k})));if(!cur&&!pk.length)return emptyLearned(m,"Cálculo");const k=cur&&cur.k||weak(pk).k;
  if(!cur){const I=G[k].gen();cur={k,I,i:0,tr:0,hints:0,fail:0,first:true,errs:{}}}
  const {I}=cur,T=curTier();head(m,G[k].t,G[k].title);
  m.appendChild(box("ctx",esc(I.ctx)));
@@ -109,7 +136,7 @@ function rCalc(m){
   host.appendChild(nextBtn("Otro ejercicio",()=>{cur=null;render()}))}
  step()}
 /* Ecuación */
-function rBuild(m){if(!cur)cur=weak(B);const b=cur;head(m,b.t,b.title);m.appendChild(box("ctx","Armá la expresión tocando los bloques en orden. Sobran bloques."));
+function rBuild(m){if(!cur){const a=lf(B);if(!a.length)return emptyLearned(m,"Ecuación");cur=weak(a)}const b=cur;head(m,b.t,b.title);m.appendChild(box("ctx","Armá la expresión tocando los bloques en orden. Sobran bloques."));
  m.appendChild(confBar());const line=document.createElement("div");line.className="line";const pool=document.createElement("div");pool.className="pool";m.appendChild(line);m.appendChild(pool);
  let sel=[],used=[],tr=0,first=true;const tiles=shuffle(b.tiles.map((t,i)=>({t,i})));
  const out=document.createElement("div");m.appendChild(out);
@@ -121,7 +148,7 @@ function rBuild(m){if(!cur)cur=weak(B);const b=cur;head(m,b.t,b.title);m.appendC
   if(ok){row.remove();const xp=award({kind:"build",topic:b.t,title:b.title,correct:true,firstTry:first,answer:sel.map(x=>x.t).join(" "),base:25});out.appendChild(box("good",`<b>Correcto</b> (+${xp} XP). ${esc(b.exp)}`));out.appendChild(nextBtn("Otra",()=>{cur=null;render()}))}
   else{tr++;first=false;shake(line);if(tr>=T.tries){row.remove();const xp=award({kind:"build",topic:b.t,title:b.title,correct:false,answer:sel.map(x=>x.t).join(" "),base:25,errs:{concepto:1}});out.appendChild(box("bad",`<b>Incorrecto</b> (${xp} XP). Correcta: ${esc(b.ans[0].join(" "))}.<br>${esc(b.exp)}`));out.appendChild(nextBtn("Otra",()=>{cur=null;render()}))}else{out.innerHTML="";out.appendChild(box("bad",`No es. Intentos restantes: ${T.tries-tr}.`));sel=[];draw()}}}}
 /* Completar */
-function rWords(m){if(!cur)cur=weak(W);const w=cur;head(m,w.t,w.title);m.appendChild(confBar());const p=document.createElement("div");p.className="ctx wd";const sels=[];
+function rWords(m){if(!cur){const a=lf(W);if(!a.length)return emptyLearned(m,"Completar");cur=weak(a)}const w=cur;head(m,w.t,w.title);m.appendChild(confBar());const p=document.createElement("div");p.className="ctx wd";const sels=[];
  w.parts.forEach(x=>{if(typeof x==="string")p.appendChild(document.createTextNode(x));else{const s=document.createElement("select");s.innerHTML='<option value="">…</option>'+shuffle(x).map(o=>`<option>${esc(o)}</option>`).join("");p.appendChild(s);sels.push({s,a:x[0]})}});m.appendChild(p);
  const b=document.createElement("button");b.className="btn pri";b.textContent="Verificar";m.appendChild(b);const out=document.createElement("div");m.appendChild(out);
  b.onclick=()=>{if(sels.some(x=>!x.s.value)){out.textContent="Completá todos los huecos.";return}
@@ -140,7 +167,7 @@ function rFlow(m){if(!cur)cur=genFlow();const F=cur;head(m,"Flujo de fondos","Ar
   const xp=award({kind:"flow",topic:"Flujo de fondos",title:"Flujo "+F.v,correct:ok||n<=1,firstTry:ok,answer:ch.join(","),base:Math.round(30*(tot-n)/tot)+(ok?10:0)||5,errs,miss:n});
   out.appendChild(box(ok?"good":"bad",`<b>${tot-n} de ${tot} bien</b> (${xp>=0?"+":""}${xp} XP).<br>${esc(F.rows.filter((r,i)=>ch[i]!==r.s).map(r=>r.l+": "+(r.s===1?"suma":r.s===-1?"resta":"no entra")).join("; ")||"Sin errores.")}<br>Flujo resultante (suma con signo): ${f(F.tot)}.`));out.appendChild(nextBtn("Otro",()=>{cur=null;render()}))}}
 /* Error */
-function rErr(m){if(!cur)cur=weak(E);const e=cur;head(m,e.t,e.title);m.appendChild(box("ctx",esc(e.ctx)));m.appendChild(box("meta","Tocá el paso donde está el error."));m.appendChild(confBar());
+function rErr(m){if(!cur){const a=lf(E);if(!a.length)return emptyLearned(m,"Error");cur=weak(a)}const e=cur;head(m,e.t,e.title);m.appendChild(box("ctx",esc(e.ctx)));m.appendChild(box("meta","Tocá el paso donde está el error."));m.appendChild(confBar());
  const l=document.createElement("div");m.appendChild(l);const out=document.createElement("div");m.appendChild(out);
  e.steps.forEach((s,i)=>{const b=document.createElement("button");b.className="stp";b.textContent=`${i+1}. ${s}`;b.onclick=()=>{[...l.children].forEach(x=>x.disabled=true);const ok=i===e.bad;b.classList.add(ok?"okk":"nok");if(!ok)l.children[e.bad].classList.add("okk");
   const xp=award({kind:"err",topic:e.t,title:e.title,correct:ok,firstTry:ok,answer:String(i+1),base:25,errs:ok?{}:{[e.err]:1}});
@@ -151,7 +178,7 @@ function rRapid(m){if(!cur)cur={n:0,ok:0,q:shuffle(RQL).slice(0,10)};const R_=cu
  const q=R_.q[R_.n];m.appendChild(box("ctx",`${R_.n+1}/10 · ${esc(q[0])} ¿Sube, baja o no cambia?`));m.appendChild(confBar());
  const g=document.createElement("div");g.className="row";RQN.forEach((n,j)=>{const b=document.createElement("button");b.className="btn";b.textContent=n;b.onclick=()=>{const ok=j===q[1];[...g.children].forEach(x=>x.disabled=true);b.classList.add(ok?"okk":"nok");const xp=award({kind:"rapid",topic:"Valor terminal".length&&["Costo de capital","Valor terminal","Flujo de fondos"][R_.n%3],title:"Ronda rápida",correct:ok,firstTry:ok,answer:n,base:10,errs:ok?{}:{dir:1}});if(ok)R_.ok++;R_.n++;m.appendChild(box(ok?"good":"bad",`${ok?"Correcto":"Incorrecto"} (${xp>=0?"+":""}${xp} XP). Era: ${RQN[q[1]].toLowerCase()}.`));m.appendChild(nextBtn("Seguir",render))};g.appendChild(b)});m.appendChild(g)}
 /* Teoría */
-function rTeo(m){if(!cur)cur=weak(TEO);const t=cur;head(m,t.t,t.title);m.appendChild(box("ctx",esc(t.q)));
+function rTeo(m){if(!cur){const a=lf(TEO);if(!a.length)return emptyLearned(m,"Teoría");cur=weak(a)}const t=cur;head(m,t.t,t.title);m.appendChild(box("ctx",esc(t.q)));
  const ta=document.createElement("textarea");ta.rows=8;ta.placeholder="Respondé como en el examen. Sé específico con flujo, tasa y supuestos.";m.appendChild(ta);const out=document.createElement("div");m.appendChild(out);
  const b=document.createElement("button");b.className="btn pri";b.textContent="Corregir";m.appendChild(b);
  b.onclick=async()=>{const a=ta.value.trim();if(a.length<40){out.textContent="Desarrollá un poco más (mínimo 40 caracteres).";return}if(!sampleFn){out.textContent="El corrector no está disponible en esta vista.";return}
@@ -439,7 +466,8 @@ function rLearn(m){
   const prev=starsOf(L.id);let xp=0;if(stars>prev){xp=(prev===0?60:0)+20*(stars-Math.max(prev,1));if(prev===0&&stars===1)xp=60;
    const b4=curLvl();save({cid:"l:"+L.id+":"+stars,kind:"lesson",topic:L.topic,title:"Lección: "+L.n,correct:true,firstTry:stars===3,answer:L.id,xp,at:Date.now(),score:stars});if(curLvl()>b4){toast("Nivel "+curLvl()+": "+LN[curLvl()-1])}confetti();floatXP(xp);checkMissions();checkAch()}
   m.appendChild(box("good",`<b>Lección completada ${"★".repeat(stars)}${"☆".repeat(3-stars)}</b><br>Ejercicios sin errores: ${C.pr}/3 · Prueba: ${C.ck}/3 · ${xp?"+"+xp+" XP":"Sin XP nuevo (ya tenías "+prev+" estrellas)"}.`));
-  const nx=C.i+1<LES.length;m.appendChild(nextBtn(nx?"Siguiente lección":"Volver al mapa",()=>{if(nx){cur=startLesson(C.i+1)}else cur=null;render()}));const b=document.createElement("button");b.className="btn";b.textContent="Volver al mapa";b.onclick=back;m.appendChild(b);return}
+  m.appendChild(nextBtn("Puente: 5 desafíos de "+L.topic+" →",()=>startBridge(L)));
+  const nx=C.i+1<LES.length,nb=nextBtn(nx?"Siguiente lección":"Volver al mapa",()=>{if(nx){cur=startLesson(C.i+1)}else cur=null;render()});nb.className="btn";m.appendChild(nb);const b=document.createElement("button");b.className="btn";b.textContent="Volver al mapa";b.onclick=back;m.appendChild(b);return}
  const bb=document.createElement("button");bb.className="btn";bb.textContent="Salir al mapa";bb.onclick=back;m.appendChild(bb)}
 function mkChecks(L){if(L.fixed){const pool=L.fixed==="c6"?C6:APPLE5;return shuffle(pool).slice(0,3).map(c=>Object.assign({},c,{opts:shuffle(c.opts)}))}
  const out=[];for(let j=0;j<3;j++)out.push(MCB[L.mk[j%L.mk.length]]());return out}
