@@ -748,3 +748,22 @@ function daysStreak(logs,now,o){o=o||{};const tz=o.tz,goal=o.goal||goalOf(logs),
  const metDays=Object.keys(xp).filter(n=>xp[n]>=goal).length;
  const cal=[];for(let n=T-13;n<=T;n++)cal.push({k:dnKey(n),xp:xp[n]||0,s:met(n)?"met":used.has(n)?"frozen":n===T?"today":"miss"});
  return{streak,goal,today:xp[T]||0,done:met(T),newFreezes:newF,metDays,freezeReady:metIn(T-7,T-1)>=5&&![...used].some(u=>T-u<7),cal}}
+
+/* ===== Equivalencia de ecuaciones armadas con fichas (pura) =====
+ Las fichas son atómicas; los operadores de nivel superior son fichas propias: = + − · /.
+ Acepta formas algebraicamente idénticas por conmutatividad (orden de sumandos y de factores, con divisores
+ separados del numerador) y por simetría de la igualdad. Respeta la precedencia: · y / antes que + y −.
+ Una secuencia mal formada (dos operadores seguidos, más de un "=") no se canoniza y solo vale si es idéntica. */
+const EQOP=new Set(["=","+","−","-","·","/"]);
+function canonSide(tk){if(!tk.length)return null;let i=0,sign=1;const terms=[];
+ if(tk[0]==="−"||tk[0]==="-"){sign=-1;i=1}else if(tk[0]==="+")i=1;
+ let num=[],den=[],div=false,expect=true;
+ for(;i<tk.length;i++){const t=tk[i];
+  if(expect){if(EQOP.has(t))return null;(div?den:num).push(t);div=false;expect=false;continue}
+  if(t==="·"){expect=true;continue}if(t==="/"){div=true;expect=true;continue}
+  if(t==="+"||t==="−"||t==="-"){terms.push((sign<0?"-":"+")+num.sort().join("·")+"÷"+den.sort().join("·"));num=[];den=[];sign=t==="+"?1:-1;expect=true;continue}
+  return null}
+ if(expect)return null;terms.push((sign<0?"-":"+")+num.sort().join("·")+"÷"+den.sort().join("·"));return terms.sort().join(" ")}
+function canonEq(tk){const k=tk.indexOf("=");if(k<0||tk.indexOf("=",k+1)>=0)return null;const a=canonSide(tk.slice(0,k)),b=canonSide(tk.slice(k+1));
+ return a===null||b===null?null:[a,b].sort().join(" = ")}
+function buildOK(b,got){const g=got.join("\u0001");if(b.ans.some(a=>a.join("\u0001")===g))return true;const c=canonEq(got);return c!==null&&b.ans.some(a=>canonEq(a)===c)}

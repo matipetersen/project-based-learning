@@ -1,5 +1,5 @@
 const fs=require('fs');const src=fs.readFileSync(require('path').join(__dirname,'gens.js'),'utf8');
-const m=new Function(src+";return{daysStreak,goalOf,dayNum,PC2MC,QT,QTV,FINAL20,buildFinal,C6,APPLE5,G,B,W,E,RQL,TEO,MCB,genFlow,genCase,buildExam,APPLE5,FL,num,f,closeTo,shuffle}")();
+const m=new Function(src+";return{buildOK,canonEq,daysStreak,goalOf,dayNum,PC2MC,QT,QTV,FINAL20,buildFinal,C6,APPLE5,G,B,W,E,RQL,TEO,MCB,genFlow,genCase,buildExam,APPLE5,FL,num,f,closeTo,shuffle}")();
 let bad=0;const fail=(...a)=>{bad++;if(bad<25)console.log("FAIL",...a)};
 const finite=x=>typeof x==="number"&&isFinite(x);
 for(const [k,g] of Object.entries(m.G)){for(let i=0;i<3000;i++){const I=g.gen();
@@ -80,4 +80,20 @@ m.E.forEach(e=>{if(!(e.bad>=0&&e.bad<e.steps.length))fail("E bad",e.id)});
  // estrés: logs aleatorios no rompen ni dan NaN
  for(let i=0;i<300;i++){const L=[];const k=Math.floor(Math.random()*120);for(let j=0;j<k;j++)L.push(rec(ART(2026,10,1)+Math.random()*90*864e5,Math.round(Math.random()*60-10)));const q=S(L,ART(2026,12,31,22));if(!(q.streak>=0&&q.streak<=91))fail("racha estrés",q.streak)}
  console.log("racha ok")}
+
+// ===== Ecuación: equivalencias por conmutatividad =====
+{const by=id=>m.B.find(b=>b.id===id),T=(id,str,exp)=>{const got=str.split(" | ");const r=m.buildOK(by(id),got);if(r!==exp)fail("buildOK",id,str,"got",r)};
+ m.B.forEach(b=>{b.ans.forEach(a=>{if(m.canonEq(a)===null)fail("canon null",b.id,a.join(" "));if(!m.buildOK(b,a))fail("ans propia",b.id)})});
+ T("b12","(1 + n) | = | (1 + π) | · | (1 + r)",true);           // el caso reportado
+ T("b12","(1 + r) | · | (1 + π) | = | (1 + n)",true);           // lados invertidos
+ T("b12","(1 + n) | = | (1 + r) | + | (1 + π)",false);
+ T("b12","(1 + n) | = | (1 + r) | · | π",false);
+ T("b12","(1 + n) | = | (1 + r) | · | (1 + π) | ·",false);        // mal formada
+ T("b13","FCFF | = | Depreciación | + | EBIT | · | (1 − t) | − | Capex | − | ΔCTO",true);
+ T("b13","FCFF | = | EBIT | · | (1 − t) | − | Depreciación | − | Capex | − | ΔCTO",false); // cambia el signo
+ T("b16","Cuentas a cobrar | = | DSO | · | Ventas | / | 365",true);
+ T("b16","Cuentas a cobrar | = | Ventas | / | DSO | · | 365",false);    // divide por el factor equivocado
+ T("b14","Equity | = | Caja excedente | + | EV | − | Deuda",true);
+ T("b14","Equity | = | EV | − | Caja excedente | + | Deuda",false);
+ console.log("ecuación ok")}
 console.log(bad?"FALLAS "+bad:"TODO OK");

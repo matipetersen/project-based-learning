@@ -75,9 +75,9 @@ let tab="learn",cur=null;
 const MODES=[["learn","Aprender"],["calc","Cálculo"],["build","Ecuación"],["words","Completar"],["flow","Flujo"],["err","Error"],["rapid","Ronda"],["teo","Teoría"],["case","Caso"],["final","Final"],["quick","Quick"],["pc2","Práctica II"],["exam","Simulacro"],["prog","Progreso"]];
 function nav(){$("#tabs").innerHTML=MODES.map(([k,n])=>`<button data-t="${k}" class="${k===tab?"on":""}">${n}</button>`).join("")}
 $("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;cur=null;conf=null;nav();render()}};
-function render(){const m=$("#main");m.innerHTML="";
+function render(){const m=$("#main");m.innerHTML="";const fresh=!cur;
  ({learn:rLearn,calc:rCalc,build:rBuild,words:rWords,flow:rFlow,err:rErr,rapid:rRapid,teo:rTeo,case:rCase,exam:rExam,final:rFinal,quick:rQuick,pc2:rPc2,prog:rProg})[tab](m);
- if(cur!==peekCur){peek=false;sheetOpen=false;peekCur=cur}
+ if(fresh||cur!==peekCur){peek=false;sheetOpen=false;peekCur=cur}
  if(LFT.has(tab)){m.insertBefore(learnBar(),m.children[1]||null);const t=curTopic(),Ls=LES.filter(L=>L.topic===t);
   if(t&&Ls.length){const b=document.createElement("button");b.className="btn fbtn";b.type="button";b.textContent="Fórmulas del tema ("+t+")";b.setAttribute("aria-expanded",String(sheetOpen));
    const sh=box("fm fsheet",Ls.map(L=>`<div><b>${esc(L.n)}</b></div>`+L.fm.map(x=>"<div>"+esc(x)+"</div>").join("")+`<div class="small">Trampa: ${esc(L.trap)}</div>`).join("")+'<div class="small">Usaste la hoja: este ejercicio ya no cuenta como primer intento. En el examen no la vas a tener.</div>');sh.hidden=!sheetOpen;
@@ -144,7 +144,7 @@ function rBuild(m){if(!cur){const a=lf(B);if(!a.length)return emptyLearned(m,"Ec
  draw();const T=curTier(),row=document.createElement("div");row.className="row";
  row.innerHTML='<button class="btn" id="un">Deshacer</button><button class="btn pri" id="ck">Verificar</button>';m.appendChild(row);
  row.querySelector("#un").onclick=()=>{sel.pop();draw()};
- row.querySelector("#ck").onclick=()=>{const got=sel.map(x=>x.t).join("\u0001"),ok=b.ans.some(a=>a.join("\u0001")===got);
+ row.querySelector("#ck").onclick=()=>{const ok=buildOK(b,sel.map(x=>x.t));
   if(ok){row.remove();const xp=award({kind:"build",topic:b.t,title:b.title,correct:true,firstTry:first,answer:sel.map(x=>x.t).join(" "),base:25});out.appendChild(box("good",`<b>Correcto</b> (+${xp} XP). ${esc(b.exp)}`));out.appendChild(nextBtn("Otra",()=>{cur=null;render()}))}
   else{tr++;first=false;shake(line);if(tr>=T.tries){row.remove();const xp=award({kind:"build",topic:b.t,title:b.title,correct:false,answer:sel.map(x=>x.t).join(" "),base:25,errs:{concepto:1}});out.appendChild(box("bad",`<b>Incorrecto</b> (${xp} XP). Correcta: ${esc(b.ans[0].join(" "))}.<br>${esc(b.exp)}`));out.appendChild(nextBtn("Otra",()=>{cur=null;render()}))}else{out.innerHTML="";out.appendChild(box("bad",`No es. Intentos restantes: ${T.tries-tr}.`));sel=[];draw()}}}}
 /* Completar */
@@ -181,12 +181,19 @@ function rRapid(m){if(!cur)cur={n:0,ok:0,q:shuffle(RQL).slice(0,10)};const R_=cu
 function rTeo(m){if(!cur){const a=lf(TEO);if(!a.length)return emptyLearned(m,"Teoría");cur=weak(a)}const t=cur;head(m,t.t,t.title);m.appendChild(box("ctx",esc(t.q)));
  const ta=document.createElement("textarea");ta.rows=8;ta.placeholder="Respondé como en el examen. Sé específico con flujo, tasa y supuestos.";m.appendChild(ta);const out=document.createElement("div");m.appendChild(out);
  const b=document.createElement("button");b.className="btn pri";b.textContent="Corregir";m.appendChild(b);
- b.onclick=async()=>{const a=ta.value.trim();if(a.length<40){out.textContent="Desarrollá un poco más (mínimo 40 caracteres).";return}if(!sampleFn){out.textContent="El corrector no está disponible en esta vista.";return}
+ b.onclick=async()=>{const a=ta.value.trim();if(a.length<40){out.textContent="Desarrollá un poco más (mínimo 40 caracteres).";return}if(!sampleFn){selfGrade(t,a,ta,out,b);return}
   b.disabled=true;out.textContent="Corrigiendo…";
   try{const r=await sampleFn.json(`${TEO_PROMPT}\n\nPregunta: ${t.q}\nReferencia: ${t.ref}\nRespuesta del alumno: ${a}`,{modelTier:"default"});
    const s=Math.max(0,Math.min(2,Number(r.score)||0));conf=null;const xp=award({kind:"teo",topic:t.t,title:t.title,correct:s===2,firstTry:s===2,answer:a,base:40,score:s,errs:s<2&&r.error?{concepto:1}:{}});
    out.innerHTML="";out.appendChild(box(s===2?"good":s===1?"meta":"bad",`<b>${["Incorrecta","Parcial","Completa"][s]}</b> (${xp>=0?"+":""}${xp} XP).<br><b>Bien:</b> ${esc(r.bien||"—")}<br><b>Falta:</b> ${esc(r.falta||"—")}<br><b>Error:</b> ${esc(r.error||"—")}`));
    const det=document.createElement("details");det.innerHTML=`<summary>Referencia</summary><p>${esc(t.ref)}</p>`;out.appendChild(det);out.appendChild(nextBtn("Otra",()=>{cur=null;render()}));b.remove()}catch(e){out.textContent="No se pudo corregir; reintentá.";b.disabled=false}}}
+/* Sin corrector (web app fuera de claude.ai): autoevaluación contra la referencia, a mitad de XP. */
+function selfGrade(t,a,ta,out,b){ta.disabled=true;b.remove();out.innerHTML="";
+ out.appendChild(box("meta","Sin corrector en esta vista. Compará tu respuesta con la referencia y calificate con honestidad: «Completa» solo si nombraste el flujo, la tasa y el supuesto clave."));
+ out.appendChild(box("fm","<b>Referencia</b><br>"+esc(t.ref)));const r=document.createElement("div");r.className="row";
+ ["Incorrecta","Parcial","Completa"].forEach((nm,s)=>{const x=document.createElement("button");x.className="btn"+(s===2?" pri":"");x.textContent=nm;
+  x.onclick=()=>{r.remove();conf=null;const xp=award({kind:"teo",topic:t.t,title:t.title,correct:s===2,firstTry:s===2,answer:"[autoevaluada] "+a,base:20,score:s,errs:s<2?{concepto:1}:{}});
+   out.appendChild(box(s===2?"good":s===1?"meta":"bad",`<b>${nm}</b> (${xp>=0?"+":""}${xp} XP, autoevaluada).`));out.appendChild(nextBtn("Otra",()=>{cur=null;render()}))};r.appendChild(x)});out.appendChild(r)}
 function optNotes(opts,key,okKey,detail){const d=document.createElement("div");d.className="rb meta";
  d.innerHTML=(detail?`<div><b>Cálculo intermedio:</b> ${esc(detail)}</div>`:"")+"<div><b>De dónde sale cada opción:</b></div>"+opts.map(o=>`<div>${esc(o[key])} — ${o[okKey]===null||o[okKey]===undefined?"<b>correcta</b>":esc(ERRN[o[okKey]]||o[okKey])}</div>`).join("");return d}
 function peekBtn(m,g,opts,key,okKey,exp,detail,next){const b=document.createElement("button");b.className="btn";b.textContent="Ver respuesta y cálculo (sin puntos)";

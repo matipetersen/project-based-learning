@@ -42,6 +42,15 @@ with sync_playwright() as p:
         for i in range(5):pg.evaluate("award({kind:'calc',topic:'Costo de capital',title:'t',correct:true,firstTry:true,answer:'x',base:10})")
         pg.wait_for_timeout(100)
         chk(f"{w} cierre del puente","Puente de Costo de capital completo: 5 de 5" in pg.inner_text("#toasts") and pg.evaluate("bridge")==None,pg.inner_text("#toasts"))
+        # Teoría sin corrector: autoevaluación
+        pg.uncheck_all=None;pg.click('#tabs button[data-t="teo"]');pg.wait_for_timeout(80)
+        if pg.locator("#f-learned").is_checked():pg.uncheck("#f-learned");pg.wait_for_timeout(80)
+        pg.fill("#main textarea","El costo del equity sale del CAPM con beta reapalancada a la estructura objetivo, más riesgo país.")
+        pg.click("text=Corregir");pg.wait_for_timeout(80)
+        chk(f"{w} teoría muestra referencia","Referencia" in pg.inner_text("#main"))
+        pg.click("#main button:text-is('Parcial')");pg.wait_for_timeout(80)
+        chk(f"{w} teoría autoevaluada guarda",pg.evaluate("(()=>{const r=logs[logs.length-1];return r.kind==='teo'&&r.score===1&&r.answer.startsWith('[autoevaluada]')})()"))
+        pg.check("#f-learned")
         sw=pg.evaluate("document.documentElement.scrollWidth");chk(f"{w} sin scroll horizontal",sw<=w,sw)
         if w==390:
             pg.evaluate("startBridge(LES[3])");pg.evaluate("cur=null;render()");pg.screenshot(path="b390.png")
