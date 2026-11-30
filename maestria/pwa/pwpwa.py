@@ -37,7 +37,7 @@ with sync_playwright() as p:
         # FOS
         pg.click(".mfin-back");pg.wait_for_timeout(500);pg.click("#c-fos");pg.wait_for_timeout(900)
         chk(f"{name} FOS conectada",pg.evaluate("col!==null"))
-        pg.evaluate("setTab('play')");pg.evaluate("award(cur,true,true,'pwa')");pg.wait_for_timeout(100)
+        pg.evaluate("setTab('play')");chk(f"{name} sin lecciones: aviso",("ninguna lección" in pg.inner_text("#card")),pg.inner_text("#card")[:80]);pg.uncheck("#f-learned");pg.wait_for_timeout(100);pg.evaluate("award(cur,true,true,'pwa')");pg.wait_for_timeout(100)
         chk(f"{name} FOS guarda local",pg.evaluate("Object.values(JSON.parse(localStorage.getItem('mfin:fos'))).some(r=>r.answer==='pwa')"))
         pg.reload();pg.wait_for_timeout(900);chk(f"{name} FOS persiste",pg.evaluate("log.some(r=>r.answer==='pwa')"))
         chk(f"{name} FOS sin duplicados",pg.evaluate("log.filter(r=>r.answer==='pwa').length")==1,pg.evaluate("log.filter(r=>r.answer==='pwa').length"))

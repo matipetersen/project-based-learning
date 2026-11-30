@@ -59,7 +59,7 @@ h2{font-family:var(--display);font-size:16px;margin:0 0 8px}
 .modes{display:flex;flex-wrap:wrap;gap:6px}
 .mode{font:inherit;font-size:14px;font-weight:500;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);cursor:pointer}
 .mode[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.learned{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}.learned input{width:20px;height:20px;accent-color:var(--accent,#8e1f2f)}.fsheet{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px}.fsheet ul{margin:6px 0;padding-left:18px}.fsheet .tr{color:var(--muted,#5d6672);margin-top:6px}.fbtn{font:inherit;font-size:13px;min-height:44px;padding:6px 12px;border-radius:6px;border:1px dashed var(--line);background:transparent;color:inherit;cursor:pointer;margin:6px 0}
 select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
 .btn{font:inherit;font-size:14px;padding:9px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);cursor:pointer}
 .btn:hover{border-color:var(--accent)}
@@ -295,6 +295,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   </div>
   <div class="filters">
     <label for="f-topic" class="note">Tema</label><select id="f-topic"></select>
+    <label class="note learned"><input type="checkbox" id="f-learned" checked> Solo temas con lección aprobada</label>
     <span class="note" id="pool-note"></span>
   </div>
 
@@ -713,6 +714,7 @@ function renderBoard(){
 }
 let writing=Promise.resolve();
 function award(item,correct,firstTry,answer,o={}){
+  if(item&&item.peek&&correct)firstTry=false;
   const T=tier();let xp;const cf=o.flat===undefined&&!SK.has(item.k)?conf:null;
   if(o.flat!==undefined)xp=o.flat;
   else if(correct){streak++;const base=o.base??(item.k==="build"?40:item.k==="calc"?15*item.inst.steps.length:item.k==="words"?12*item.parts.filter(Array.isArray).length:item.k==="error"?35:20);
@@ -724,6 +726,9 @@ function award(item,correct,firstTry,answer,o={}){
   if(cf)rec.conf=cf;if(o.errs&&Object.keys(o.errs).length)rec.errs=o.errs;if(o.cal)rec.cal=o.cal;if(o.seq)rec.seq=o.seq;
   floatXP(xp);if(!correct&&o.flat===undefined)bump($("card"),"shake");
   log=[...log,rec];renderBoard();
+  if(bridge&&REVK.has(item.k)&&item.t===bridge.t){const b=bridgeDone();if(b.n>=bridge.n){const t=bridge.t;bridge=null;
+    toast(`Puente de ${t} completo: ${b.ok} de ${b.n} bien. ${b.ok>=4?"Pasá a la Mezcla de lo aprendido.":"Repetí la lección o hacé otro puente antes de mezclar."}`,b.ok>=4?"up":"");
+    if(b.ok>=4){$("f-topic").value=""}setTimeout(noteFor,0)}else setTimeout(noteFor,0)}
   if(mode==="rev"&&REVK.has(item.k)){const s=revState(log,Date.now())[item.id];if(correct)toast(!s?"Fuera del repaso ✓":s.box===1&&!s.ready?"Bien. Vuelve mañana: si lo acertás de nuevo, sale del repaso.":"Bien, pero hoy no cuenta doble: vuelve mañana.","up");noteFor()}
   if(col){writing=writing.then(()=>col.add(rec)).catch(()=>setSync("No se pudo guardar el último resultado en tu cuenta.",true))}
   return xp;
@@ -741,13 +746,17 @@ function revState(L,now){const ids=new Set(allItems().map(x=>x.id)),by={},out={}
     let box=0,due=fl.at;for(const r of rs.slice(lf+1)){if(box===0){box=1;due=day(r.at)+864e5}else if(r.at>=due){box=2;break}}
     if(box<2)out[cid]={box,due,ready:now>=due,topic:fl.topic,title:fl.title,fails:rs.filter(r=>!r.correct&&now-r.at<=REVWIN).length}});return out}
 const revDue=()=>{const st=revState(log,Date.now());return Object.keys(st).filter(k=>st[k].ready)};
-function revLabel(){const st=revState(log,Date.now()),v=Object.values(st),n=v.filter(x=>x.ready).length,b=$("rev-btn");if(b)b.textContent=`Repaso de errores (${n})`;return{n,wait:v.length-n,st}}
+function revLabel(){const lt=learnedOnly()?learnedTopics():null,st0=revState(log,Date.now()),st={};Object.keys(st0).forEach(k=>{if(!lt||lt.has(st0[k].topic))st[k]=st0[k]});const v=Object.values(st),n=v.filter(x=>x.ready).length,b=$("rev-btn");if(b)b.textContent=`Repaso de errores (${n})`;return{n,wait:v.length-n,st}}
 /* ======================= Selección ======================= */
 function pool(){
   const t=$("f-topic").value,all=allItems();
   const due=mode==="rev"?new Set(revDue()):null;
-  return all.filter(x=>(mode==="mix"||(due?due.has(x.id):x.k===mode))&&(!t||x.t===t));
+  const lt=learnedOnly()?learnedTopics():null;
+  return all.filter(x=>(mode==="mix"||(due?due.has(x.id):x.k===mode))&&(!t||x.t===t)&&(!lt||lt.has(x.t)));
 }
+const learnedTopics=()=>new Set(LESSONS.filter(L=>bestStars(L.id)>0).map(L=>L.t));
+const learnedOnly=()=>{const c=$("f-learned");return !!(c&&c.checked)};
+let bridge=null; // {t, start, n}: puente de práctica después de aprobar una lección
 let _all=null;function allItems(){return _all||(_all=[...B.map(x=>({...x,k:"build"})),...W.map(x=>({...x,k:"words"})),...E.map(x=>({...x,k:"error"})),
     ...Object.entries(G).map(([k,g])=>({id:"g:"+k,k:"calc",t:g.t,title:g.title,g})),...ARB.map(a=>({...a,k:"arb"})),{id:"g:chart",k:"chart",t:"Estrategias",title:"¿Qué estrategia es?"}])
 }
@@ -757,16 +766,26 @@ function pick(){
   const acc=topicAcc(),w=ps.map(x=>{const l=last[x.id];let wt=!l?3:!l.correct?5:x.k==="calc"||x.k==="chart"||x.k==="arb"?2:0.6;wt*=weakW(acc,x.t);if(cur&&x.id===cur.id)wt*=0.05;return wt});
   let s=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<ps.length;i++){s-=w[i];if(s<=0)return ps[i]}return ps[ps.length-1];
 }
-function noteFor(){const n=pool().length;if(mode==="rev"){const r=revLabel();$("pool-note").textContent=`${n} para repasar ahora${r.wait?` · ${r.wait} vuelven mañana`:""}. Cada ítem sale con 2 aciertos en días distintos.`;return}$("pool-note").textContent=mode==="rapid"||mode==="exam"?"":`${n} desafío${n===1?"":"s"} en este modo${mode==="calc"||mode==="mix"?"; los cálculos cambian de números cada vez":""}.`}
+function noteFor(){const n=pool().length;const lt=learnedTopics(),lo=learnedOnly()&&mode!=="rapid"&&mode!=="exam";
+  const extra=lo?(lt.size?` Solo temas con lección aprobada: ${[...lt].join(", ")}.`:" Todavía no aprobaste ninguna lección: empezá por Aprender."):"";
+  [...$("f-topic").options].forEach(o=>{if(o.value)o.textContent=o.value+(lt.has(o.value)?"":" (sin lección)")});
+  if(bridge&&mode==="mix"&&$("f-topic").value===bridge.t){const k=bridgeDone();$("pool-note").textContent=`Puente de ${bridge.t}: ${k.n} de ${bridge.n}. Si te trabás, abrí «Fórmulas del tema» (el ejercicio deja de contar como primer intento).`;return}
+  if(mode==="rev"){const r=revLabel();$("pool-note").textContent=`${n} para repasar ahora${r.wait?` · ${r.wait} vuelven mañana`:""}. Cada ítem sale con 2 aciertos en días distintos.`+extra;return}$("pool-note").textContent=mode==="rapid"||mode==="exam"?"":`${n} desafío${n===1?"":"s"} en este modo${mode==="calc"||mode==="mix"?"; los cálculos cambian de números cada vez":""}.`+extra}
+function bridgeDone(){if(!bridge)return{n:0,ok:0};const rs=log.filter(r=>REVK.has(r.kind)&&r.topic===bridge.t&&r.at>=bridge.start);return{n:rs.length,ok:rs.filter(r=>r.correct).length}}
+function startBridge(L){setTab("play");$("f-topic").value=L.t;setMode("mix");bridge={t:L.t,start:Date.now(),n:5};noteFor();try{$("play").scrollIntoView({behavior:RM.matches?"auto":"smooth"})}catch(e){}}
 
 /* ======================= Render ======================= */
 function show(item){
   clearInterval(rapidTimer);cur=item;const card=$("card");card.textContent="";
   if(mode==="rapid"){renderRapid(card);return}
   if(mode==="exam"){renderExam(card);return}
-  if(!item){card.innerHTML=mode==="rev"?"<p class='note'><b>Nada para repasar ahora.</b> Los errores de los últimos 14 días entran acá; lo que acertaste hoy vuelve mañana para confirmarlo. Seguí con la Mezcla o con una lección.</p>":"<p class='note'>No hay desafíos con esos filtros.</p>";return}
+  if(!item){card.innerHTML=mode==="rev"?"<p class='note'><b>Nada para repasar ahora.</b> Los errores de los últimos 14 días entran acá; lo que acertaste hoy vuelve mañana para confirmarlo. Seguí con la Mezcla o con una lección.</p>":(learnedOnly()&&!learnedTopics().size?"<p class='note'><b>Todavía no aprobaste ninguna lección.</b> Los desafíos usan solo temas con lección aprobada: empezá por la pestaña Aprender, o destildá «Solo temas con lección aprobada».</p>":learnedOnly()&&$("f-topic").value&&!learnedTopics().has($("f-topic").value)?"<p class='note'><b>Ese tema todavía no tiene lección aprobada.</b> Hacé la lección en Aprender, o destildá «Solo temas con lección aprobada».</p>":"<p class='note'>No hay desafíos con esos filtros.</p>");return}
   if(item.k==="calc")item.inst=item.g.gen();
   card.insertAdjacentHTML("beforeend",`<div class="cmeta"><span class="kind">${KIND[item.k]}</span><span>${item.t}</span></div>`);
+  {const Ls=LESSONS.filter(L=>L.t===item.t);if(Ls.length){const fb=el("button","fbtn",`Fórmulas del tema (${item.t})`);fb.type="button";fb.setAttribute("aria-expanded","false");
+    fb.onclick=()=>{item.peek=true;const sh=card.querySelector(".fsheet");if(sh){sh.remove();fb.setAttribute("aria-expanded","false");return}
+      const d=el("div","fsheet");Ls.forEach(L=>{d.appendChild(el("b",null,L.n));const ul=el("ul");L.f.forEach(x=>ul.appendChild(el("li",null,x)));d.appendChild(ul);d.appendChild(el("div","tr","Trampa: "+L.tr))});
+      d.appendChild(el("div","tr","Usaste la hoja: este ejercicio ya no cuenta como primer intento. En el examen no la vas a tener."));fb.after(d);fb.setAttribute("aria-expanded","true")};card.appendChild(fb)}}
   const h=document.createElement("h3");h.className="ctitle";h.textContent=item.title;card.appendChild(h);confBar(card);
   ({build:renderBuild,calc:renderCalc,words:renderWords,error:renderError,chart:renderChart,arb:renderArb})[item.k](item,card);
 }
@@ -1416,7 +1435,8 @@ function renderLesson(i){
       r.appendChild(el("div","xp",xp?`+${xp} XP`:"Sin XP nuevo"));
       r.appendChild(el("div",null,pass?(stars<3?(skipped||gErr||gRev?"Para 3 estrellas: la práctica guiada sin errores ni respuestas vistas, y la prueba 3 de 3.":"Para 3 estrellas: 3 de 3 en la prueba."):"Lección dominada."):"Necesitás 2 de 3. Releé la trampa típica y el ejemplo, y repetí."));
       const row=el("div","row");const again=el("button","btn","Repetir lección");again.onclick=()=>renderLesson(i);row.appendChild(again);
-      if(pass&&i+1<LESSONS.length){const nx=el("button","btn primary","Siguiente lección →");nx.onclick=()=>{renderLesson(i+1);$("learn").scrollIntoView({behavior:RM.matches?"auto":"smooth"})};row.prepend(nx)}
+      if(pass){const br=el("button","btn primary",`Puente: 5 desafíos de ${L.t} →`);br.onclick=()=>startBridge(L);row.prepend(br)}
+      if(pass&&i+1<LESSONS.length){const nx=el("button","btn","Siguiente lección →");nx.onclick=()=>{renderLesson(i+1);$("learn").scrollIntoView({behavior:RM.matches?"auto":"smooth"})};row.prepend(nx)}
       const bk=el("button","btn","Volver al camino");bk.onclick=renderLearn;row.appendChild(bk);r.appendChild(row);quizSec.appendChild(r);
       if(pass&&stars>prev)confetti(stars===3?160:90);r.scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"nearest"})};
     ask()}
@@ -1485,9 +1505,11 @@ function renderGym(topic){
 
 /* ======================= Arranque ======================= */
 const ft=$("f-topic");[["","Todos"],...TOPICS.map(t=>[t,t])].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;ft.appendChild(o)});
-ft.onchange=()=>{noteFor();show(pick())};
+ft.onchange=()=>{if(bridge&&ft.value!==bridge.t)bridge=null;noteFor();show(pick())};
+{const c=$("f-learned");try{const v=localStorage.getItem("fos-learned");if(v!==null)c.checked=v==="1"}catch(e){}
+ c.onchange=()=>{try{localStorage.setItem("fos-learned",c.checked?"1":"0")}catch(e){}noteFor();show(pick())}}
 function setMode(m){mode=m;document.querySelectorAll(".mode").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.m===m)));ft.disabled=mode==="rapid"||mode==="exam";noteFor();show(pick())}
-document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{if(bridge&&b.dataset.m!=="mix")bridge=null;setMode(b.dataset.m)});
 function setTab(t){const L=t==="learn";$("learn").hidden=!L;$("play").hidden=L;$("tab-learn").setAttribute("aria-selected",String(L));$("tab-play").setAttribute("aria-selected",String(!L));
   if(L){clearInterval(rapidTimer);if(lview==="map")renderLearn()}else show(pick());try{localStorage.setItem("fos-tab",t)}catch(e){}}
 $("tab-learn").onclick=()=>setTab("learn");$("tab-play").onclick=()=>setTab("play");
@@ -1502,7 +1524,7 @@ renderBoard();revLabel();noteFor();renderLearn();let t0="learn";try{t0=localStor
   col.onSnapshot(snap=>{
     if(!(snap&&snap.metadata&&snap.metadata.fromCache)){clearTimeout(timer);setSync("El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")}
     const remote=((snap&&snap.docs)||[]).map(d=>typeof d.data==="function"?d.data():d).filter(r=>r&&r.cid),keys=new Set(remote.map(r=>r.cid+"|"+r.at));
-    log=[...remote,...log.filter(r=>!keys.has(r.cid+"|"+r.at))];if(quiet){streak=curStreak(season());prevLvl=null;prevAch=null}renderBoard();revLabel();if(mode==="rev")noteFor();if(!$("learn").hidden&&lview==="map")renderLearn();quiet=false;
+    log=[...remote,...log.filter(r=>!keys.has(r.cid+"|"+r.at))];if(quiet){streak=curStreak(season());prevLvl=null;prevAch=null}renderBoard();revLabel();noteFor();if(!$("play").hidden&&!cur&&mode!=="rapid"&&mode!=="exam")show(pick());if(!$("learn").hidden&&lview==="map")renderLearn();quiet=false;
   },()=>{clearTimeout(timer);setSync("No se pudo conectar al guardado del progreso.",true)});
 })();
 </script>
