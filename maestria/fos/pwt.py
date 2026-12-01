@@ -17,6 +17,10 @@ STRESS=r"""()=>{const bad=[];const F=(...a)=>{if(bad.length<30)bad.push(a.join('
  LESSONS.forEach(L=>(L.q||[]).forEach((q,j)=>{for(let i=0;i<200;i++)one(typeof q==='function'?q():q)}));
  for(let i=0;i<200;i++){const X=buildFinal();if(X.length!==30)F('final len',X.length);if(X.filter(q=>q.kind==='p').length!==15)F('final 15p');X.forEach(one)}
  GQ.forEach(q=>one(mcGQ(q)));
+ // binSys: el sistema da lo mismo que el atajo con p, y Δ está entre −1 y 1
+ for(let i=0;i<3000;i++){const I=G.binSys.gen(),a=I.steps.map(x=>x.a),Rr=+I.ctx.match(/R = ([\d,]+)/)[1].replace(",",".");
+  if(Math.abs(a[4]-(a[2]*100+a[3]))>1e-6)F('binSys precio ≠ Δ·S + B');if(Math.abs(a[2])>1+1e-9)F('binSys |Δ| > 1',a[2]);
+  if(Math.abs(a[4]-(a[5]*a[0]+(1-a[5])*a[1])/Rr)>1e-6)F('binSys sistema ≠ atajo con p',a[4],(a[5]*a[0]+(1-a[5])*a[1])/Rr)}
  // revState: Leitner derivado del log
  {const D=864e5,t0=new Date(2026,10,20,12).getTime(),r=(c,at,ok)=>({cid:c==='a'?B[0].id:c,kind:'build',topic:'CDS',title:c,correct:ok,firstTry:ok,answer:'',xp:0,at});
   const E=(n,got,exp)=>{if(JSON.stringify(got)!==JSON.stringify(exp))F('rev',n,JSON.stringify(got),'≠',JSON.stringify(exp))};
@@ -64,6 +68,17 @@ with sync_playwright() as p:
             if pg.get_attribute('.mode[data-m="rev"]',"aria-pressed")!="true":errs.append(f"{w} Repasar ahora no abre el modo")
             pg.click("#tab-learn");pg.wait_for_timeout(100)
         if pg.evaluate("document.documentElement.scrollWidth")>w:errs.append(f"{w} learn scroll horizontal")
+        # L13 con el método del sistema
+        i13=pg.evaluate("LESSONS.findIndex(L=>L.id==='L13')");pg.evaluate(f"setTab('learn');renderLesson({i13})");pg.wait_for_timeout(80)
+        tx=pg.inner_text("#learn")
+        if "conciliación" not in tx or "Restando (B·R se cancela)" not in tx:errs.append(f"{w} L13 sin el método del sistema")
+        if pg.evaluate("LESSONS[%d].g[0]"%0 if False else f"LESSONS[{i13}].g[0]")!="binSys":errs.append(f"{w} L13 no arranca con binSys")
+        fig=pg.locator("figure.vz").first
+        for _ in range(4):fig.locator("button").click();pg.wait_for_timeout(30)
+        ft=fig.inner_text()
+        if "Mismo número" not in ft or fig.locator("button").is_visible():errs.append(f"{w} árbol paso a paso: {ft[-200:]}")
+        if pg.evaluate("document.documentElement.scrollWidth")>w:errs.append(f"{w} L13 scroll horizontal")
+        if w==390:fig.screenshot(path="l13.png")
         # Puente Aprender → Desafíos
         if HIST:
             lt=sorted(pg.evaluate("[...learnedTopics()]"));print(w,"temas aprendidos:",lt)
