@@ -31,7 +31,7 @@ with sync_playwright() as p:
         chk(f"{w} hoja oculta al principio",pg.locator(".fsheet").is_hidden())
         pg.click(".fbtn");chk(f"{w} hoja visible",pg.locator(".fsheet").is_visible() and pg.locator(".fsheet").inner_text().count("Trampa")>=1)
         pg.evaluate("award({kind:'build',topic:cur.t,title:cur.title,correct:true,firstTry:true,answer:'x',base:10})")
-        chk(f"{w} la hoja quita el primer intento",pg.evaluate("logs[logs.length-1].firstTry")==False)
+        chk(f"{w} la hoja quita el primer intento",pg.evaluate("logs.filter(r=>r.kind==='build').slice(-1)[0].firstTry")==False)
         pg.evaluate("cur=null;render()");chk(f"{w} ejercicio nuevo: hoja cerrada",pg.locator(".fsheet").is_hidden())
         # cierre de lección con botón Puente
         pg.click('#tabs button[data-t="learn"]');pg.evaluate("cur={mode:'lesson',i:1,ph:8,pr:3,ck:3,cq:[]};render()")

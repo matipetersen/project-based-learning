@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Desafíos Valuación</title>
 <style>
-:root{--bg:#f6f7f9;--fg:#1b1f24;--mu:#5b6573;--cd:#fff;--bd:#d9dee5;--ac:#2f6fed;--ok:#1f9d55;--no:#c92a2a;--okb:#e6f6ec;--nob:#fdecec}
-@media(prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e8ebef;--mu:#9aa5b3;--cd:#1d2128;--bd:#323944;--ac:#6b9bff;--ok:#4cc27f;--no:#ff7b7b;--okb:#17301f;--nob:#3a1c1c}}
+:root{--bg:#f6f7f9;--fg:#1b1f24;--mu:#5b6573;--cd:#fff;--bd:#d9dee5;--ac:#2f6fed;--ok:#1f9d55;--no:#c92a2a;--okb:#e6f6ec;--nob:#fdecec;--vz-s1:#b33a4c;--vz-s2:#2f6fed;--vz-s3:#9a6b00;--vz-ink:var(--fg);--vz-mu:var(--mu);--vz-grid:#e8ebef;--vz-line:var(--bd);--vz-card:var(--cd)}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e8ebef;--mu:#9aa5b3;--cd:#1d2128;--bd:#323944;--ac:#6b9bff;--ok:#4cc27f;--no:#ff7b7b;--okb:#17301f;--nob:#3a1c1c;--vz-s1:#df6f7e;--vz-s2:#5b8ce8;--vz-s3:#c4952c;--vz-grid:#2a3038}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
 header{position:sticky;top:0;background:var(--cd);border-bottom:1px solid var(--bd);padding:10px 14px;z-index:5}
 .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600}.top small{color:var(--mu);font-weight:400}
@@ -810,6 +810,154 @@ function canonSide(tk){if(!tk.length)return null;let i=0,sign=1;const terms=[];
 function canonEq(tk){const k=tk.indexOf("=");if(k<0||tk.indexOf("=",k+1)>=0)return null;const a=canonSide(tk.slice(0,k)),b=canonSide(tk.slice(k+1));
  return a===null||b===null?null:[a,b].sort().join(" = ")}
 function buildOK(b,got){const g=got.join("\u0001");if(b.ans.some(a=>a.join("\u0001")===g))return true;const c=canonEq(got);return c!==null&&b.ans.some(a=>canonEq(a)===c)}
+/* <vz> ===== Gráficos de las lecciones (compartido por Valuación y FOS) =====
+ Sin dependencias. Colores por tokens CSS que define cada app: --vz-s1/--vz-s2/--vz-s3 (serie, orden fijo, validado
+ con el validador de paletas en claro y oscuro), --vz-ink (texto), --vz-mu (texto secundario), --vz-grid, --vz-line, --vz-card.
+ VZ.widget(host,{title,cap,controls,draw}) arma la figura con controles; draw(v,{chart,read}) dibuja con:
+ VZ.line (curvas), VZ.flows (barras por período), VZ.waterfall (cascada en filas). Todo con lectura táctil y tabla. */
+const VZ=(function(){
+const CSS=`.vz{border:1px solid var(--vz-line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--vz-card);color:var(--vz-ink)}
+.vz h5{margin:0 0 2px;font-size:15px;line-height:1.3}.vz .vzcap{font-size:13px;color:var(--vz-mu);margin:0 0 6px;line-height:1.4}
+.vz svg{display:block;width:100%;height:auto;touch-action:pan-y;overflow:visible}
+.vzctl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}
+.vzctl label{display:flex;flex-direction:column;font-size:12px;color:var(--vz-mu);min-width:130px;flex:1 1 130px}.vzctl label.vzsel{flex-basis:100%}
+.vzctl input[type=range]{width:100%;min-height:36px;margin:0;accent-color:var(--vz-s1)}
+.vzctl select{font:inherit;font-size:14px;min-height:44px;padding:6px;border-radius:8px;border:1px solid var(--vz-line);background:var(--vz-card);color:var(--vz-ink)}
+.vzctl .vzv{font-variant-numeric:tabular-nums;color:var(--vz-ink);font-weight:600}
+.vzleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--vz-ink);margin:2px 0 4px}
+.vzleg span{display:inline-flex;align-items:center;gap:6px}.vzleg svg{width:22px;height:8px;display:inline}
+.vzbox{position:relative}.vztip{position:absolute;top:4px;pointer-events:none;background:var(--vz-card);border:1px solid var(--vz-line);border-radius:6px;padding:4px 8px;font-size:12px;line-height:1.35;color:var(--vz-ink);box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap;font-variant-numeric:tabular-nums;z-index:3}
+.vzread{font-size:13px;margin:4px 0 2px;color:var(--vz-ink);font-variant-numeric:tabular-nums;line-height:1.45}
+.vz details{font-size:12px;color:var(--vz-mu);margin-top:4px}.vz details summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.vz .vztw{overflow-x:auto}.vz table{border-collapse:collapse;font-variant-numeric:tabular-nums;color:var(--vz-ink)}.vz td,.vz th{padding:2px 8px;text-align:right;border-bottom:1px solid var(--vz-line);font-weight:400}.vz th{color:var(--vz-mu)}`;
+const W=340,ML=46,MR=12,MT=12,MB=30;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(v,d)=>{if(!isFinite(v))return"—";d=d===undefined?2:d;const s=Math.abs(v).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});return(v<-1e-12&&s.replace(/[0,.]/g,"")!==""?"−":"")+s};
+const col=s=>`var(--vz-s${s||1})`;
+function inject(){if(document.getElementById("vzcss"))return;const st=document.createElement("style");st.id="vzcss";st.textContent=CSS;document.head.appendChild(st)}
+function nice(lo,hi,n){const span=hi-lo||1,raw=span/(n||4),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p,step=(m<1.5?1:m<3?2:m<7?5:10)*p;
+ const a=Math.ceil(lo/step-1e-9)*step,out=[];for(let v=a;v<=hi+step*1e-6;v+=step)out.push(+v.toFixed(10));return out}
+function legend(series){if(series.length<2)return"";return`<div class="vzleg">`+series.map(s=>`<span><svg viewBox="0 0 22 8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="${col(s.slot)}" stroke-width="${s.w||2}" ${s.dash?`stroke-dasharray="${s.dash}"`:""} stroke-linecap="round"/></svg>${esc(s.name)}</span>`).join("")+`</div>`}
+/* Curvas: cfg {x:[lo,hi], series:[{name,f,slot,dash,w}], xLabel, yLabel, dx, dy, marker:x, vlines:[{x,label}], dots:[{x,y,label}], h, zero, y:[lo,hi]} */
+function line(host,cfg){const H=cfg.h||210,[x0,x1]=cfg.x,n=160,xs=[];for(let i=0;i<=n;i++)xs.push(x0+(x1-x0)*i/n);
+ const S=cfg.series.map(s=>({...s,ys:xs.map(x=>s.f(x))}));let lo=Infinity,hi=-Infinity;S.forEach(s=>s.ys.forEach(y=>{if(isFinite(y)){lo=Math.min(lo,y);hi=Math.max(hi,y)}}));
+ if(cfg.y){lo=cfg.y[0];hi=cfg.y[1]}else{if(cfg.zero!==false){lo=Math.min(lo,0);hi=Math.max(hi,0)}const pad=(hi-lo||1)*0.1;lo-=pad;hi+=pad}
+ const px=x=>ML+(x-x0)/(x1-x0)*(W-ML-MR),py=y=>MT+(hi-Math.max(lo,Math.min(hi,y)))/(hi-lo)*(H-MT-MB),dx=cfg.dx===undefined?0:cfg.dx,dy=cfg.dy===undefined?1:cfg.dy;
+ let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.aria||cfg.yLabel||"gráfico")}">`;
+ nice(lo,hi,4).forEach(t=>{o+=`<line x1="${ML}" x2="${W-MR}" y1="${py(t)}" y2="${py(t)}" stroke="var(--vz-grid)" stroke-width="1"/><text x="${ML-5}" y="${py(t)+4}" text-anchor="end" font-size="10.5" fill="var(--vz-mu)">${fmt(t,dy)}</text>`});
+ if(lo<0&&hi>0)o+=`<line x1="${ML}" x2="${W-MR}" y1="${py(0)}" y2="${py(0)}" stroke="var(--vz-mu)" stroke-width="1.2"/>`;
+ (cfg.xticks||nice(x0,x1,4)).forEach(t=>{o+=`<text x="${px(t)}" y="${H-MB+15}" text-anchor="middle" font-size="10.5" fill="var(--vz-mu)">${fmt(t,dx)}</text>`});
+ if(cfg.xLabel)o+=`<text x="${W-MR}" y="${H-3}" text-anchor="end" font-size="11" fill="var(--vz-mu)">${esc(cfg.xLabel)}</text>`;
+ if(cfg.yLabel)o+=`<text x="${ML}" y="${MT-2}" font-size="11" fill="var(--vz-mu)">${esc(cfg.yLabel)}</text>`;
+ (cfg.vlines||[]).forEach(v=>{if(v.x<x0||v.x>x1)return;o+=`<line x1="${px(v.x)}" x2="${px(v.x)}" y1="${MT}" y2="${H-MB}" stroke="var(--vz-mu)" stroke-dasharray="3 3" stroke-width="1"/>`+(v.label?`<text x="${px(v.x)+3}" y="${MT+10}" font-size="10.5" fill="var(--vz-ink)">${esc(v.label)}</text>`:"")});
+ S.forEach(s=>{let d="",pen=false;s.ys.forEach((y,i)=>{if(!isFinite(y)){pen=false;return}d+=(pen?"L":"M")+px(xs[i]).toFixed(1)+","+py(y).toFixed(1);pen=true});
+  o+=`<path d="${d}" fill="none" stroke="${col(s.slot)}" stroke-width="${s.w||2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash?`stroke-dasharray="${s.dash}"`:""}/>`});
+ (cfg.dots||[]).forEach(p=>{o+=`<circle cx="${px(p.x)}" cy="${py(p.y)}" r="4.5" fill="${col(p.slot||1)}" stroke="var(--vz-card)" stroke-width="2"/>`+(p.label?`<text x="${px(p.x)}" y="${py(p.y)+(p.below?17:-9)}" text-anchor="middle" font-size="10.5" fill="var(--vz-ink)">${esc(p.label)}</text>`:"")});
+ if(cfg.marker!==undefined){const m=cfg.marker;o+=`<line x1="${px(m)}" x2="${px(m)}" y1="${MT}" y2="${H-MB}" stroke="var(--vz-ink)" stroke-width="1.2"/>`;S.forEach(s=>{const y=s.f(m);if(isFinite(y))o+=`<circle cx="${px(m)}" cy="${py(y)}" r="4.5" fill="${col(s.slot)}" stroke="var(--vz-card)" stroke-width="2"/>`})}
+ o+=`<line class="vzx" x1="0" x2="0" y1="${MT}" y2="${H-MB}" stroke="var(--vz-mu)" stroke-width="1" visibility="hidden"/></svg>`;
+ host.innerHTML=legend(S)+`<div class="vzbox">${o}<div class="vztip" hidden></div></div>`;
+ const svg=host.querySelector("svg"),tip=host.querySelector(".vztip"),xl=host.querySelector(".vzx");
+ const show=e=>{const r=svg.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W;if(sx<ML||sx>W-MR){hide();return}const x=x0+(sx-ML)/(W-ML-MR)*(x1-x0);
+  xl.setAttribute("x1",sx);xl.setAttribute("x2",sx);xl.setAttribute("visibility","visible");tip.hidden=false;
+  tip.innerHTML=`<b>${esc(cfg.xLabel||"x")} = ${fmt(x,Math.max(dx,1))}</b>`+S.map(s=>`<div>${esc(s.name)}: ${fmt(s.f(x),Math.max(dy,2))}</div>`).join("");
+  const left=e.clientX-r.left;tip.style.left=(left>r.width/2?Math.max(0,left-tip.offsetWidth-10):left+10)+"px"};
+ const hide=()=>{tip.hidden=true;xl.setAttribute("visibility","hidden")};
+ svg.addEventListener("pointermove",show);svg.addEventListener("pointerdown",show);svg.addEventListener("pointerleave",hide);
+ const tx=nice(x0,x1,6);host.insertAdjacentHTML("beforeend",`<details><summary>Ver como tabla</summary><div class="vztw"><table><tr><th>${esc(cfg.xLabel||"x")}</th>${S.map(s=>`<th>${esc(s.name)}</th>`).join("")}</tr>`+tx.map(x=>`<tr><td>${fmt(x,dx)}</td>${S.map(s=>`<td>${fmt(s.f(x),Math.max(dy,2))}</td>`).join("")}</tr>`).join("")+`</table></div></details>`)}
+/* Barras por período (flujos): cfg {cats:[..], series:[{name,slot,vals}], yLabel, dy} — positivos arriba (cobrás), negativos abajo (pagás). */
+function flows(host,cfg){const H=cfg.h||200,n=cfg.cats.length,k=cfg.series.length;let lo=0,hi=0;cfg.series.forEach(s=>s.vals.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)}));const pad=(hi-lo||1)*0.12;lo-=pad;hi+=pad;
+ const py=y=>MT+(hi-y)/(hi-lo)*(H-MT-MB),cw=(W-ML-MR)/n,bw=Math.max(4,Math.min(18,(cw-6)/k-2)),dy=cfg.dy===undefined?0:cfg.dy;
+ let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.aria||"flujos por período")}">`;
+ nice(lo,hi,4).forEach(t=>{o+=`<line x1="${ML}" x2="${W-MR}" y1="${py(t)}" y2="${py(t)}" stroke="var(--vz-grid)"/><text x="${ML-5}" y="${py(t)+4}" text-anchor="end" font-size="10.5" fill="var(--vz-mu)">${fmt(t,dy)}</text>`});
+ o+=`<line x1="${ML}" x2="${W-MR}" y1="${py(0)}" y2="${py(0)}" stroke="var(--vz-mu)" stroke-width="1.2"/>`;
+ cfg.cats.forEach((c,i)=>{const cx=ML+cw*i+cw/2;o+=`<text x="${cx}" y="${H-MB+15}" text-anchor="middle" font-size="10.5" fill="var(--vz-mu)">${esc(c)}</text>`;
+  cfg.series.forEach((s,j)=>{const v=s.vals[i];if(!v)return;const x=cx-(k*(bw+2))/2+j*(bw+2)+1,y0=py(0),y1=py(v),top=Math.min(y0,y1),h=Math.max(1,Math.abs(y1-y0)),r=Math.min(4,bw/2,h/2);
+   const d=v>0?`M${x},${y0}V${top+r}Q${x},${top} ${x+r},${top}H${x+bw-r}Q${x+bw},${top} ${x+bw},${top+r}V${y0}Z`:`M${x},${y0}V${top+h-r}Q${x},${top+h} ${x+r},${top+h}H${x+bw-r}Q${x+bw},${top+h} ${x+bw},${top+h-r}V${y0}Z`;
+   o+=`<path d="${d}" fill="${col(s.slot)}"><title>${esc(s.name)} · ${esc(c)}: ${fmt(v,Math.max(dy,2))}</title></path>`})});
+ if(cfg.yLabel)o+=`<text x="${ML}" y="${MT-2}" font-size="11" fill="var(--vz-mu)">${esc(cfg.yLabel)}</text>`;o+=`</svg>`;
+ host.innerHTML=(k>1?legend(cfg.series.map(s=>({...s,w:6}))):"")+`<div class="vzbox">${o}</div>`+
+  `<details><summary>Ver como tabla</summary><div class="vztw"><table><tr><th></th>${cfg.series.map(s=>`<th>${esc(s.name)}</th>`).join("")}</tr>`+cfg.cats.map((c,i)=>`<tr><td>${esc(c)}</td>${cfg.series.map(s=>`<td>${fmt(s.vals[i]||0,Math.max(dy,2))}</td>`).join("")}</tr>`).join("")+`</table></div></details>`}
+/* Cascada en filas (legible en el teléfono): items [{label, v, kind:"total"|"add"|"sub"}]; "total" se dibuja desde 0. */
+function waterfall(host,cfg){const it=cfg.items,rh=30,H=it.length*rh+8,LW=118,BX=LW+6,BW=W-BX-58;let acc=0;const rows=it.map(r=>{let a,b;if(r.kind==="total"){a=0;b=r.v;acc=r.v}else{a=acc;b=acc+(r.kind==="sub"?-Math.abs(r.v):Math.abs(r.v));acc=b}return{...r,a,b}});
+ let lo=Math.min(0,...rows.map(r=>Math.min(r.a,r.b))),hi=Math.max(0,...rows.map(r=>Math.max(r.a,r.b)));const px=v=>BX+(v-lo)/(hi-lo||1)*BW,dy=cfg.dy===undefined?0:cfg.dy;
+ let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.aria||"cascada")}"><line x1="${px(0)}" x2="${px(0)}" y1="2" y2="${H-4}" stroke="var(--vz-mu)" stroke-width="1"/>`;
+ rows.forEach((r,i)=>{const y=4+i*rh,x=Math.min(px(r.a),px(r.b)),w=Math.max(2,Math.abs(px(r.b)-px(r.a))),slot=r.kind==="total"?2:r.kind==="add"?3:1,sign=r.kind==="total"?"":r.kind==="add"?"+ ":"− ";
+  o+=`<text x="${LW}" y="${y+rh/2+4}" text-anchor="end" font-size="12" fill="var(--vz-ink)" ${r.kind==="total"?'font-weight="700"':""}>${esc(r.label)}</text>`+
+   `<rect x="${x}" y="${y+5}" width="${w}" height="${rh-12}" rx="4" fill="${col(slot)}"><title>${esc(r.label)}: ${sign}${fmt(Math.abs(r.v),dy)}</title></rect>`+
+   `<text x="${W-4}" y="${y+rh/2+4}" text-anchor="end" font-size="12" fill="var(--vz-ink)" font-variant-numeric="tabular-nums" ${r.kind==="total"?'font-weight="700"':""}>${sign}${fmt(Math.abs(r.v),dy)}</text>`;
+  if(i<rows.length-1&&rows[i+1].kind!=="total")o+=`<line x1="${px(r.b)}" x2="${px(r.b)}" y1="${y+rh-7}" y2="${y+rh+5}" stroke="var(--vz-mu)" stroke-width="1" stroke-dasharray="2 2"/>`});
+ host.innerHTML=`<div class="vzleg"><span><svg viewBox="0 0 22 8" aria-hidden="true"><rect width="22" height="8" rx="2" fill="${col(2)}"/></svg>Total</span><span><svg viewBox="0 0 22 8" aria-hidden="true"><rect width="22" height="8" rx="2" fill="${col(3)}"/></svg>Suma (+)</span><span><svg viewBox="0 0 22 8" aria-hidden="true"><rect width="22" height="8" rx="2" fill="${col(1)}"/></svg>Resta (−)</span></div><div class="vzbox">${o}</svg></div>`}
+/* Figura con controles: controls [{id,label,min,max,step,value,fmt}] o [{id,label,options:[[valor,texto]],value}] */
+function widget(host,o){inject();const fig=document.createElement("figure");fig.className="vz";fig.style.margin="8px 0";
+ fig.innerHTML=`<h5>${esc(o.title)}</h5>`+(o.cap?`<p class="vzcap">${esc(o.cap)}</p>`:"");const ctl=document.createElement("div");ctl.className="vzctl";const v={};
+ (o.controls||[]).forEach(c=>{const lab=document.createElement("label");v[c.id]=c.value;
+  if(c.options){lab.className="vzsel";lab.innerHTML=`<span>${esc(c.label)}</span>`;const s=document.createElement("select");c.options.forEach(([val,t])=>{const op=document.createElement("option");op.value=val;op.textContent=t;s.appendChild(op)});s.value=c.value;s.onchange=()=>{v[c.id]=s.value;draw()};lab.appendChild(s)}
+  else{const sp=document.createElement("span"),r=document.createElement("input");r.type="range";r.min=c.min;r.max=c.max;r.step=c.step;r.value=c.value;r.setAttribute("aria-label",c.label);
+   const upd=()=>{sp.innerHTML=`${esc(c.label)}: <span class="vzv">${esc(c.fmt?c.fmt(v[c.id]):fmt(v[c.id],2))}</span>`};upd();r.oninput=()=>{v[c.id]=+r.value;upd();draw()};lab.append(sp,r)}ctl.appendChild(lab)});
+ const chart=document.createElement("div"),read=document.createElement("div");read.className="vzread";
+ if(o.controls&&o.controls.length)fig.appendChild(ctl);fig.append(chart,read);host.appendChild(fig);
+ function draw(){try{o.draw(v,{chart,read})}catch(e){chart.textContent="No se pudo dibujar el gráfico."}}draw();return fig}
+const N=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804014327*Math.exp(-x*x/2),p=d*t*(0.31938153+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>=0?1-p:p};
+const bs=(S,K,r,s,T)=>{if(T<=1e-9){return{c:Math.max(S-K,0),p:Math.max(K-S,0),d1:S>K?Infinity:-Infinity}}const d1=(Math.log(S/K)+(r+s*s/2)*T)/(s*Math.sqrt(T)),d2=d1-s*Math.sqrt(T);
+ return{c:S*N(d1)-K*Math.exp(-r*T)*N(d2),p:K*Math.exp(-r*T)*N(-d2)-S*N(-d1),d1,d2,g:Math.exp(-d1*d1/2)/Math.sqrt(2*Math.PI)/(S*s*Math.sqrt(T))}};
+return{widget,line,flows,waterfall,fmt,esc,N,bs,nice}})();
+/* </vz> */
+/* <vzl> ===== Gráficos por lección de Valuación (VVIZ[id](host)) ===== */
+const VVIZ=(function(){const F=VZ.fmt,pc=(x,d)=>F(x*100,d===undefined?1:d)+"%",W=(h,o)=>VZ.widget(h,o),L={};
+L.fisher=h=>W(h,{title:"Fisher exacta contra la aproximación n ≈ r + π",cap:"Con inflación baja da casi igual; con inflación argentina, la aproximación se queda corta por el término r·π.",
+ controls:[{id:"r",label:"Tasa real r",min:0,max:0.15,step:0.005,value:0.05,fmt:pc},{id:"pi",label:"Inflación π",min:0,max:1.5,step:0.05,value:0.6,fmt:x=>pc(x,0)}],
+ draw:(v,{chart,read})=>{VZ.line(chart,{x:[0,1.5],xLabel:"inflación π",yLabel:"Tasa nominal n",dx:1,dy:1,series:[{name:"Exacta (1 + r)·(1 + π) − 1",f:p=>(1+v.r)*(1+p)-1,slot:1,w:2.5},{name:"Aproximada r + π",f:p=>v.r+p,slot:2,dash:"5 4"}],marker:v.pi});
+  const n=(1+v.r)*(1+v.pi)-1;read.textContent=`n = (1 + ${F(v.r,3)})·(1 + ${F(v.pi,2)}) − 1 = ${pc(n,2)}; la aproximada da ${pc(v.r+v.pi,2)}. Diferencia: r·π = ${pc(v.r*v.pi,2)}.`}});
+L.capm=h=>W(h,{title:"La recta del CAPM: el costo del equity sube con el beta",cap:"k_e = r_f + β·(r_m − r_f). La pendiente es la prima de mercado; la ordenada, la tasa libre de riesgo.",
+ controls:[{id:"rf",label:"r_f",min:0,max:0.08,step:0.0025,value:0.04,fmt:pc},{id:"erp",label:"Prima de mercado r_m − r_f",min:0.03,max:0.09,step:0.0025,value:0.055,fmt:pc},{id:"b",label:"Beta",min:0,max:2.5,step:0.05,value:1.2,fmt:x=>F(x,2)}],
+ draw:(v,{chart,read})=>{VZ.line(chart,{x:[0,2.5],xLabel:"β",yLabel:"k_e",dx:1,dy:2,zero:false,y:[0,0.3],series:[{name:"k_e = r_f + β·ERP",f:b=>v.rf+b*v.erp,slot:1,w:2.5}],dots:[{x:1,y:v.rf+v.erp,slot:2,label:"mercado"}],marker:v.b});
+  read.textContent=`k_e = ${pc(v.rf,2)} + ${F(v.b,2)} × ${pc(v.erp,2)} = ${pc(v.rf+v.b*v.erp,2)}. Si te dan r_m, la prima es r_m − r_f, no r_m.`}});
+L.hamada=h=>W(h,{title:"Hamada: más deuda, más beta del equity",cap:"β_L = β_U·[1 + (1 − t)·D/E]. Para pasar de comparables a tu empresa: desapalancá con su D/E y reapalancá con la tuya.",
+ controls:[{id:"bu",label:"β desapalancado β_U",min:0.4,max:1.6,step:0.05,value:0.8,fmt:x=>F(x,2)},{id:"t",label:"Tasa impositiva t",min:0,max:0.45,step:0.05,value:0.35,fmt:x=>pc(x,0)},{id:"de",label:"D/E",min:0,max:3,step:0.1,value:1,fmt:x=>F(x,1)}],
+ draw:(v,{chart,read})=>{VZ.line(chart,{x:[0,3],xLabel:"D/E",yLabel:"β apalancado",dx:1,dy:1,zero:false,y:[0,v.bu*(1+(1-v.t)*3)*1.08],series:[{name:"β_L",f:x=>v.bu*(1+(1-v.t)*x),slot:1,w:2.5}],marker:v.de});
+  read.textContent=`β_L = ${F(v.bu,2)} × [1 + (1 − ${F(v.t,2)}) × ${F(v.de,1)}] = ${F(v.bu*(1+(1-v.t)*v.de),3)}. Con D/E = 0 el beta del equity es el desapalancado.`}});
+L.wacc=h=>W(h,{title:"El WACC suma dos aportes ponderados",cap:"WACC = E/V·k_e + D/V·k_d·(1 − t). El escudo fiscal achica el aporte de la deuda.",
+ controls:[{id:"de",label:"D/E",min:0,max:2,step:0.1,value:0.5,fmt:x=>F(x,1)},{id:"ke",label:"k_e",min:0.06,max:0.25,step:0.005,value:0.12,fmt:pc},{id:"kd",label:"k_d",min:0.03,max:0.15,step:0.005,value:0.07,fmt:pc},{id:"t",label:"t",min:0,max:0.45,step:0.05,value:0.35,fmt:x=>pc(x,0)}],
+ draw:(v,{chart,read})=>{const wd=v.de/(1+v.de),we=1-wd,a=we*v.ke*100,b=wd*v.kd*(1-v.t)*100;VZ.waterfall(chart,{dy:2,items:[{label:"E/V · k_e",v:a,kind:"add"},{label:"D/V · k_d·(1 − t)",v:b,kind:"add"},{label:"WACC (%)",v:a+b,kind:"total"}]});
+  read.textContent=`E/V = ${pc(we,1)}, D/V = ${pc(wd,1)}. WACC = ${pc(we,1)} × ${pc(v.ke,1)} + ${pc(wd,1)} × ${pc(v.kd,1)} × (1 − ${F(v.t,2)}) = ${F(a+b,2)}%. Las ponderaciones son sobre V = D + E, no sobre E.`}});
+L.fcff=h=>W(h,{title:"Armá el FCFF partida por partida",cap:"Del EBIT al flujo libre de la firma. Lo financiero (intereses, deuda) no entra: ya está en el WACC. Mové el capital de trabajo: si sube, resta; si baja, suma.",
+ controls:[{id:"t",label:"Tasa impositiva t",min:0,max:0.45,step:0.05,value:0.35,fmt:x=>pc(x,0)},{id:"dep",label:"Depreciación",min:0,max:40,step:1,value:15,fmt:x=>F(x,0)},{id:"capex",label:"Capex",min:0,max:60,step:1,value:25,fmt:x=>F(x,0)},{id:"cto",label:"Variación del capital de trabajo",min:-20,max:20,step:1,value:6,fmt:x=>(x>0?"+":x<0?"−":"")+F(Math.abs(x),0)}],
+ draw:(v,{chart,read})=>{const E=100,tx=E*v.t,f=E-tx+v.dep-v.capex-v.cto;VZ.waterfall(chart,{dy:1,items:[{label:"EBIT",v:E,kind:"total"},{label:"Impuestos s/EBIT",v:tx,kind:"sub"},{label:"NOPAT",v:E-tx,kind:"total"},{label:"Depreciación",v:v.dep,kind:"add"},{label:"Capex",v:v.capex,kind:"sub"},{label:v.cto>=0?"Aumento CTO":"Baja CTO",v:Math.abs(v.cto),kind:v.cto>=0?"sub":"add"},{label:"FCFF",v:f,kind:"total"}]});
+  read.textContent=`FCFF = EBIT·(1 − t) + Depreciación − Capex − ΔCTO = ${F(E-tx,1)} + ${F(v.dep,0)} − ${F(v.capex,0)} ${v.cto>=0?"−":"+"} ${F(Math.abs(v.cto),0)} = ${F(f,1)}. Doble conteo típico: restar intereses acá y además descontar con el WACC.`}});
+L.cto=h=>W(h,{title:"Ciclo de caja: días que la plata queda atrapada",cap:"Ciclo = días de inventario + días de cobro − días de pago. Cada día de ciclo es capital de trabajo que hay que financiar.",
+ controls:[{id:"dio",label:"Días de inventario (DIO)",min:0,max:120,step:5,value:60,fmt:x=>F(x,0)},{id:"dso",label:"Días de cobro (DSO)",min:0,max:120,step:5,value:45,fmt:x=>F(x,0)},{id:"dpo",label:"Días de pago (DPO)",min:0,max:120,step:5,value:30,fmt:x=>F(x,0)}],
+ draw:(v,{chart,read})=>{const c=v.dio+v.dso-v.dpo,V=1000,C=600;VZ.waterfall(chart,{dy:0,items:[{label:"Inventario (DIO)",v:v.dio,kind:"add"},{label:"Cobro (DSO)",v:v.dso,kind:"add"},{label:"Pago (DPO)",v:v.dpo,kind:"sub"},{label:"Ciclo (días)",v:c,kind:"total"}]});
+  const cto=V*v.dso/365+C*v.dio/365-C*v.dpo/365;read.textContent=`Con ventas 1.000 y costo de ventas 600: cuentas a cobrar = 1.000 × ${v.dso}/365 = ${F(V*v.dso/365,1)}; inventario = 600 × ${v.dio}/365 = ${F(C*v.dio/365,1)}; proveedores = 600 × ${v.dpo}/365 = ${F(C*v.dpo/365,1)}. CTO = ${F(cto,1)}. Convención habitual: inventario y proveedores sobre el costo de ventas, cobros sobre ventas; si el enunciado da los días sobre ventas, usá ventas.`}});
+L.fcfe=h=>W(h,{title:"Del FCFF al FCFE",cap:"Al accionista le queda el flujo de la firma menos lo que se lleva la deuda (intereses netos del escudo) más la deuda nueva neta. Se descuenta con k_e, no con el WACC.",
+ controls:[{id:"int",label:"Intereses",min:0,max:30,step:1,value:10,fmt:x=>F(x,0)},{id:"t",label:"t",min:0,max:0.45,step:0.05,value:0.35,fmt:x=>pc(x,0)},{id:"dd",label:"Variación de deuda neta",min:-30,max:30,step:1,value:5,fmt:x=>(x>0?"+":x<0?"−":"")+F(Math.abs(x),0)}],
+ draw:(v,{chart,read})=>{const ff=60,ia=v.int*(1-v.t),fe=ff-ia+v.dd;VZ.waterfall(chart,{dy:1,items:[{label:"FCFF",v:ff,kind:"total"},{label:"Intereses·(1 − t)",v:ia,kind:"sub"},{label:v.dd>=0?"Deuda nueva neta":"Repago neto",v:Math.abs(v.dd),kind:v.dd>=0?"add":"sub"},{label:"FCFE",v:fe,kind:"total"}]});
+  read.textContent=`FCFE = 60 − ${F(v.int,0)} × (1 − ${F(v.t,2)}) ${v.dd>=0?"+":"−"} ${F(Math.abs(v.dd),0)} = ${F(fe,1)}. Flujo y tasa van juntos: FCFF con WACC, FCFE con k_e.`}});
+L.gordon=h=>W(h,{title:"Gordon: el valor terminal explota cuando g se acerca al WACC",cap:"VT = FCF₁/(WACC − g). Mirá el múltiplo VT/FCF₁ = 1/(WACC − g): un punto de g cerca del WACC cambia todo.",
+ controls:[{id:"w",label:"WACC",min:0.06,max:0.16,step:0.005,value:0.1,fmt:pc},{id:"g",label:"g",min:0,max:0.08,step:0.0025,value:0.03,fmt:pc}],
+ draw:(v,{chart,read})=>{const hi=Math.min(0.08,v.w-0.005);VZ.line(chart,{x:[0,0.08],xLabel:"g",yLabel:"VT / FCF₁ (veces)",dx:2,dy:0,zero:false,y:[0,60],series:[{name:"1/(WACC − g)",f:g=>g<v.w-0.004?1/(v.w-g):NaN,slot:1,w:2.5}],vlines:[{x:v.w,label:"g = WACC"}],marker:Math.min(v.g,hi)});
+  read.textContent=v.g<v.w?`Con WACC ${pc(v.w,1)} y g ${pc(v.g,2)}: VT = FCF₁ × ${F(1/(v.w-v.g),1)}. Si te dan FCF_n, primero multiplicá por (1 + g). g tiene que ser menor que el WACC (y que el crecimiento de largo plazo de la economía).`:`g ≥ WACC: Gordon no tiene sentido (valor infinito o negativo).`}});
+L.gimpl=h=>W(h,{title:"g implícita en un múltiplo",cap:"Si el VT vale M veces el FCF del año siguiente, g = WACC − 1/M. Múltiplos altos implican crecimientos cercanos al WACC.",
+ controls:[{id:"w",label:"WACC",min:0.06,max:0.16,step:0.005,value:0.1,fmt:pc},{id:"m",label:"Múltiplo M",min:4,max:30,step:0.5,value:12,fmt:x=>F(x,1)}],
+ draw:(v,{chart,read})=>{VZ.line(chart,{x:[4,30],xLabel:"M (veces el FCF siguiente)",yLabel:"g implícita",dx:0,dy:2,series:[{name:"g = WACC − 1/M",f:m=>v.w-1/m,slot:1,w:2.5},{name:"WACC",f:()=>v.w,slot:2,dash:"5 4"}],marker:v.m});
+  read.textContent=`g = ${pc(v.w,1)} − 1/${F(v.m,1)} = ${pc(v.w-1/v.m,2)}. Si el múltiplo es sobre el EBITDA, primero pasalo a múltiplo del FCF.`}});
+L.apv=h=>W(h,{title:"APV: la empresa sin deuda más el valor del escudo",cap:"APV = V desapalancado + VP(escudo fiscal). Con deuda perpetua, VP(escudo) = t·D.",
+ controls:[{id:"vu",label:"V desapalancado",min:200,max:1000,step:10,value:600,fmt:x=>F(x,0)},{id:"d",label:"Deuda D",min:0,max:500,step:10,value:200,fmt:x=>F(x,0)},{id:"t",label:"t",min:0,max:0.45,step:0.05,value:0.35,fmt:x=>pc(x,0)}],
+ draw:(v,{chart,read})=>{const s=v.t*v.d;VZ.waterfall(chart,{dy:0,items:[{label:"V desapalancado",v:v.vu,kind:"total"},{label:"VP escudo = t·D",v:s,kind:"add"},{label:"APV",v:v.vu+s,kind:"total"}]});
+  read.textContent=`APV = ${F(v.vu,0)} + ${F(v.t,2)} × ${F(v.d,0)} = ${F(v.vu+s,0)}. V desapalancado se descuenta con k_u, no con el WACC (si no, contás el escudo dos veces).`}});
+L.bridge=h=>W(h,{title:"Del EV al valor del equity",cap:"El EV es de todos los financiadores; al accionista le queda lo que sobra después de la deuda y los leases, más la caja que no se necesita para operar.",
+ controls:[{id:"d",label:"Deuda financiera",min:0,max:400,step:10,value:250,fmt:x=>F(x,0)},{id:"l",label:"Leases",min:0,max:200,step:10,value:60,fmt:x=>F(x,0)},{id:"c",label:"Caja excedente",min:0,max:200,step:10,value:40,fmt:x=>F(x,0)}],
+ draw:(v,{chart,read})=>{const ev=1000,e=ev-v.d-v.l+v.c;VZ.waterfall(chart,{dy:0,items:[{label:"EV",v:ev,kind:"total"},{label:"Deuda",v:v.d,kind:"sub"},{label:"Leases",v:v.l,kind:"sub"},{label:"Caja excedente",v:v.c,kind:"add"},{label:"Equity",v:e,kind:"total"}]});
+  read.textContent=`Equity = 1.000 − ${F(v.d,0)} − ${F(v.l,0)} + ${F(v.c,0)} = ${F(e,0)}. Si restás leases acá, el EBITDA del múltiplo tiene que estar antes del cargo por leases (si no, es doble conteo).`}});
+L.pais=h=>W(h,{title:"Costo del equity en dólares con riesgo país (Damodaran)",cap:"k_e = r_f + β·ERP + λ·CRP, con CRP = spread soberano × σ acciones / σ bonos.",
+ controls:[{id:"b",label:"Beta",min:0.5,max:1.8,step:0.05,value:1.1,fmt:x=>F(x,2)},{id:"sp",label:"Spread soberano",min:0.01,max:0.15,step:0.005,value:0.07,fmt:pc},{id:"rat",label:"σ acciones / σ bonos",min:1,max:2,step:0.05,value:1.5,fmt:x=>F(x,2)},{id:"lam",label:"Exposición λ",min:0,max:1.5,step:0.05,value:1,fmt:x=>F(x,2)}],
+ draw:(v,{chart,read})=>{const rf=0.04,erp=0.05,crp=v.sp*v.rat,a=rf*100,b=v.b*erp*100,c=v.lam*crp*100;VZ.waterfall(chart,{dy:2,items:[{label:"r_f",v:a,kind:"add"},{label:"β · ERP",v:b,kind:"add"},{label:"λ · CRP",v:c,kind:"add"},{label:"k_e USD (%)",v:a+b+c,kind:"total"}]});
+  read.textContent=`CRP = ${pc(v.sp,1)} × ${F(v.rat,2)} = ${pc(crp,2)}. k_e = 4% + ${F(v.b,2)} × 5% + ${F(v.lam,2)} × ${pc(crp,2)} = ${F(a+b+c,2)}% en dólares. Para pesos, pasalo con Fisher usando las inflaciones.`}});
+L.mult=h=>W(h,{title:"Por qué el mismo negocio vale distinto múltiplo en otro mercado",cap:"EV/EBITDA = (1 + g)/(WACC − g) · (1 − t − Capex% − ΔCTO%). Con más riesgo (WACC más alto), el múltiplo cae aunque la operación sea idéntica.",
+ controls:[{id:"g",label:"g",min:0,max:0.05,step:0.0025,value:0.02,fmt:pc},{id:"w",label:"WACC del mercado",min:0.06,max:0.2,step:0.005,value:0.12,fmt:pc}],
+ draw:(v,{chart,read})=>{const k=1-0.3-0.15-0.05,M=w=>w>v.g+0.004?(1+v.g)/(w-v.g)*k:NaN;VZ.line(chart,{x:[0.06,0.2],xLabel:"WACC",yLabel:"EV/EBITDA",dx:2,dy:0,zero:false,y:[0,14],series:[{name:"Múltiplo",f:M,slot:1,w:2.5}],marker:v.w});
+  read.textContent=`Con t 30%, Capex 15% y ΔCTO 5% del EBITDA: EV/EBITDA = ${F(1+v.g,3)}/(${pc(v.w,1)} − ${pc(v.g,1)}) × ${F(k,2)} = ${F(M(v.w),2)}x. Para traer un múltiplo de otro mercado, ajustá por WACC y g, no lo copies.`}});
+return L})();
+/* </vzl> */
 /* ===== Estado y puntaje ===== */
 const SEASON=Date.UTC(2026,10,26,3,0,0);
 const LN=["Pasante","Analista junior","Analista","Analista senior","Asociado","Asociado senior","Vicepresidente","VP senior","Director","Director senior","Director ejecutivo","Gerente de cartera","Jefe de valuación","Head de M&A","Socio junior","Socio","Socio senior","Socio gerente","Presidente del comité","Socio de M&A"];
@@ -1275,7 +1423,7 @@ function rLearn(m){
  const L=LES[C.i],ph=C.ph;head(m,`Lección ${C.i+1} · ${L.topic}`,L.ic+" "+L.n);
  const bar=document.createElement("div");bar.className="lbar";const tot=9;bar.innerHTML=`<i style="width:${ph/(tot-1)*100}%"></i>`;m.appendChild(bar);
  const back=()=>{cur=null;render()};
- if(ph===0){m.appendChild(box("ctx",esc(L.intro)));m.appendChild(box("",'<ul>'+L.pts.map(p=>"<li>"+esc(p)+"</li>").join("")+"</ul>"));m.appendChild(box("fm",L.fm.map(x=>"<div>"+esc(x)+"</div>").join("")));m.appendChild(box("warn","<b>Trampa típica:</b> "+esc(L.trap)));m.appendChild(nextBtn("Ver ejemplo resuelto",()=>{C.ph=1;render()}));}
+ if(ph===0){m.appendChild(box("ctx",esc(L.intro)));m.appendChild(box("",'<ul>'+L.pts.map(p=>"<li>"+esc(p)+"</li>").join("")+"</ul>"));if(VVIZ[L.id]){const vh=document.createElement("div");m.appendChild(vh);VVIZ[L.id](vh)}m.appendChild(box("fm",L.fm.map(x=>"<div>"+esc(x)+"</div>").join("")));m.appendChild(box("warn","<b>Trampa típica:</b> "+esc(L.trap)));m.appendChild(nextBtn("Ver ejemplo resuelto",()=>{C.ph=1;render()}));}
  else if(ph===1){const I=G[L.ex].gen();m.appendChild(box("ctx",esc(I.ctx)));m.appendChild(box("",I.steps.map((s,j)=>`<div class="mi">${j+1}. ${esc(s.l)} <i>${esc(f(s.a,s.u?3:2))}${s.u?" "+esc(s.u):""}</i></div><div class="small">${esc(s.h)}</div>`).join("")));m.appendChild(box("good","<b>Cómo se calcula:</b><br>"+esc(I.exp)));m.appendChild(nextBtn("Ahora vos: 3 ejercicios",()=>{C.ph=2;render()}))}
  else if(ph>=2&&ph<=4){m.appendChild(box("meta",`Ejercicio ${ph-1} de 3 · pistas gratis, sin penalidad`));const k=L.gk[(ph-2)%L.gk.length],I=G[k].gen();const h=document.createElement("div");m.appendChild(h);
   calcFlow(h,I,fails=>{if(fails===0)C.pr++;trainSave(L.topic,G[k].title,fails===0,8);C.ph++;render()})}

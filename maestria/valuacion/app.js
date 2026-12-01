@@ -463,7 +463,7 @@ function rLearn(m){
  const L=LES[C.i],ph=C.ph;head(m,`Lección ${C.i+1} · ${L.topic}`,L.ic+" "+L.n);
  const bar=document.createElement("div");bar.className="lbar";const tot=9;bar.innerHTML=`<i style="width:${ph/(tot-1)*100}%"></i>`;m.appendChild(bar);
  const back=()=>{cur=null;render()};
- if(ph===0){m.appendChild(box("ctx",esc(L.intro)));m.appendChild(box("",'<ul>'+L.pts.map(p=>"<li>"+esc(p)+"</li>").join("")+"</ul>"));m.appendChild(box("fm",L.fm.map(x=>"<div>"+esc(x)+"</div>").join("")));m.appendChild(box("warn","<b>Trampa típica:</b> "+esc(L.trap)));m.appendChild(nextBtn("Ver ejemplo resuelto",()=>{C.ph=1;render()}));}
+ if(ph===0){m.appendChild(box("ctx",esc(L.intro)));m.appendChild(box("",'<ul>'+L.pts.map(p=>"<li>"+esc(p)+"</li>").join("")+"</ul>"));if(VVIZ[L.id]){const vh=document.createElement("div");m.appendChild(vh);VVIZ[L.id](vh)}m.appendChild(box("fm",L.fm.map(x=>"<div>"+esc(x)+"</div>").join("")));m.appendChild(box("warn","<b>Trampa típica:</b> "+esc(L.trap)));m.appendChild(nextBtn("Ver ejemplo resuelto",()=>{C.ph=1;render()}));}
  else if(ph===1){const I=G[L.ex].gen();m.appendChild(box("ctx",esc(I.ctx)));m.appendChild(box("",I.steps.map((s,j)=>`<div class="mi">${j+1}. ${esc(s.l)} <i>${esc(f(s.a,s.u?3:2))}${s.u?" "+esc(s.u):""}</i></div><div class="small">${esc(s.h)}</div>`).join("")));m.appendChild(box("good","<b>Cómo se calcula:</b><br>"+esc(I.exp)));m.appendChild(nextBtn("Ahora vos: 3 ejercicios",()=>{C.ph=2;render()}))}
  else if(ph>=2&&ph<=4){m.appendChild(box("meta",`Ejercicio ${ph-1} de 3 · pistas gratis, sin penalidad`));const k=L.gk[(ph-2)%L.gk.length],I=G[k].gen();const h=document.createElement("div");m.appendChild(h);
   calcFlow(h,I,fails=>{if(fails===0)C.pr++;trainSave(L.topic,G[k].title,fails===0,8);C.ph++;render()})}

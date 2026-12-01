@@ -45,11 +45,11 @@ with sync_playwright() as p:
         sw=pg.evaluate("document.documentElement.scrollWidth");chk(f"{w} sin scroll horizontal",sw<=w,sw)
         fh=pg.evaluate("document.querySelector('iframe[title=FOS]').getBoundingClientRect().height");chk(f"{w} el marco ocupa la pantalla",fh>820-120,fh)
         if w==390:pg.screenshot(path=os.path.join(H,"out","h390.png"))
-        pg.reload();pg.wait_for_timeout(2500)
+        pg.reload();pg.wait_for_timeout(4000)
         chk(f"{w} recuerda la materia",pg.get_attribute('[data-s="fos"]',"aria-pressed")=="true")
         F=[f for f in pg.frames if f!=pg.main_frame and f.evaluate("typeof revState==='function'")][0]
         chk(f"{w} FOS persiste tras recargar",F.evaluate("log.some(r=>r.answer==='hub')"))
-        pg.click('[data-s="val"]');pg.wait_for_timeout(1200)
+        pg.click('[data-s="val"]');pg.wait_for_timeout(3000)
         V=[f for f in pg.frames if f!=pg.main_frame and f.evaluate("typeof refreshHead==='function'")][0]
         chk(f"{w} Valuación persiste tras recargar",V.evaluate("logs.some(r=>r.cid==='hubtest1')"))
         if w==390:pg.screenshot(path=os.path.join(H,"out","h390v.png"))

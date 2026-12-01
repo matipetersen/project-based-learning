@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Copia shared/viz.js y fos/viz-fos.js dentro de fos/desafios-fos.html (FOS es un solo archivo publicado).
+Reemplaza entre los marcadores /* <vz> */…/* </vz> */ y /* <vzl> */…/* </vzl> */; la primera vez los inserta antes de la sección Aprender."""
+import os,re
+H=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+p=os.path.join(H,"fos","desafios-fos.html");s=open(p,encoding="utf-8").read()
+blk=open(os.path.join(H,"shared","viz.js"),encoding="utf-8").read().strip()+"\n"+open(os.path.join(H,"fos","viz-fos.js"),encoding="utf-8").read().strip()+"\n"
+if "/* <vz> " in s:
+    s=re.sub(r"/\* <vz> .*?/\* </vzl> \*/\n?",lambda m:blk,s,count=1,flags=re.S)
+else:
+    a="/* ======================= Aprender ======================= */"
+    assert s.count(a)==1;s=s.replace(a,blk+a,1)
+open(p,"w",encoding="utf-8").write(s);print("FOS sincronizado:",len(blk),"bytes de gráficos")
