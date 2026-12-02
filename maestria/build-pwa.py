@@ -24,11 +24,20 @@ HEAD=('<link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest
 SK=('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
     '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
     'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>')
-BACK=('<a href="index.html" class="mfin-back" aria-label="Volver a las materias">‹ Materias</a><style>.mfin-back{position:fixed;z-index:50;'
-      'left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;'
+BACK=('<a href="index.html" class="mfin-back" aria-label="Volver a las materias">‹ Materias</a><style>:root{--mfin-sab:env(safe-area-inset-bottom,0px)}'
+      '.mfin-back{position:fixed;z-index:50;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + var(--mfin-sab));display:inline-flex;align-items:center;'
       'min-height:44px;padding:0 14px;border-radius:22px;background:#16191d;color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;'
-      'box-shadow:0 4px 14px rgba(0,0,0,.25)}.mfin-back:focus-visible{outline:3px solid #6b9bff;outline-offset:2px}</style>'
-      '<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>')
+      'box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .15s}.mfin-back:focus-visible{outline:3px solid #6b9bff;outline-offset:2px}'
+      '.mfin-back.mfin-hide{opacity:0;visibility:hidden;pointer-events:none}@media (prefers-reduced-motion:reduce){.mfin-back{transition:none}}</style>'
+      # «Materias» se oculta mientras taparía un botón, campo o enlace de la página (p. ej. «Siguiente desafío» al pie de la pantalla)
+      '<script>(function(){var b=document.querySelector(".mfin-back");if(!b)return;var q=0;'
+      'function cover(){var r=b.getBoundingClientRect(),m=6,L=r.left-m,R=r.right+m,T=r.top-m,B=r.bottom+m;'
+      'var els=document.querySelectorAll("button,a[href],input,select,textarea,summary,[role=button],[tabindex]");'
+      'for(var i=0;i<els.length;i++){var e=els[i];if(e===b||b.contains(e))continue;var x=e.getBoundingClientRect();'
+      'if(!x.width||!x.height||x.bottom<T||x.top>B||x.right<L||x.left>R)continue;var s=getComputedStyle(e);if(s.visibility==="hidden"||s.display==="none")continue;return true}return false}'
+      'function upd(){q=0;b.classList.toggle("mfin-hide",cover())}function ask(){if(!q)q=requestAnimationFrame(upd)}'
+      'addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);new MutationObserver(ask).observe(document.body,{subtree:true,childList:true,attributes:true});ask()})();'
+      'if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>')
 SHIM=rd("pwa/shim.js")
 def app(src,subj,fixes):
     h=rd(src)
