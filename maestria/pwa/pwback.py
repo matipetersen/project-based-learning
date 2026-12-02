@@ -39,6 +39,10 @@ with sync_playwright() as p:
     pg.evaluate("setTab('learn')");pg.wait_for_timeout(100);sweep(pg,"FOS aprender")
     pg.goto(BASE+"valuacion.html");pg.wait_for_timeout(800);pg.add_style_tag(content=":root{--mfin-sab:34px!important}");sweep(pg,"Valuación aprender")
     pg.evaluate("tab='calc';cur=null;nav();render()");pg.wait_for_timeout(100);sweep(pg,"Valuación cálculo")
+    for page in ("fos.html","valuacion.html"):
+        pg.goto(BASE+page);pg.wait_for_timeout(600);pg.evaluate("window.scrollTo(0,0)")
+        t=pg.locator(".mfin-top");chk(f"{page}: enlace fijo arriba visible",t.is_visible());tb=t.bounding_box();chk(f"{page}: enlace táctil ≥ 44 px",tb["height"]>=44,tb)
+        pg.click(".mfin-top");pg.wait_for_timeout(300);chk(f"{page}: el enlace vuelve a Materias",pg.url.endswith("index.html"),pg.url)
     pg.screenshot(path=os.path.join(DOCS,"..","maestria","out","back.png"))
     b.close()
 srv.shutdown();print(ok,"ok");print("ERRS",errs[:15],len(errs))

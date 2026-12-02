@@ -46,6 +46,12 @@ def app(src,subj,fixes):
         assert h.count(a)==1,(src,a,h.count(a));h=h.replace(a,b)
     pre=HEAD+f'<script>window.__SUBJ="{subj}";\n{SHIM}</script>'
     h=re.sub(r"<head>",lambda m:"<head>"+pre,h,count=1,flags=re.I)
+    # enlace fijo al principio de la página: siempre alcanzable aunque el flotante esté oculto
+    TOP=('<a href="index.html" class="mfin-top">‹ Materias</a><style>.mfin-top{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;'
+         'margin:calc(4px + env(safe-area-inset-top,0px)) 0 2px;font:600 15px system-ui,sans-serif;color:inherit;text-decoration:none;opacity:.85}'
+         '.mfin-top:focus-visible{outline:3px solid #6b9bff;outline-offset:2px}</style>')
+    if subj=="val":TOP=TOP.replace("padding:0 4px;","padding:0 4px 0 max(12px,env(safe-area-inset-left,0px));")  # Valuación no tiene margen lateral propio
+    h=re.sub(r"<body([^>]*)>",lambda m:m.group(0)+TOP,h,count=1,flags=re.I)
     i=h.lower().rindex("</body>");return h[:i]+BACK+h[i:]
 val=app("valuacion/out.html","val",[("Datos: ${dbOk?\"guardados en la base\":\"solo en esta sesión\"}","Datos: ${dbOk?\"guardados en este dispositivo (exportá un respaldo desde Materias)\":\"solo en esta sesión\"}")])
 fos=app("fos/desafios-fos.html","fos",[("El progreso se guarda en tu cuenta. En el chat, pedile a Claude que revise tus desafíos.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
