@@ -448,6 +448,8 @@ function rLearn(m){
   {const d=dstat(),hr=new Date().getHours();if(!d.done&&hr>=20)m.appendChild(box("warn late",`<b>Son más de las 20 h.</b> Te faltan ${d.goal-d.today} XP para la meta de hoy${d.streak?" y tu racha de "+d.streak+(d.streak===1?" día":" días")+" está en juego":""}${d.freezeReady?" (tenés un congelador, pero no lo gastes al pedo)":""}.`))}
   m.appendChild(box("ctx",`Lecciones: <b>${done}/${LES.length}</b> · Estrellas: <b>${st}/${LES.length*3}</b>. Cada lección: concepto → ejemplo resuelto → 3 ejercicios guiados (pistas gratis) → prueba de 3 preguntas. Sin penalidades.`.replace(/<\/?b>/g,"")));
   const wd=logs.some(r=>r.cid==="w:"+today());const wb=document.createElement("button");wb.className="btn pri";wb.textContent=wd?"Calentamiento de hoy hecho ✓":"Calentamiento diario (5 preguntas, +40 XP)";wb.disabled=wd;wb.onclick=()=>{cur={mode:"warm",i:0,ok:0,qs:Object.keys(MCB).sort(()=>Math.random()-0.5).slice(0,5).map(k=>MCB[k]())};render()};m.appendChild(wb);
+  {const w=box("amw","<h3>Lecciones a mano</h3><div class='small'>Explicación completa paso a paso, con ejemplos resueltos y tableros con los ejercicios de la app. Lo que practicás ahí suma XP (3 por campo bien, antes de ver la solución).</div>");const row=document.createElement("div");row.className="row";
+   AMANO.list().forEach(p=>{const bt=document.createElement("button");bt.className="btn amb";bt.textContent=p.title;bt.onclick=()=>AMANO.open(p.key);row.appendChild(bt)});w.appendChild(row);m.appendChild(w)}
   const path=document.createElement("div");path.className="pathw";
   LES.forEach((l,i)=>{const s=starsOf(l.id),open=unlocked(i),b=document.createElement("button");b.className="node"+(s?" done":"")+(open?"":" lock");b.disabled=!open;
    b.innerHTML=`<span class="ni">${open?l.ic:"🔒"}</span><span class="nt"><b>${i+1}. ${esc(l.n)}</b><small>${esc(l.topic)}</small></span><span class="ns">${"★".repeat(s)}${"☆".repeat(3-s)}</span>`;
@@ -463,7 +465,7 @@ function rLearn(m){
  const L=LES[C.i],ph=C.ph;head(m,`Lección ${C.i+1} · ${L.topic}`,L.ic+" "+L.n);
  const bar=document.createElement("div");bar.className="lbar";const tot=9;bar.innerHTML=`<i style="width:${ph/(tot-1)*100}%"></i>`;m.appendChild(bar);
  const back=()=>{cur=null;render()};
- if(ph===0){m.appendChild(box("ctx",esc(L.intro)));m.appendChild(box("",'<ul>'+L.pts.map(p=>"<li>"+esc(p)+"</li>").join("")+"</ul>"));if(VVIZ[L.id]){const vh=document.createElement("div");m.appendChild(vh);VVIZ[L.id](vh)}m.appendChild(box("fm",L.fm.map(x=>"<div>"+esc(x)+"</div>").join("")));m.appendChild(box("warn","<b>Trampa típica:</b> "+esc(L.trap)));m.appendChild(nextBtn("Ver ejemplo resuelto",()=>{C.ph=1;render()}));}
+ if(ph===0){AMANO.list().filter(p=>p.les.includes(L.id)).forEach(p=>{const bt=nextBtn("Abrir la lección a mano: "+p.title+" →",()=>AMANO.open(p.key));bt.classList.add("amlead");m.appendChild(bt)});m.appendChild(box("ctx",esc(L.intro)));m.appendChild(box("",'<ul>'+L.pts.map(p=>"<li>"+esc(p)+"</li>").join("")+"</ul>"));if(VVIZ[L.id]){const vh=document.createElement("div");m.appendChild(vh);VVIZ[L.id](vh)}m.appendChild(box("fm",L.fm.map(x=>"<div>"+esc(x)+"</div>").join("")));m.appendChild(box("warn","<b>Trampa típica:</b> "+esc(L.trap)));m.appendChild(nextBtn("Ver ejemplo resuelto",()=>{C.ph=1;render()}));}
  else if(ph===1){const I=G[L.ex].gen();m.appendChild(box("ctx",esc(I.ctx)));m.appendChild(box("",I.steps.map((s,j)=>`<div class="mi">${j+1}. ${esc(s.l)} <i>${esc(f(s.a,s.u?3:2))}${s.u?" "+esc(s.u):""}</i></div><div class="small">${esc(s.h)}</div>`).join("")));m.appendChild(box("good","<b>Cómo se calcula:</b><br>"+esc(I.exp)));m.appendChild(nextBtn("Ahora vos: 3 ejercicios",()=>{C.ph=2;render()}))}
  else if(ph>=2&&ph<=4){m.appendChild(box("meta",`Ejercicio ${ph-1} de 3 · pistas gratis, sin penalidad`));const k=L.gk[(ph-2)%L.gk.length],I=G[k].gen();const h=document.createElement("div");m.appendChild(h);
   calcFlow(h,I,fails=>{if(fails===0)C.pr++;trainSave(L.topic,G[k].title,fails===0,8);C.ph++;render()})}
@@ -481,6 +483,8 @@ function mkChecks(L){if(L.fixed){const pool=L.fixed==="c6"?C6:APPLE5;return shuf
 function startLesson(i){return{mode:"lesson",i,ph:0,pr:0,ck:0,cq:mkChecks(LES[i])}}
 
 /* ===== Arranque ===== */
+window.__VAL={G,f,fi,genFlow,APPLE5,C6}; // lo usan los tableros de las lecciones a mano
+AMANO.init(AMANO_PAGES,(pg,ok,n,prob)=>{const xp=3*ok;save({cid:uid(),kind:"amano",topic:pg.topic,title:"A mano: "+pg.title,correct:ok===n,firstTry:true,answer:(ok+"/"+n+" · "+prob).slice(0,600),xp,at:Date.now()});if(xp){floatXP(xp);toast(`Lección a mano: ${ok} de ${n} bien (+${xp} XP)`)}checkMissions();checkAch()});
 refreshHead();nav();render();
 (async()=>{try{const db=await claude.use("db");if(db){col=db.collection("game");dbOk=true;
   col.onSnapshot(s=>{const seen=new Set(logs.map(r=>r.cid));(s.docs||[]).forEach(d=>{const r=typeof d.data==="function"?d.data():d;if(r&&r.cid&&!seen.has(r.cid)){logs.push(r);seen.add(r.cid)}else if(r&&r.kind==="cfg"){const i=logs.findIndex(x=>x.cid===r.cid);if(i>=0&&(logs[i].at||0)<=(r.at||0))logs[i]=r}});logs.sort((a,b)=>a.at-b.at);_ds=null;loaded=true;quiet=true;refreshHead();checkMissions();if(!cur&&(tab==="prog"||tab==="learn"))render()},()=>{})}}catch(e){}

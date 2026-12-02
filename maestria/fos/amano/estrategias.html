@@ -1,0 +1,264 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Estrategias con opciones a mano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de lectura de ~70ch; los árboles se dibujan a ancho completo de la columna, cada sección es un paso del procedimiento */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#18202b; --muted:#5b6676; --line:#d9dee6;
+  --accent:#1f5fa8; --accent-soft:#e6eef8;
+  --up:#1d7a4e; --up-soft:#e4f3ea; --down:#b23a3a; --down-soft:#f8e7e7; --ex:#a86a12; --ex-soft:#fbf0dc;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,6vw,42px)}
+h2{font-size:24px;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:14px;color:var(--accent);font-weight:600}
+h3{font-size:18px}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:14px}
+.lead{font-size:19px;color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.f{font-family:var(--f-mono);font-size:15px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.f b{color:var(--accent);font-weight:600}
+code,.m{font-family:var(--f-mono);font-size:.92em}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);font-family:var(--f-mono);font-weight:600;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:14px;margin-top:2px}
+.steps li>div{min-width:0}
+.tree{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;overflow-x:auto}
+.tree svg{display:block;width:100%;min-width:420px;height:auto}
+.cap{font-size:14px;color:var(--muted)}
+.trap{border-left:3px solid var(--down);background:var(--down-soft);padding:10px 14px;border-radius:4px}
+.ok{border-left:3px solid var(--up);background:var(--up-soft);padding:10px 14px;border-radius:4px}
+.exnote{border-left:3px solid var(--ex);background:var(--ex-soft);padding:10px 14px;border-radius:4px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+.tw{overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;font-size:15px}
+th{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.n{font-family:var(--f-mono);text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1.5px solid}
+/* práctica */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px var(--f-body);padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font:15px var(--f-body);padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.prob{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cell{display:flex;flex-direction:column;gap:4px}
+.cell label{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.cell input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.cell.good input{border-color:var(--up);background:var(--up-soft)}
+.cell.bad input{border-color:var(--down);background:var(--down-soft)}
+.cell small{font-size:13px;color:var(--down);min-height:1em}
+.cell.good small{color:var(--up)}
+.score{font-weight:600}
+.sol{display:flex;flex-direction:column;gap:6px;font-size:15px}
+@media (prefers-reduced-motion:no-preference){.cell input{transition:border-color .2s,background .2s}}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+figcaption{font-size:14px;color:var(--muted);line-height:1.45}
+.chart,.viz{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;overflow-x:auto}
+.viz:empty{display:none}
+.chart svg,.viz svg{display:block;width:100%;height:auto;min-width:260px}
+.cell select{font:15px var(--f-body);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.cell.good select{border-color:var(--up);background:var(--up-soft)}.cell.bad select{border-color:var(--down);background:var(--down-soft)}
+.ncalc input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.serie{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.serie a{color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.serie a[aria-current]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.serie a:hover{border-color:var(--accent)}
+</style>
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+  <span class="eyebrow">FOS · Parte 2 · Clase 3</span>
+  <h1>Estrategias con opciones a mano</h1>
+  <p class="lead">Cómo leer cualquier estrategia: prima neta, ganancia y pérdida máximas, puntos de equilibrio y griegas. Con el gráfico de cada una y un tablero que genera estrategias nuevas.</p>
+<nav class="serie" aria-label="Lecciones de la Parte 2"><a href="https://claude.ai/artifact/XwZQPNHWsHqEq5CUKi92Q4">1. Paridad y cotas</a><a href="https://claude.ai/artifact/T1XggwFCUJNRJQsq9R1Pkz">2. Árbol binomial</a><a href="https://claude.ai/artifact/PSCQjtYWpy1WEp1AeQB7Yy">3. Delta hedging</a><a href="https://claude.ai/artifact/XiuLE7vA1j93s3QJ54Nqy8" aria-current="page">4. Estrategias</a><a href="https://claude.ai/artifact/Lwc9dS9vupsvzYTD4nXcJQ">5. Black-Scholes</a></nav>
+</header>
+
+<section>
+  <h2><span class="n">1</span>El método para cualquier estrategia</h2>
+  <ol class="steps">
+    <li><div><b>Prima neta.</b> Sumá lo que pagás y restá lo que cobrás. Si es positiva, la estrategia es <b>de débito</b> (pagás); si es negativa, <b>de crédito</b> (cobrás).</div></li>
+    <li><div><b>Evaluá el resultado en cada strike</b> y en los extremos (S muy bajo y S muy alto). Entre strikes el gráfico es una recta, así que con esos puntos lo tenés entero.</div></li>
+    <li><div><b>Pendiente en los extremos.</b> Si a la derecha sube sin freno, la ganancia es ilimitada; si baja sin freno, la pérdida es ilimitada. Calls comprados suman +1 de pendiente a la derecha; calls vendidos, −1.</div></li>
+    <li><div><b>Equilibrios:</b> donde el resultado cruza el cero. Se despejan en el tramo lineal donde cambia de signo.</div></li>
+  </ol>
+  <div class="trap"><b>Trampa:</b> la ganancia máxima de un spread no es el ancho entre strikes. Es el ancho menos el débito (o el crédito, si cobraste).</div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Spreads verticales</h2>
+  <p>Dos opciones del mismo tipo y vencimiento con distinto strike. Acotan ganancia y pérdida. Ejemplos de la Clase 3:</p>
+  <div class="charts">
+    <figure><div class="chart" id="g-bull"></div><figcaption><b>Bull spread con calls</b> (débito): comprás call 100 a 6, vendés call 110 a 2. Costo 4. Ganancia máx. 10 − 4 = 6; pérdida máx. 4; equilibrio 104.</figcaption></figure>
+    <figure><div class="chart" id="g-bearp"></div><figcaption><b>Bear spread con puts</b> (débito): comprás put 100 a 5, vendés put 90 a 1,5. Costo 3,5. Ganancia máx. 6,5; equilibrio 96,5.</figcaption></figure>
+    <figure><div class="chart" id="g-bearc"></div><figcaption><b>Bear spread con calls</b> (crédito): vendés call 100 a 5, comprás call 105 a 4. Cobrás 1; pérdida máx. 4; equilibrio 101.</figcaption></figure>
+    <figure><div class="chart" id="g-bullp"></div><figcaption><b>Bull spread con puts</b> (crédito): vendés put 95 a 2, comprás put 90 a 1. Cobrás 1; pérdida máx. 4; equilibrio 94.</figcaption></figure>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Spread</th><th>Ganancia máxima</th><th>Pérdida máxima</th><th>Equilibrio</th></tr></thead>
+    <tbody>
+      <tr><td>Débito (bull con calls, bear con puts)</td><td class="m">(K₂ − K₁) − débito</td><td class="m">débito</td><td class="m">K₁ + débito (calls) · K₂ − débito (puts)</td></tr>
+      <tr><td>Crédito (bear con calls, bull con puts)</td><td class="m">crédito</td><td class="m">(K₂ − K₁) − crédito</td><td class="m">K₁ + crédito (calls) · K₂ − crédito (puts)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="exnote"><b>Delta del short como probabilidad:</b> en un spread de crédito, un call vendido con delta 0,20 sugiere cerca de 80% de que venza sin valor y te quedes con el crédito. A cambio, arriesgás 4 para ganar 1: 0,25 por cada peso arriesgado.</div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Volatilidad: straddle, strangle y butterfly</h2>
+  <div class="charts">
+    <figure><div class="chart" id="g-strad"></div><figcaption><b>Straddle comprado:</b> call y put 100, a 4 cada uno. Costo 8; equilibrios 92 y 108. Gana si la acción se mueve más que el costo, hacia cualquier lado.</figcaption></figure>
+    <figure><div class="chart" id="g-strang"></div><figcaption><b>Strangle comprado:</b> put 95 a 2 y call 105 a 2. Más barato que el straddle; necesita un movimiento mayor: equilibrios 91 y 109.</figcaption></figure>
+    <figure><div class="chart" id="g-bfly"></div><figcaption><b>Butterfly con calls:</b> comprás 90 y 110, vendés dos 100. Apuesta a que la acción se queda cerca de 100. Ganancia y pérdida acotadas.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Acción más opción</h2>
+  <div class="charts">
+    <figure><div class="chart" id="g-pp"></div><figcaption><b>Put protectivo:</b> acción comprada a 100 y put 95 a 2. Piso de pérdida en 100 − 95 + 2 = 7. Equivale a un call comprado más bono.</figcaption></figure>
+    <figure><div class="chart" id="g-cc"></div><figcaption><b>Call cubierto:</b> acción a 100 y call 105 vendido a 3. Techo de ganancia en 105 − 100 + 3 = 8. Equivale a un put vendido más bono.</figcaption></figure>
+    <figure><div class="chart" id="g-csp"></div><figcaption><b>Cash secured put:</b> vendés put 95 a 2 y reservás 9.500 por contrato. Si te asignan, comprás a un costo efectivo de 93.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Griegas de cada estrategia</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Estrategia</th><th>Delta</th><th>Gamma</th><th>Vega</th><th>Theta</th></tr></thead>
+    <tbody>
+      <tr><td>Call comprado</td><td>+</td><td>+</td><td>+</td><td>−</td></tr>
+      <tr><td>Put comprado</td><td>−</td><td>+</td><td>+</td><td>−</td></tr>
+      <tr><td>Call o put vendido</td><td>opuesto</td><td>−</td><td>−</td><td>+</td></tr>
+      <tr><td>Straddle comprado (ATM)</td><td>≈ 0</td><td>+</td><td>+</td><td>−</td></tr>
+      <tr><td>Straddle vendido</td><td>≈ 0</td><td>−</td><td>−</td><td>+</td></tr>
+      <tr><td>Bull spread (débito)</td><td>+</td><td>+ cerca de K₁, − cerca de K₂</td><td>idem</td><td>− cerca de K₁, + cerca de K₂</td></tr>
+      <tr><td>Put protectivo</td><td>+ (menor que 1)</td><td>+</td><td>+</td><td>−: es el costo del seguro</td></tr>
+      <tr><td>Call cubierto</td><td>+ (menor que 1)</td><td>−</td><td>−</td><td>+</td></tr>
+    </tbody>
+  </table></div>
+  <p>Regla general: <b>el que compra opciones tiene gamma y vega positivas y theta negativa</b> (gana con movimiento y volatilidad, pierde con el paso del tiempo). El que vende, al revés.</p>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Practicá</h2>
+  <p>Cada ejercicio arma una estrategia con primas consistentes (calculadas con Black-Scholes). Cargá la prima neta, los extremos y los equilibrios; el gráfico aparece con la solución.</p>
+  <div class="lab" id="lab1"></div>
+</section>
+</main>
+
+<script>
+const fmt=(x,d=2)=>Number(x).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace(/"/g,"'");
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const num=s=>{s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/%$/,"");if(!s)return NaN;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");return Number(s.replace(",","."))};
+function erf(x){const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+const N=x=>0.5*(1+erf(x/Math.SQRT2)),npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+function bs(S,K,r,T,sg){const d1=(Math.log(S/K)+(r+sg*sg/2)*T)/(sg*Math.sqrt(T)),d2=d1-sg*Math.sqrt(T),pk=K*Math.exp(-r*T);return{d1,d2,pk,c:S*N(d1)-pk*N(d2),p:pk*N(-d2)-S*N(-d1)}}
+/* Gráfico de resultado al vencimiento. f(S) devuelve el resultado; marks: strikes; be: equilibrios */
+function payoffChart(el,f,lo,hi,opt={}){
+  const W=640,H=300,L=56,Rr=16,Tp=18,B=40,n=241,xs=[],ys=[];
+  for(let i=0;i<n;i++){const x=lo+(hi-lo)*i/(n-1);xs.push(x);ys.push(f(x))}
+  let ymin=Math.min(0,...ys),ymax=Math.max(0,...ys);const pad=(ymax-ymin)*0.12||1;ymin-=pad;ymax+=pad;
+  const X=x=>L+(x-lo)/(hi-lo)*(W-L-Rr),Y=y=>Tp+(ymax-y)/(ymax-ymin)*(H-Tp-B);
+  const mono=css("--f-mono"),mu=css("--muted"),ln=css("--line");
+  const step=(()=>{const raw=(ymax-ymin)/5,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p})();
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.label||"Resultado al vencimiento"}">`;
+  for(let v=Math.ceil(ymin/step)*step;v<=ymax;v+=step){const y=Y(v);s+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="${ln}" stroke-width="${Math.abs(v)<1e-9?1.6:0.8}"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-family="${mono}" font-size="11" fill="${mu}">${fmt(v,step<1?1:0)}</text>`}
+  (opt.marks||[]).forEach(k=>{const x=X(k);s+=`<line x1="${x}" x2="${x}" y1="${Tp}" y2="${H-B}" stroke="${ln}" stroke-dasharray="4 4"/><text x="${x}" y="${H-B+16}" text-anchor="middle" font-family="${mono}" font-size="11" fill="${mu}">K=${fmt(k,k%1?1:0)}</text>`});
+  (opt.be||[]).forEach(k=>{const x=X(k);s+=`<circle cx="${x}" cy="${Y(0)}" r="4.5" fill="${css("--ex")}"/><text x="${x}" y="${H-B+30}" text-anchor="middle" font-family="${mono}" font-size="11" fill="${css("--ex")}">${fmt(k)}</text>`});
+  let dp="",dn="";const pts=xs.map((x,i)=>[X(x),Y(ys[i])]);
+  s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${css("--accent")}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s+=`<text x="${W-Rr}" y="${H-6}" text-anchor="end" font-family="${mono}" font-size="11" fill="${mu}">S al vencimiento</text>`;
+  if(opt.dash){const p2=xs.map(x=>[X(x),Y(opt.dash(x))]);s+=`<polyline points="${p2.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${mu}" stroke-width="1.6" stroke-dasharray="6 5"/>`}
+  s+="</svg>";el.innerHTML=s;
+}
+/* Tablero de práctica genérico. gen() devuelve {prob, fields:[[id,label,ans,opts?]], sol:[líneas], after?()} */
+function makeLab(root,gen,extra){
+  root.innerHTML=`<div class="ctrl">${extra||""}<button class="pri" data-a="new">Nuevo ejercicio</button></div><p class="prob"></p><div class="viz"></div><div class="grid"></div><div class="ctrl"><button class="pri" data-a="chk">Comprobar</button><button data-a="show">Ver la solución</button><span class="score" aria-live="polite"></span></div><div class="sol" hidden></div>`;
+  const uid=Math.random().toString(36).slice(2,7);let cur;
+  const q=s=>root.querySelector(s);
+  const run=()=>{cur=gen(root);q(".prob").textContent=cur.prob;const g=q(".grid");g.textContent="";q(".viz").textContent="";
+    if(cur.before)cur.before(q(".viz"));
+    cur.fields.forEach(([k,lab,a,opts])=>{const d=document.createElement("div");d.className="cell";const id=`${uid}-${k}`;
+      d.innerHTML=opts?`<label for="${id}"></label><select id="${id}"><option value="">Elegí…</option>${opts.map((o,i)=>`<option value="${i}">${o}</option>`).join("")}</select><small></small>`:`<label for="${id}"></label><input id="${id}" inputmode="decimal" autocomplete="off"><small></small>`;
+      d.querySelector("label").textContent=lab;g.appendChild(d)});
+    q(".score").textContent="";q(".sol").hidden=true;q(".sol").textContent=""};
+  const check=()=>{let ok=0;cur.fields.forEach(([k,,a,opts])=>{const inp=document.getElementById(`${uid}-${k}`),cell=inp.parentElement,msg=cell.querySelector("small");cell.classList.remove("good","bad");
+      let good;if(opts){if(inp.value===""){msg.textContent="";return}good=Number(inp.value)===a}else{const x=num(inp.value);if(isNaN(x)){msg.textContent="";return}good=Math.abs(x-a)<=Math.max(Math.abs(a)*0.01,cur.tol??0.02)}
+      cell.classList.add(good?"good":"bad");msg.textContent=good?"Bien":"Revisá";if(good)ok++});
+    q(".score").textContent=`${ok} de ${cur.fields.length} bien`};
+  const show=()=>{const s=q(".sol");s.textContent="";cur.sol.forEach(t=>{const p=document.createElement("div");p.className="f";p.textContent=t;s.appendChild(p)});s.hidden=false;if(cur.after)cur.after(q(".viz"))};
+  root.addEventListener("click",e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==="new")run();if(a==="chk")check();if(a==="show")show()});
+  root.addEventListener("change",e=>{if(e.target.matches("[data-gen]"))run()});
+  root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input"))check()});
+  run();return{run}
+}
+
+/* legs: {t:"c"|"p"|"s", K, q, pr}; resultado al vencimiento */
+const pnl=(legs,S)=>legs.reduce((a,l)=>a+l.q*(l.t==="c"?Math.max(S-l.K,0)-l.pr:l.t==="p"?Math.max(l.K-S,0)-l.pr:S-l.pr),0);
+function analyze(legs){
+  const ks=[...new Set(legs.filter(l=>l.t!=="s").map(l=>l.K))].sort((a,b)=>a-b),pts=[0,...ks,ks[ks.length-1]*3];
+  const slopeR=legs.reduce((a,l)=>a+l.q*(l.t==="c"||l.t==="s"?1:0),0);
+  const vals=pts.map(S=>pnl(legs,S)),be=[];
+  for(let i=0;i<pts.length-1;i++){const a=vals[i],b=vals[i+1];if(Math.abs(a)<1e-9&&i>0)continue;if(a*b<0||Math.abs(b)<1e-9&&Math.abs(a)>1e-9){const x=pts[i]+(0-a)*(pts[i+1]-pts[i])/(b-a);if(!be.some(y=>Math.abs(y-x)<1e-6))be.push(x)}}
+  const fin=vals.slice(0,-1);
+  return{ks,be,maxG:slopeR>0?Infinity:Math.max(...fin,vals[vals.length-1]),maxL:slopeR<0?Infinity:-Math.min(...fin,vals[vals.length-1]),net:legs.reduce((a,l)=>a+l.q*l.pr*(l.t==="s"?0:1),0)};
+}
+function drawStatic(){
+  const C=(K,q,pr)=>({t:"c",K,q,pr}),Pp=(K,q,pr)=>({t:"p",K,q,pr}),St=(q,pr)=>({t:"s",q,pr,K:0});
+  const D=[["g-bull",[C(100,1,6),C(110,-1,2)],85,125],["g-bearp",[Pp(100,1,5),Pp(90,-1,1.5)],75,115],["g-bearc",[C(100,-1,5),C(105,1,4)],88,118],["g-bullp",[Pp(95,-1,2),Pp(90,1,1)],78,108],
+    ["g-strad",[C(100,1,4),Pp(100,1,4)],75,125],["g-strang",[C(105,1,2),Pp(95,1,2)],75,125],["g-bfly",[C(90,1,12),C(100,-2,5),C(110,1,1.5)],78,122],
+    ["g-pp",[St(1,100),Pp(95,1,2)],75,125],["g-cc",[St(1,100),C(105,-1,3)],75,125],["g-csp",[Pp(95,-1,2)],75,115]];
+  D.forEach(([id,legs,lo,hi])=>{const a=analyze(legs);payoffChart(document.getElementById(id),S=>pnl(legs,S),lo,hi,{marks:a.ks,be:a.be})});
+}
+const STR=[
+ ["Bull spread con calls",(S,v)=>{const K1=S,K2=S+v.w;return[{t:"c",K:K1,q:1},{t:"c",K:K2,q:-1}]}],
+ ["Bear spread con puts",(S,v)=>{const K2=S,K1=S-v.w;return[{t:"p",K:K2,q:1},{t:"p",K:K1,q:-1}]}],
+ ["Bear spread con calls (crédito)",(S,v)=>[{t:"c",K:S,q:-1},{t:"c",K:S+v.w,q:1}]],
+ ["Bull spread con puts (crédito)",(S,v)=>[{t:"p",K:S,q:-1},{t:"p",K:S-v.w,q:1}]],
+ ["Straddle comprado",(S)=>[{t:"c",K:S,q:1},{t:"p",K:S,q:1}]],
+ ["Strangle comprado",(S,v)=>[{t:"p",K:S-v.w,q:1},{t:"c",K:S+v.w,q:1}]],
+ ["Butterfly con calls",(S,v)=>[{t:"c",K:S-v.w,q:1},{t:"c",K:S,q:-2},{t:"c",K:S+v.w,q:1}]],
+ ["Straddle vendido",(S)=>[{t:"c",K:S,q:-1},{t:"p",K:S,q:-1}]]];
+const legTxt=l=>`${l.q>0?"comprás":"vendés"} ${Math.abs(l.q)>1?Math.abs(l.q)+" ":""}${l.t==="c"?"call":"put"}${Math.abs(l.q)>1?"s":""} K = ${fmt(l.K,0)} a ${fmt(l.pr)}`;
+makeLab(document.getElementById("lab1"),root=>{
+  const sel=root.querySelector("[data-gen]").value,i=sel===""||sel==="r"?Math.floor(Math.random()*STR.length):Number(sel),[name,mk]=STR[i];
+  const S=pick([50,60,80,100,120]),w=pick([5,10]),r=0.05,T=pick([0.25,0.5]),sg=rnd(0.2,0.35);
+  const legs=mk(S,{w}).map(l=>{const v=bs(S,l.K,r,T,sg);return{...l,pr:Math.round((l.t==="c"?v.c:v.p)*100)/100}});
+  const a=analyze(legs),ST=Math.round(S+pick([-1,1])*rnd(0.3,1.6)*w),res=pnl(legs,ST);
+  const f=[["net","Prima neta (positiva si pagás, negativa si cobrás)",a.net]];
+  if(a.maxG!==Infinity)f.push(["g","Ganancia máxima",a.maxG]);if(a.maxL!==Infinity)f.push(["l","Pérdida máxima (en positivo)",a.maxL]);
+  a.be.forEach((b,j)=>f.push(["b"+j,a.be.length>1?`Equilibrio ${j?"superior":"inferior"}`:"Equilibrio",b]));
+  f.push(["res",`Resultado si S termina en ${fmt(ST,0)}`,res]);
+  return{prob:`${name}, acción en ${fmt(S,0)}: ${legs.map(legTxt).join("; ")}.${a.maxG===Infinity?" La ganancia máxima es ilimitada.":""}${a.maxL===Infinity?" La pérdida máxima es ilimitada.":""}`,fields:f,
+    sol:[`Prima neta = ${legs.map(l=>`${l.q>0?"+":"−"}${Math.abs(l.q)>1?Math.abs(l.q)+" × ":""}${fmt(l.pr)}`).join(" ")} = ${fmt(a.net)} (${a.net>0?"débito":"crédito"})`,
+      `Resultado en cada strike: ${a.ks.map(k=>`S = ${fmt(k,0)} → ${fmt(pnl(legs,k))}`).join("; ")}`,
+      `Ganancia máxima: ${a.maxG===Infinity?"ilimitada":fmt(a.maxG)} · Pérdida máxima: ${a.maxL===Infinity?"ilimitada":fmt(a.maxL)}`,
+      `Equilibrio${a.be.length>1?"s":""}: ${a.be.map(b=>fmt(b)).join(" y ")}`,`Con S = ${fmt(ST,0)}: ${legs.map(l=>`${l.q>0?"+":"−"}${Math.abs(l.q)>1?Math.abs(l.q)+"×":""}(${l.t==="c"?`máx(${fmt(ST,0)} − ${fmt(l.K,0)}; 0)`:`máx(${fmt(l.K,0)} − ${fmt(ST,0)}; 0)`} − ${fmt(l.pr)})`).join(" ")} = ${fmt(res)}`],
+    after:viz=>{const k=a.ks;payoffChart(viz,x=>pnl(legs,x),k[0]-2.5*w,k[k.length-1]+2.5*w,{marks:k,be:a.be})}}
+},`<select data-gen aria-label="Estrategia"><option value="r">Estrategia al azar</option>${STR.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join("")}</select>`);
+
+drawStatic();
+const redraw=()=>{drawStatic()};matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",redraw);new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+</script>
+
+</body></html>

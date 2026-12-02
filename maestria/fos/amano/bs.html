@@ -1,0 +1,257 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Black-Scholes a mano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de lectura de ~70ch; los árboles se dibujan a ancho completo de la columna, cada sección es un paso del procedimiento */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#18202b; --muted:#5b6676; --line:#d9dee6;
+  --accent:#1f5fa8; --accent-soft:#e6eef8;
+  --up:#1d7a4e; --up-soft:#e4f3ea; --down:#b23a3a; --down-soft:#f8e7e7; --ex:#a86a12; --ex-soft:#fbf0dc;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,6vw,42px)}
+h2{font-size:24px;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:14px;color:var(--accent);font-weight:600}
+h3{font-size:18px}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:14px}
+.lead{font-size:19px;color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.f{font-family:var(--f-mono);font-size:15px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.f b{color:var(--accent);font-weight:600}
+code,.m{font-family:var(--f-mono);font-size:.92em}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);font-family:var(--f-mono);font-weight:600;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:14px;margin-top:2px}
+.steps li>div{min-width:0}
+.tree{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;overflow-x:auto}
+.tree svg{display:block;width:100%;min-width:420px;height:auto}
+.cap{font-size:14px;color:var(--muted)}
+.trap{border-left:3px solid var(--down);background:var(--down-soft);padding:10px 14px;border-radius:4px}
+.ok{border-left:3px solid var(--up);background:var(--up-soft);padding:10px 14px;border-radius:4px}
+.exnote{border-left:3px solid var(--ex);background:var(--ex-soft);padding:10px 14px;border-radius:4px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+.tw{overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;font-size:15px}
+th{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.n{font-family:var(--f-mono);text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1.5px solid}
+/* práctica */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px var(--f-body);padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font:15px var(--f-body);padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.prob{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cell{display:flex;flex-direction:column;gap:4px}
+.cell label{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.cell input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.cell.good input{border-color:var(--up);background:var(--up-soft)}
+.cell.bad input{border-color:var(--down);background:var(--down-soft)}
+.cell small{font-size:13px;color:var(--down);min-height:1em}
+.cell.good small{color:var(--up)}
+.score{font-weight:600}
+.sol{display:flex;flex-direction:column;gap:6px;font-size:15px}
+@media (prefers-reduced-motion:no-preference){.cell input{transition:border-color .2s,background .2s}}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+figcaption{font-size:14px;color:var(--muted);line-height:1.45}
+.chart,.viz{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;overflow-x:auto}
+.viz:empty{display:none}
+.chart svg,.viz svg{display:block;width:100%;height:auto;min-width:260px}
+.cell select{font:15px var(--f-body);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.cell.good select{border-color:var(--up);background:var(--up-soft)}.cell.bad select{border-color:var(--down);background:var(--down-soft)}
+.ncalc input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.serie{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.serie a{color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.serie a[aria-current]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.serie a:hover{border-color:var(--accent)}
+</style>
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+  <span class="eyebrow">FOS · Parte 2 · Opciones</span>
+  <h1>Black-Scholes a mano</h1>
+  <p class="lead">d₁ y d₂ paso a paso, cómo leer N(d), el put por paridad, las griegas y el delta de una cartera. Con calculadora de N(x) y dos tableros de práctica.</p>
+<nav class="serie" aria-label="Lecciones de la Parte 2"><a href="https://claude.ai/artifact/XwZQPNHWsHqEq5CUKi92Q4">1. Paridad y cotas</a><a href="https://claude.ai/artifact/T1XggwFCUJNRJQsq9R1Pkz">2. Árbol binomial</a><a href="https://claude.ai/artifact/PSCQjtYWpy1WEp1AeQB7Yy">3. Delta hedging</a><a href="https://claude.ai/artifact/XiuLE7vA1j93s3QJ54Nqy8">4. Estrategias</a><a href="https://claude.ai/artifact/Lwc9dS9vupsvzYTD4nXcJQ" aria-current="page">5. Black-Scholes</a></nav>
+</header>
+
+<section>
+  <h2><span class="n">1</span>De dónde sale</h2>
+  <p>Black-Scholes es el árbol binomial con infinitos períodos: si achicás Δt hasta cero, el precio del binomial converge a esta fórmula. La lógica es la misma: el precio de la opción es el costo de la cartera que la replica, Δ acciones más bonos, ajustada continuamente. Supuestos: la acción sigue un movimiento lognormal con volatilidad σ constante, la tasa r es constante, no hay dividendos ni costos de transacción, y la opción es europea.</p>
+  <div class="f">
+    <span><b>d₁</b> = [ln(S/K) + (r + σ²/2)·T] / (σ·√T)</span>
+    <span><b>d₂</b> = d₁ − σ·√T</span>
+    <span><b>c</b> = S·N(d₁) − K·e^(−rT)·N(d₂)</span>
+    <span><b>p</b> = K·e^(−rT)·N(−d₂) − S·N(−d₁)</span>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Qué significa cada pieza</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Pieza</th><th>Significado</th></tr></thead>
+    <tbody>
+      <tr><td class="m">N(d₂)</td><td>Probabilidad neutral al riesgo de que el call termine adentro del dinero (S_T &gt; K).</td></tr>
+      <tr><td class="m">K·e^(−rT)·N(d₂)</td><td>Valor presente de lo que pagás al ejercer, ponderado por la probabilidad de ejercer.</td></tr>
+      <tr><td class="m">N(d₁)</td><td>El delta del call: cuántas acciones tiene la cartera replicante.</td></tr>
+      <tr><td class="m">S·N(d₁)</td><td>Valor de la acción que recibís si ejercés, ponderado.</td></tr>
+      <tr><td class="m">N(−d) = 1 − N(d)</td><td>Simetría de la normal. Las versiones del put usan N(−d₂) (probabilidad de terminar con S_T &lt; K) y N(−d₁).</td></tr>
+    </tbody>
+  </table></div>
+  <div class="trap"><b>Trampa:</b> en el put van <b>N(−d₂)</b> y <b>N(−d₁)</b>. Si usás N(d₂) y N(d₁), el put puede darte negativo. Y en las dos fórmulas K va descontado: K·e^(−rT).</div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Ejemplo de Hull, paso a paso</h2>
+  <p>S = 42, K = 40, r = 10%, σ = 20%, T = 0,5 años.</p>
+  <ol class="steps">
+    <li><div><b>Piezas sueltas:</b> ln(42/40) = 0,04879. σ√T = 0,2 × √0,5 = 0,14142. (r + σ²/2)·T = (0,10 + 0,02) × 0,5 = 0,06.</div></li>
+    <li><div><b>d₁</b> = (0,04879 + 0,06)/0,14142 = <b>0,7693</b>. <b>d₂</b> = 0,7693 − 0,1414 = <b>0,6278</b>.</div></li>
+    <li><div><b>Normales:</b> N(0,7693) = <b>0,7791</b>; N(0,6278) = <b>0,7349</b>.</div></li>
+    <li><div><b>K descontado:</b> 40 × e^(−0,05) = <b>38,049</b>.</div></li>
+    <li><div><b>Call:</b> c = 42 × 0,7791 − 38,049 × 0,7349 = 32,72 − 27,96 = <b>4,76</b>.</div></li>
+    <li><div><b>Put:</b> p = 38,049 × (1 − 0,7349) − 42 × (1 − 0,7791) = 10,09 − 9,28 = <b>0,81</b>. Chequeo por paridad: c − p = 3,95 = 42 − 38,049 ✓.</div></li>
+  </ol>
+  <div class="lab ncalc">
+    <h3>Calculadora de N(x)</h3>
+    <div class="ctrl"><label for="nx">x =</label><input id="nx" inputmode="decimal" value="0,7693" style="width:120px"><span class="score" id="nout"></span></div>
+    <p class="cap">En el examen normalmente te dan N(d₁) y N(d₂), o una tabla. Esta calculadora es para practicar.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Cómo se mueve el precio: las griegas</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Griega</th><th>Mide</th><th>Call comprado</th><th>Put comprado</th><th>Ejemplo de Hull (call)</th></tr></thead>
+    <tbody>
+      <tr><td><b>Delta</b></td><td>Cambio del precio si S sube 1</td><td class="m">N(d₁): entre 0 y 1</td><td class="m">N(d₁) − 1: entre −1 y 0</td><td class="n">0,779</td></tr>
+      <tr><td><b>Gamma</b></td><td>Cuánto cambia delta si S sube 1</td><td>+</td><td>+ (igual que el call)</td><td class="n">0,050</td></tr>
+      <tr><td><b>Vega</b></td><td>Cambio si σ sube</td><td>+</td><td>+ (igual que el call)</td><td class="n">8,81 por 100 pp → 0,088 por punto</td></tr>
+      <tr><td><b>Theta</b></td><td>Cambio por el paso del tiempo</td><td>−</td><td>− casi siempre</td><td class="n">−4,56 por año → −0,0125 por día</td></tr>
+      <tr><td><b>Rho</b></td><td>Cambio si r sube</td><td>+</td><td>−</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <div class="ok"><b>Gamma y vega son máximas cerca del dinero</b> y caen para opciones muy adentro o muy afuera. Una opción deep ITM se comporta como la acción (delta ≈ 1, gamma ≈ 0); una deep OTM casi no se mueve (delta ≈ 0, gamma ≈ 0).</div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Delta de una cartera</h2>
+  <div class="f"><span><b>Δ cartera</b> = Σ cantidad × δ × (+1 si comprás, −1 si vendés)</span><span>Acción: δ = 1 · Call: δ &gt; 0 · Put: δ &lt; 0</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Posición</th><th>Cuenta</th><th>Aporte</th></tr></thead>
+    <tbody>
+      <tr><td>100 acciones compradas</td><td class="m">100 × 1 × (+1)</td><td class="n">+100</td></tr>
+      <tr><td>300 calls vendidos, δ = 0,40</td><td class="m">300 × 0,40 × (−1)</td><td class="n">−120</td></tr>
+      <tr><td>200 puts comprados, δ = −0,30</td><td class="m">200 × (−0,30) × (+1)</td><td class="n">−60</td></tr>
+      <tr><td>150 puts vendidos, δ = −0,50</td><td class="m">150 × (−0,50) × (−1)</td><td class="n">+75</td></tr>
+      <tr><td><b>Total</b></td><td></td><td class="n"><b>−5</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>Para dejarla neutral, comprás 5 acciones. Antes de sumar, pensá cada línea: «si la acción sube, ¿esta posición me hace ganar o perder?». Un put vendido gana con la suba: aporta positivo.</p>
+  <div class="trap"><b>Tus errores de la temporada 3:</b> sumar acciones vendidas como positivas e invertir el signo de opciones compradas. El signo de la posición multiplica al signo del delta.</div>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Practicá Black-Scholes</h2>
+  <div class="lab" id="lab1"></div>
+</section>
+<section>
+  <h2><span class="n">7</span>Practicá el delta de una cartera</h2>
+  <div class="lab" id="lab2"></div>
+</section>
+</main>
+
+<script>
+const fmt=(x,d=2)=>Number(x).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace(/"/g,"'");
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const num=s=>{s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/%$/,"");if(!s)return NaN;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");return Number(s.replace(",","."))};
+function erf(x){const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+const N=x=>0.5*(1+erf(x/Math.SQRT2)),npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+function bs(S,K,r,T,sg){const d1=(Math.log(S/K)+(r+sg*sg/2)*T)/(sg*Math.sqrt(T)),d2=d1-sg*Math.sqrt(T),pk=K*Math.exp(-r*T);return{d1,d2,pk,c:S*N(d1)-pk*N(d2),p:pk*N(-d2)-S*N(-d1)}}
+/* Gráfico de resultado al vencimiento. f(S) devuelve el resultado; marks: strikes; be: equilibrios */
+function payoffChart(el,f,lo,hi,opt={}){
+  const W=640,H=300,L=56,Rr=16,Tp=18,B=40,n=241,xs=[],ys=[];
+  for(let i=0;i<n;i++){const x=lo+(hi-lo)*i/(n-1);xs.push(x);ys.push(f(x))}
+  let ymin=Math.min(0,...ys),ymax=Math.max(0,...ys);const pad=(ymax-ymin)*0.12||1;ymin-=pad;ymax+=pad;
+  const X=x=>L+(x-lo)/(hi-lo)*(W-L-Rr),Y=y=>Tp+(ymax-y)/(ymax-ymin)*(H-Tp-B);
+  const mono=css("--f-mono"),mu=css("--muted"),ln=css("--line");
+  const step=(()=>{const raw=(ymax-ymin)/5,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p})();
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.label||"Resultado al vencimiento"}">`;
+  for(let v=Math.ceil(ymin/step)*step;v<=ymax;v+=step){const y=Y(v);s+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="${ln}" stroke-width="${Math.abs(v)<1e-9?1.6:0.8}"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-family="${mono}" font-size="11" fill="${mu}">${fmt(v,step<1?1:0)}</text>`}
+  (opt.marks||[]).forEach(k=>{const x=X(k);s+=`<line x1="${x}" x2="${x}" y1="${Tp}" y2="${H-B}" stroke="${ln}" stroke-dasharray="4 4"/><text x="${x}" y="${H-B+16}" text-anchor="middle" font-family="${mono}" font-size="11" fill="${mu}">K=${fmt(k,k%1?1:0)}</text>`});
+  (opt.be||[]).forEach(k=>{const x=X(k);s+=`<circle cx="${x}" cy="${Y(0)}" r="4.5" fill="${css("--ex")}"/><text x="${x}" y="${H-B+30}" text-anchor="middle" font-family="${mono}" font-size="11" fill="${css("--ex")}">${fmt(k)}</text>`});
+  let dp="",dn="";const pts=xs.map((x,i)=>[X(x),Y(ys[i])]);
+  s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${css("--accent")}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s+=`<text x="${W-Rr}" y="${H-6}" text-anchor="end" font-family="${mono}" font-size="11" fill="${mu}">S al vencimiento</text>`;
+  if(opt.dash){const p2=xs.map(x=>[X(x),Y(opt.dash(x))]);s+=`<polyline points="${p2.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${mu}" stroke-width="1.6" stroke-dasharray="6 5"/>`}
+  s+="</svg>";el.innerHTML=s;
+}
+/* Tablero de práctica genérico. gen() devuelve {prob, fields:[[id,label,ans,opts?]], sol:[líneas], after?()} */
+function makeLab(root,gen,extra){
+  root.innerHTML=`<div class="ctrl">${extra||""}<button class="pri" data-a="new">Nuevo ejercicio</button></div><p class="prob"></p><div class="viz"></div><div class="grid"></div><div class="ctrl"><button class="pri" data-a="chk">Comprobar</button><button data-a="show">Ver la solución</button><span class="score" aria-live="polite"></span></div><div class="sol" hidden></div>`;
+  const uid=Math.random().toString(36).slice(2,7);let cur;
+  const q=s=>root.querySelector(s);
+  const run=()=>{cur=gen(root);q(".prob").textContent=cur.prob;const g=q(".grid");g.textContent="";q(".viz").textContent="";
+    if(cur.before)cur.before(q(".viz"));
+    cur.fields.forEach(([k,lab,a,opts])=>{const d=document.createElement("div");d.className="cell";const id=`${uid}-${k}`;
+      d.innerHTML=opts?`<label for="${id}"></label><select id="${id}"><option value="">Elegí…</option>${opts.map((o,i)=>`<option value="${i}">${o}</option>`).join("")}</select><small></small>`:`<label for="${id}"></label><input id="${id}" inputmode="decimal" autocomplete="off"><small></small>`;
+      d.querySelector("label").textContent=lab;g.appendChild(d)});
+    q(".score").textContent="";q(".sol").hidden=true;q(".sol").textContent=""};
+  const check=()=>{let ok=0;cur.fields.forEach(([k,,a,opts])=>{const inp=document.getElementById(`${uid}-${k}`),cell=inp.parentElement,msg=cell.querySelector("small");cell.classList.remove("good","bad");
+      let good;if(opts){if(inp.value===""){msg.textContent="";return}good=Number(inp.value)===a}else{const x=num(inp.value);if(isNaN(x)){msg.textContent="";return}good=Math.abs(x-a)<=Math.max(Math.abs(a)*0.01,cur.tol??0.02)}
+      cell.classList.add(good?"good":"bad");msg.textContent=good?"Bien":"Revisá";if(good)ok++});
+    q(".score").textContent=`${ok} de ${cur.fields.length} bien`};
+  const show=()=>{const s=q(".sol");s.textContent="";cur.sol.forEach(t=>{const p=document.createElement("div");p.className="f";p.textContent=t;s.appendChild(p)});s.hidden=false;if(cur.after)cur.after(q(".viz"))};
+  root.addEventListener("click",e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==="new")run();if(a==="chk")check();if(a==="show")show()});
+  root.addEventListener("change",e=>{if(e.target.matches("[data-gen]"))run()});
+  root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input"))check()});
+  run();return{run}
+}
+
+function drawStatic(){}
+const nx=document.getElementById("nx"),nout=document.getElementById("nout");
+const upd=()=>{const x=num(nx.value);nout.textContent=isNaN(x)?"Escribí un número":`N(${fmt(x,4)}) = ${fmt(N(x),4)} · N(−x) = ${fmt(1-N(x),4)}`};nx.addEventListener("input",upd);upd();
+makeLab(document.getElementById("lab1"),()=>{
+  const S=pick([40,45,50,60,80,100]),K=Math.round(S*pick([0.9,0.95,1,1.05,1.1])),r=pick([0.03,0.05,0.08,0.1]),T=pick([0.25,0.5,1]),sg=pick([0.2,0.25,0.3,0.35,0.4]);
+  const v=bs(S,K,r,T,sg),N1=N(v.d1),N2=N(v.d2);
+  return{prob:`S = ${fmt(S,0)}, K = ${fmt(K,0)}, r = ${fmt(r*100,0)}% continua, σ = ${fmt(sg*100,0)}%, T = ${fmt(T,2)} años. Calculá d₁, d₂, las normales y los dos precios (usá la calculadora de N(x) de arriba).`,tol:0.01,
+    fields:[["d1","d₁",v.d1],["d2","d₂",v.d2],["n1","N(d₁)",N1],["n2","N(d₂)",N2],["c","Precio del call",v.c],["p","Precio del put",v.p],["dl","Delta del put",N1-1]],
+    sol:[`ln(S/K) = ln(${fmt(S,0)}/${fmt(K,0)}) = ${fmt(Math.log(S/K),5)}; σ√T = ${fmt(sg*Math.sqrt(T),5)}; (r + σ²/2)·T = ${fmt((r+sg*sg/2)*T,5)}`,
+      `d₁ = (${fmt(Math.log(S/K),5)} + ${fmt((r+sg*sg/2)*T,5)})/${fmt(sg*Math.sqrt(T),5)} = ${fmt(v.d1,4)}; d₂ = ${fmt(v.d1,4)} − ${fmt(sg*Math.sqrt(T),4)} = ${fmt(v.d2,4)}`,
+      `N(d₁) = ${fmt(N1,4)}; N(d₂) = ${fmt(N2,4)}; K·e^(−rT) = ${fmt(v.pk,4)}`,
+      `c = ${fmt(S,0)} × ${fmt(N1,4)} − ${fmt(v.pk,4)} × ${fmt(N2,4)} = ${fmt(v.c)}`,
+      `p = ${fmt(v.pk,4)} × ${fmt(1-N2,4)} − ${fmt(S,0)} × ${fmt(1-N1,4)} = ${fmt(v.p)}. Chequeo: c − p = ${fmt(v.c-v.p)} = S − K·e^(−rT) = ${fmt(S-v.pk)}`,
+      `Delta del put = N(d₁) − 1 = ${fmt(N1-1,4)}`]}
+});
+makeLab(document.getElementById("lab2"),()=>{
+  const pos=[];const nA=pick([0,1])?pick([-1,1])*pick([50,100,150,200]):0;if(nA)pos.push({t:"Acciones",n:nA,d:1});
+  const k=3-(nA?1:0);for(let i=0;i<k;i++){const t=i%2?"put":"call";const d=t==="call"?Math.round(rnd(0.15,0.9)*100)/100:-Math.round(rnd(0.1,0.85)*100)/100;pos.push({t,n:pick([-1,1])*pick([100,150,200,250,300]),d})}
+  const tot=pos.reduce((a,p)=>a+p.n*p.d,0);const lab=p=>`${Math.abs(p.n)} ${p.t==="Acciones"?"acciones":p.t+"s"} ${p.n>0?"comprad":"vendid"}${p.t==="Acciones"?"as":"os"}${p.t==="Acciones"?"":`, δ = ${fmt(p.d)}`}`;
+  return{prob:`Cartera: ${pos.map(lab).join("; ")}.`,tol:0.05,
+    fields:[...pos.map((p,i)=>["a"+i,`Aporte: ${lab(p)}`,p.n*p.d]),["t","Delta total",tot],["h","Acciones a comprar (+) o vender (−) para quedar neutral",-tot]],
+    sol:[...pos.map(p=>`${lab(p)}: ${Math.abs(p.n)} × ${fmt(p.d)} × (${p.n>0?"+1":"−1"}) = ${fmt(p.n*p.d)}`),`Total = ${fmt(tot)}`,`Para neutralizar: ${tot>0?"vendés":"comprás"} ${fmt(Math.abs(tot))} acciones.`]}
+});
+
+drawStatic();
+const redraw=()=>{drawStatic()};matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",redraw);new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+</script>
+
+</body></html>

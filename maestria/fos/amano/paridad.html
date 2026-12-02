@@ -1,0 +1,267 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Paridad put-call a mano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de lectura de ~70ch; los árboles se dibujan a ancho completo de la columna, cada sección es un paso del procedimiento */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#18202b; --muted:#5b6676; --line:#d9dee6;
+  --accent:#1f5fa8; --accent-soft:#e6eef8;
+  --up:#1d7a4e; --up-soft:#e4f3ea; --down:#b23a3a; --down-soft:#f8e7e7; --ex:#a86a12; --ex-soft:#fbf0dc;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,6vw,42px)}
+h2{font-size:24px;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:14px;color:var(--accent);font-weight:600}
+h3{font-size:18px}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:14px}
+.lead{font-size:19px;color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.f{font-family:var(--f-mono);font-size:15px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.f b{color:var(--accent);font-weight:600}
+code,.m{font-family:var(--f-mono);font-size:.92em}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);font-family:var(--f-mono);font-weight:600;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:14px;margin-top:2px}
+.steps li>div{min-width:0}
+.tree{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;overflow-x:auto}
+.tree svg{display:block;width:100%;min-width:420px;height:auto}
+.cap{font-size:14px;color:var(--muted)}
+.trap{border-left:3px solid var(--down);background:var(--down-soft);padding:10px 14px;border-radius:4px}
+.ok{border-left:3px solid var(--up);background:var(--up-soft);padding:10px 14px;border-radius:4px}
+.exnote{border-left:3px solid var(--ex);background:var(--ex-soft);padding:10px 14px;border-radius:4px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+.tw{overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;font-size:15px}
+th{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.n{font-family:var(--f-mono);text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1.5px solid}
+/* práctica */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px var(--f-body);padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font:15px var(--f-body);padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.prob{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cell{display:flex;flex-direction:column;gap:4px}
+.cell label{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.cell input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.cell.good input{border-color:var(--up);background:var(--up-soft)}
+.cell.bad input{border-color:var(--down);background:var(--down-soft)}
+.cell small{font-size:13px;color:var(--down);min-height:1em}
+.cell.good small{color:var(--up)}
+.score{font-weight:600}
+.sol{display:flex;flex-direction:column;gap:6px;font-size:15px}
+@media (prefers-reduced-motion:no-preference){.cell input{transition:border-color .2s,background .2s}}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+figcaption{font-size:14px;color:var(--muted);line-height:1.45}
+.chart,.viz{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;overflow-x:auto}
+.viz:empty{display:none}
+.chart svg,.viz svg{display:block;width:100%;height:auto;min-width:260px}
+.cell select{font:15px var(--f-body);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.cell.good select{border-color:var(--up);background:var(--up-soft)}.cell.bad select{border-color:var(--down);background:var(--down-soft)}
+.ncalc input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.serie{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.serie a{color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.serie a[aria-current]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.serie a:hover{border-color:var(--accent)}
+</style>
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+  <span class="eyebrow">FOS · Parte 2 · Opciones</span>
+  <h1>Paridad put-call a mano</h1>
+  <p class="lead">Payoffs, la paridad con sus dos carteras, cómo se arbitra cuando no se cumple, las cotas y la descomposición del precio en intrínseco, A y B. Al final, dos tableros de práctica.</p>
+<nav class="serie" aria-label="Lecciones de la Parte 2"><a href="https://claude.ai/artifact/XwZQPNHWsHqEq5CUKi92Q4" aria-current="page">1. Paridad y cotas</a><a href="https://claude.ai/artifact/T1XggwFCUJNRJQsq9R1Pkz">2. Árbol binomial</a><a href="https://claude.ai/artifact/PSCQjtYWpy1WEp1AeQB7Yy">3. Delta hedging</a><a href="https://claude.ai/artifact/XiuLE7vA1j93s3QJ54Nqy8">4. Estrategias</a><a href="https://claude.ai/artifact/Lwc9dS9vupsvzYTD4nXcJQ">5. Black-Scholes</a></nav>
+</header>
+
+<section>
+  <h2><span class="n">1</span>Los cuatro payoffs básicos</h2>
+  <p>Un <b>call</b> es el derecho a comprar a K; un <b>put</b>, el derecho a vender a K. El comprador paga la prima hoy; el vendedor la cobra y asume la obligación. Los gráficos muestran el resultado al vencimiento con K = 50 y prima 5 (línea llena) y el payoff sin la prima (punteada).</p>
+  <div class="charts">
+    <figure><div class="chart" id="c-lc"></div><figcaption>Call comprado: máx(S − K; 0) − c. Pérdida máxima la prima, ganancia ilimitada.</figcaption></figure>
+    <figure><div class="chart" id="c-sc"></div><figcaption>Call vendido: c − máx(S − K; 0). Ganancia máxima la prima, pérdida ilimitada.</figcaption></figure>
+    <figure><div class="chart" id="c-lp"></div><figcaption>Put comprado: máx(K − S; 0) − p. Ganancia máxima K − p, si S llega a 0.</figcaption></figure>
+    <figure><div class="chart" id="c-sp"></div><figcaption>Put vendido: p − máx(K − S; 0). Pérdida máxima K − p.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>La paridad: dos carteras que pagan lo mismo</h2>
+  <p>Para opciones europeas sobre una acción sin dividendos, con el mismo K y el mismo vencimiento:</p>
+  <div class="tw"><table>
+    <thead><tr><th>Cartera</th><th>Si S_T &lt; K</th><th>Si S_T ≥ K</th></tr></thead>
+    <tbody>
+      <tr><td><b>A:</b> call + bono que paga K en T</td><td class="n">0 + K = K</td><td class="n">(S_T − K) + K = S_T</td></tr>
+      <tr><td><b>B:</b> put + acción</td><td class="n">(K − S_T) + S_T = K</td><td class="n">0 + S_T = S_T</td></tr>
+    </tbody>
+  </table></div>
+  <p>Las dos terminan valiendo máx(S_T; K) en cualquier escenario. Si pagan lo mismo en T, tienen que costar lo mismo hoy:</p>
+  <div class="f"><span><b>C + K·e^(−rT) = P + S</b></span><span>Con tasa simple: C + K/(1 + r)^T = P + S</span></div>
+  <div class="exnote"><b>Reordenada, la paridad es un forward:</b> C − P = S − K·e^(−rT). Call comprado y put vendido con el mismo K replican un forward comprado a K. Si K = F, entonces C = P. Y despejando F: <span class="m">F = K + (C − P)·e^(rT)</span>.</div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Cuando no se cumple: arbitraje</h2>
+  <p>Ejemplo: S = 50, K = 50, r = 5% continua, T = 1 año. K·e^(−rT) = 50 × e^(−0,05) = 47,56. El call cotiza 6,00 y el put 4,50.</p>
+  <ol class="steps">
+    <li><div><b>Lado del call:</b> C + K·e^(−rT) = 6,00 + 47,56 = <b>53,56</b>.</div></li>
+    <li><div><b>Lado del put:</b> P + S = 4,50 + 50 = <b>54,50</b>.</div></li>
+    <li><div><b>El lado del put está caro</b> por 0,94. Por paridad, el put debería valer 53,56 − 50 = 3,56.</div></li>
+    <li><div><b>Regla:</b> vendés el lado caro y comprás el barato. Vendés el put y la acción (en corto); comprás el call y prestás K·e^(−rT).</div></li>
+  </ol>
+  <div class="tw"><table>
+    <thead><tr><th>Operación</th><th>Hoy</th><th>En T, S_T &lt; 50</th><th>En T, S_T ≥ 50</th></tr></thead>
+    <tbody>
+      <tr><td>Vender el put</td><td class="n">+4,50</td><td class="n">−(50 − S_T)</td><td class="n">0</td></tr>
+      <tr><td>Vender la acción en corto</td><td class="n">+50,00</td><td class="n">−S_T</td><td class="n">−S_T</td></tr>
+      <tr><td>Comprar el call</td><td class="n">−6,00</td><td class="n">0</td><td class="n">S_T − 50</td></tr>
+      <tr><td>Prestar 47,56</td><td class="n">−47,56</td><td class="n">+50</td><td class="n">+50</td></tr>
+      <tr><td><b>Neto</b></td><td class="n"><b>+0,94</b></td><td class="n"><b>0</b></td><td class="n"><b>0</b></td></tr>
+    </tbody>
+  </table></div>
+  <div class="trap"><b>Trampa:</b> el bono se descuenta (K·e^(−rT)) y la acción no. Si comparás C + K contra P + S, vas a «encontrar» arbitrajes que no existen.</div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Cotas: lo mínimo y lo máximo que puede valer</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Opción</th><th>Cota inferior</th><th>Cota superior</th><th>Por qué</th></tr></thead>
+    <tbody>
+      <tr><td>Call europeo</td><td class="m">máx(S − K·e^(−rT); 0)</td><td class="m">S</td><td>Por paridad, C = S − K·e^(−rT) + P, y P ≥ 0. Nunca vale más que la acción que te deja comprar.</td></tr>
+      <tr><td>Put europeo</td><td class="m">máx(K·e^(−rT) − S; 0)</td><td class="m">K·e^(−rT)</td><td>P = K·e^(−rT) − S + C, y C ≥ 0. Lo máximo que paga es K, y recién en T.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Ejemplo con los datos de arriba y S = 55: el call no puede valer menos que 55 − 47,56 = 7,44. Si cotiza 6, lo comprás, vendés la acción en corto y prestás 47,56: cobrás 1,44 hoy y en T no podés perder.</p>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Descomposición: intrínseco + A + B</h2>
+  <p>Reordenando la paridad, cada opción se separa en tres partes con sentido económico:</p>
+  <div class="f">
+    <span><b>C</b> = (S − K) + <b>P</b> + <b>K(1 − e^(−rT))</b></span>
+    <span><b>P</b> = (K − S) + <b>C</b> − <b>K(1 − e^(−rT))</b></span>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Parte</th><th>Qué es</th><th>Signo</th></tr></thead>
+    <tbody>
+      <tr><td>Intrínseco</td><td>Lo que obtenés si ejercés hoy</td><td>Base de cada fórmula</td></tr>
+      <tr><td><b>A</b> = la opción contraria</td><td>El valor de poder <i>no</i> ejercer si te conviene (el seguro)</td><td><b>Siempre suma</b>: un derecho nunca vale negativo</td></tr>
+      <tr><td><b>B</b> = K(1 − e^(−rT))</td><td>Los intereses sobre K entre hoy y T</td><td><b>Suma en el call</b> (pagás K tarde); <b>resta en el put</b> (cobrás K tarde)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Ejemplo: S = 55, K = 50, r = 5%, T = 1, P = 1,80. B = 50 × (1 − e^(−0,05)) = 2,44. C = 5 + 1,80 + 2,44 = <b>9,24</b>. Extrínseco del call = 9,24 − 5 = 4,24 = A + B.</p>
+  <div class="trap"><b>Tu error más repetido:</b> escribir −C o −P en la descomposición. Si te queda la opción contraria restando, la fórmula está mal.</div>
+  <div class="exnote"><b>Ejercicio anticipado.</b> En el call, A y B suman: el call vale siempre más que su intrínseco, así que un <b>call americano sin dividendos nunca se ejerce antes</b>. En el put, B resta: si el put está muy adentro del dinero (A chico) y las tasas son altas (B grande), puede valer menos que su intrínseco como europeo, y en un <b>put americano conviene ejercer antes</b>.</div>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Practicá la paridad</h2>
+  <div class="lab" id="lab1"></div>
+</section>
+<section>
+  <h2><span class="n">7</span>Practicá la descomposición</h2>
+  <div class="lab" id="lab2"></div>
+</section>
+</main>
+
+<script>
+const fmt=(x,d=2)=>Number(x).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace(/"/g,"'");
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const num=s=>{s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/%$/,"");if(!s)return NaN;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");return Number(s.replace(",","."))};
+function erf(x){const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+const N=x=>0.5*(1+erf(x/Math.SQRT2)),npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+function bs(S,K,r,T,sg){const d1=(Math.log(S/K)+(r+sg*sg/2)*T)/(sg*Math.sqrt(T)),d2=d1-sg*Math.sqrt(T),pk=K*Math.exp(-r*T);return{d1,d2,pk,c:S*N(d1)-pk*N(d2),p:pk*N(-d2)-S*N(-d1)}}
+/* Gráfico de resultado al vencimiento. f(S) devuelve el resultado; marks: strikes; be: equilibrios */
+function payoffChart(el,f,lo,hi,opt={}){
+  const W=640,H=300,L=56,Rr=16,Tp=18,B=40,n=241,xs=[],ys=[];
+  for(let i=0;i<n;i++){const x=lo+(hi-lo)*i/(n-1);xs.push(x);ys.push(f(x))}
+  let ymin=Math.min(0,...ys),ymax=Math.max(0,...ys);const pad=(ymax-ymin)*0.12||1;ymin-=pad;ymax+=pad;
+  const X=x=>L+(x-lo)/(hi-lo)*(W-L-Rr),Y=y=>Tp+(ymax-y)/(ymax-ymin)*(H-Tp-B);
+  const mono=css("--f-mono"),mu=css("--muted"),ln=css("--line");
+  const step=(()=>{const raw=(ymax-ymin)/5,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p})();
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.label||"Resultado al vencimiento"}">`;
+  for(let v=Math.ceil(ymin/step)*step;v<=ymax;v+=step){const y=Y(v);s+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="${ln}" stroke-width="${Math.abs(v)<1e-9?1.6:0.8}"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-family="${mono}" font-size="11" fill="${mu}">${fmt(v,step<1?1:0)}</text>`}
+  (opt.marks||[]).forEach(k=>{const x=X(k);s+=`<line x1="${x}" x2="${x}" y1="${Tp}" y2="${H-B}" stroke="${ln}" stroke-dasharray="4 4"/><text x="${x}" y="${H-B+16}" text-anchor="middle" font-family="${mono}" font-size="11" fill="${mu}">K=${fmt(k,k%1?1:0)}</text>`});
+  (opt.be||[]).forEach(k=>{const x=X(k);s+=`<circle cx="${x}" cy="${Y(0)}" r="4.5" fill="${css("--ex")}"/><text x="${x}" y="${H-B+30}" text-anchor="middle" font-family="${mono}" font-size="11" fill="${css("--ex")}">${fmt(k)}</text>`});
+  let dp="",dn="";const pts=xs.map((x,i)=>[X(x),Y(ys[i])]);
+  s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${css("--accent")}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s+=`<text x="${W-Rr}" y="${H-6}" text-anchor="end" font-family="${mono}" font-size="11" fill="${mu}">S al vencimiento</text>`;
+  if(opt.dash){const p2=xs.map(x=>[X(x),Y(opt.dash(x))]);s+=`<polyline points="${p2.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${mu}" stroke-width="1.6" stroke-dasharray="6 5"/>`}
+  s+="</svg>";el.innerHTML=s;
+}
+/* Tablero de práctica genérico. gen() devuelve {prob, fields:[[id,label,ans,opts?]], sol:[líneas], after?()} */
+function makeLab(root,gen,extra){
+  root.innerHTML=`<div class="ctrl">${extra||""}<button class="pri" data-a="new">Nuevo ejercicio</button></div><p class="prob"></p><div class="viz"></div><div class="grid"></div><div class="ctrl"><button class="pri" data-a="chk">Comprobar</button><button data-a="show">Ver la solución</button><span class="score" aria-live="polite"></span></div><div class="sol" hidden></div>`;
+  const uid=Math.random().toString(36).slice(2,7);let cur;
+  const q=s=>root.querySelector(s);
+  const run=()=>{cur=gen(root);q(".prob").textContent=cur.prob;const g=q(".grid");g.textContent="";q(".viz").textContent="";
+    if(cur.before)cur.before(q(".viz"));
+    cur.fields.forEach(([k,lab,a,opts])=>{const d=document.createElement("div");d.className="cell";const id=`${uid}-${k}`;
+      d.innerHTML=opts?`<label for="${id}"></label><select id="${id}"><option value="">Elegí…</option>${opts.map((o,i)=>`<option value="${i}">${o}</option>`).join("")}</select><small></small>`:`<label for="${id}"></label><input id="${id}" inputmode="decimal" autocomplete="off"><small></small>`;
+      d.querySelector("label").textContent=lab;g.appendChild(d)});
+    q(".score").textContent="";q(".sol").hidden=true;q(".sol").textContent=""};
+  const check=()=>{let ok=0;cur.fields.forEach(([k,,a,opts])=>{const inp=document.getElementById(`${uid}-${k}`),cell=inp.parentElement,msg=cell.querySelector("small");cell.classList.remove("good","bad");
+      let good;if(opts){if(inp.value===""){msg.textContent="";return}good=Number(inp.value)===a}else{const x=num(inp.value);if(isNaN(x)){msg.textContent="";return}good=Math.abs(x-a)<=Math.max(Math.abs(a)*0.01,cur.tol??0.02)}
+      cell.classList.add(good?"good":"bad");msg.textContent=good?"Bien":"Revisá";if(good)ok++});
+    q(".score").textContent=`${ok} de ${cur.fields.length} bien`};
+  const show=()=>{const s=q(".sol");s.textContent="";cur.sol.forEach(t=>{const p=document.createElement("div");p.className="f";p.textContent=t;s.appendChild(p)});s.hidden=false;if(cur.after)cur.after(q(".viz"))};
+  root.addEventListener("click",e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==="new")run();if(a==="chk")check();if(a==="show")show()});
+  root.addEventListener("change",e=>{if(e.target.matches("[data-gen]"))run()});
+  root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input"))check()});
+  run();return{run}
+}
+
+function drawStatic(){
+  const K=50,pr=5;
+  payoffChart(document.getElementById("c-lc"),S=>Math.max(S-K,0)-pr,20,80,{marks:[K],be:[K+pr],dash:S=>Math.max(S-K,0),label:"Call comprado"});
+  payoffChart(document.getElementById("c-sc"),S=>pr-Math.max(S-K,0),20,80,{marks:[K],be:[K+pr],dash:S=>-Math.max(S-K,0),label:"Call vendido"});
+  payoffChart(document.getElementById("c-lp"),S=>Math.max(K-S,0)-pr,20,80,{marks:[K],be:[K-pr],dash:S=>Math.max(K-S,0),label:"Put comprado"});
+  payoffChart(document.getElementById("c-sp"),S=>pr-Math.max(K-S,0),20,80,{marks:[K],be:[K-pr],dash:S=>-Math.max(K-S,0),label:"Put vendido"});
+}
+const tl=T=>T===1?"1 año":`${fmt(T*12,0)} meses`;
+makeLab(document.getElementById("lab1"),()=>{
+  const S=pick([40,50,60,80,100]),K=Math.round(S*pick([0.9,0.95,1,1.05,1.1])),r=pick([0.03,0.04,0.05,0.06,0.08]),T=pick([0.5,1]),sg=rnd(0.2,0.4),v=bs(S,K,r,T,sg);
+  const C=Math.round(v.c*100)/100,Pth=C+v.pk-S,kind=pick([0,1,2]),P=Math.round((kind===2?Pth:kind===1?Pth+rnd(0.6,2):Math.max(Pth-rnd(0.6,2),0.05))*100)/100;
+  const left=C+v.pk,right=P+S,diff=right-left,side=Math.abs(diff)<0.02?2:diff>0?1:0;
+  return{prob:`S = ${fmt(S,0)}, K = ${fmt(K,0)}, r = ${fmt(r*100,0)}% continua, T = ${tl(T)}. Call europeo a ${fmt(C)} y put europeo a ${fmt(P)}. Sin dividendos.`,
+    fields:[["pk","K·e^(−rT)",v.pk],["l","Lado del call: C + K·e^(−rT)",left],["r","Lado del put: P + S",right],["pt","Put teórico por paridad",Pth],["side","¿Qué lado está caro?",side,["El call (vendés call y bono, comprás put y acción)","El put (vendés put y acción, comprás call y bono)","Ninguno: no hay arbitraje"]],["g","Ganancia hoy del arbitraje por unidad",Math.abs(diff)<0.02?0:Math.abs(diff)]],
+    sol:[`K·e^(−rT) = ${fmt(K,0)} × e^(−${fmt(r,2)} × ${fmt(T,1)}) = ${fmt(v.pk)}`,`C + K·e^(−rT) = ${fmt(C)} + ${fmt(v.pk)} = ${fmt(left)}`,`P + S = ${fmt(P)} + ${fmt(S,0)} = ${fmt(right)}`,`Put teórico = C + K·e^(−rT) − S = ${fmt(Pth)}`,
+      side===2?"Los dos lados coinciden: no hay arbitraje.":side===1?`El lado del put está caro por ${fmt(diff)}: vendés el put y la acción en corto, comprás el call y prestás ${fmt(v.pk)}. Cobrás ${fmt(diff)} hoy y en T el neto es 0.`:`El lado del call está caro por ${fmt(-diff)}: vendés el call y pedís prestado ${fmt(v.pk)}, comprás el put y la acción. Cobrás ${fmt(-diff)} hoy y en T el neto es 0.`]}
+});
+makeLab(document.getElementById("lab2"),root=>{
+  const ty=root.querySelector("[data-gen]").value,S0=pick([40,50,60,80,100]),K=Math.round(S0*pick([0.9,0.95,1.05,1.1])),r=pick([0.04,0.05,0.06,0.08,0.1]),T=pick([0.5,1]),v=bs(S0,K,r,T,rnd(0.2,0.35));
+  const Bv=K*(1-Math.exp(-r*T));
+  if(ty==="call"){const P=Math.round(v.p*100)/100,C=(S0-K)+P+Bv,intr=Math.max(S0-K,0);
+    return{prob:`S = ${fmt(S0,0)}, K = ${fmt(K,0)}, r = ${fmt(r*100,0)}% continua, T = ${tl(T)}. El put europeo vale ${fmt(P)}. Calculá el call con la descomposición.`,
+      fields:[["si","S − K",S0-K],["b","B = K(1 − e^(−rT))",Bv],["c","C = (S − K) + P + B",C],["in","Valor intrínseco del call",intr],["ex","Valor extrínseco del call",C-intr]],
+      sol:[`S − K = ${fmt(S0-K)}`,`B = ${fmt(K,0)} × (1 − e^(−${fmt(r*T,3)})) = ${fmt(Bv)}`,`C = ${fmt(S0-K)} + ${fmt(P)} + ${fmt(Bv)} = ${fmt(C)}  (A = P suma; B suma porque pagás K en T)`,`Intrínseco = máx(S − K; 0) = ${fmt(intr)}`,`Extrínseco = ${fmt(C)} − ${fmt(intr)} = ${fmt(C-intr)}`]}}
+  const C=Math.round(v.c*100)/100,P=(K-S0)+C-Bv,intr=Math.max(K-S0,0);
+  return{prob:`S = ${fmt(S0,0)}, K = ${fmt(K,0)}, r = ${fmt(r*100,0)}% continua, T = ${tl(T)}. El call europeo vale ${fmt(C)}. Calculá el put con la descomposición.`,
+    fields:[["si","K − S",K-S0],["b","B = K(1 − e^(−rT))",Bv],["p","P = (K − S) + C − B",P],["in","Valor intrínseco del put",intr],["ex","Valor extrínseco del put (puede ser negativo)",P-intr]],
+    sol:[`K − S = ${fmt(K-S0)}`,`B = ${fmt(K,0)} × (1 − e^(−${fmt(r*T,3)})) = ${fmt(Bv)}`,`P = ${fmt(K-S0)} + ${fmt(C)} − ${fmt(Bv)} = ${fmt(P)}  (A = C suma; B resta porque cobrás K en T)`,`Intrínseco = máx(K − S; 0) = ${fmt(intr)}`,`Extrínseco = ${fmt(P)} − ${fmt(intr)} = ${fmt(P-intr)}${P-intr<0?". Es negativo: un put americano así conviene ejercerlo ya.":""}`]}
+},`<select data-gen aria-label="Opción a calcular"><option value="call">Calcular el call</option><option value="put">Calcular el put</option></select>`);
+
+drawStatic();
+const redraw=()=>{drawStatic()};matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",redraw);new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+</script>
+
+</body></html>

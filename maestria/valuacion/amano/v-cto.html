@@ -1,0 +1,191 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Capital de trabajo a mano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de lectura de ~70ch; los árboles se dibujan a ancho completo de la columna, cada sección es un paso del procedimiento */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#18202b; --muted:#5b6676; --line:#d9dee6;
+  --accent:#1f5fa8; --accent-soft:#e6eef8;
+  --up:#1d7a4e; --up-soft:#e4f3ea; --down:#b23a3a; --down-soft:#f8e7e7; --ex:#a86a12; --ex-soft:#fbf0dc;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,6vw,42px)}
+h2{font-size:24px;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:14px;color:var(--accent);font-weight:600}
+h3{font-size:18px}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:14px}
+.lead{font-size:19px;color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.f{font-family:var(--f-mono);font-size:15px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.f b{color:var(--accent);font-weight:600}
+code,.m{font-family:var(--f-mono);font-size:.92em}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);font-family:var(--f-mono);font-weight:600;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:14px;margin-top:2px}
+.steps li>div{min-width:0}
+.tree{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;overflow-x:auto}
+.tree svg{display:block;width:100%;min-width:420px;height:auto}
+.cap{font-size:14px;color:var(--muted)}
+.trap{border-left:3px solid var(--down);background:var(--down-soft);padding:10px 14px;border-radius:4px}
+.ok{border-left:3px solid var(--up);background:var(--up-soft);padding:10px 14px;border-radius:4px}
+.exnote{border-left:3px solid var(--ex);background:var(--ex-soft);padding:10px 14px;border-radius:4px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+.tw{overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;font-size:15px}
+th{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.n{font-family:var(--f-mono);text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1.5px solid}
+/* práctica */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px var(--f-body);padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font:15px var(--f-body);padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.prob{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cell{display:flex;flex-direction:column;gap:4px}
+.cell label{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.cell input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.cell.good input{border-color:var(--up);background:var(--up-soft)}
+.cell.bad input{border-color:var(--down);background:var(--down-soft)}
+.cell small{font-size:13px;color:var(--down);min-height:1em}
+.cell.good small{color:var(--up)}
+.score{font-weight:600}
+.sol{display:flex;flex-direction:column;gap:6px;font-size:15px}
+@media (prefers-reduced-motion:no-preference){.cell input{transition:border-color .2s,background .2s}}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+figcaption{font-size:14px;color:var(--muted);line-height:1.45}
+.chart,.viz{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;overflow-x:auto}
+.viz:empty{display:none}
+.chart svg,.viz svg{display:block;width:100%;height:auto;min-width:260px}
+.cell select{font:15px var(--f-body);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.cell.good select{border-color:var(--up);background:var(--up-soft)}.cell.bad select{border-color:var(--down);background:var(--down-soft)}
+.ncalc input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.serie{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.serie a{color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.serie a[aria-current]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.serie a:hover{border-color:var(--accent)}
+.ctrl select{max-width:100%;min-width:0}</style>
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+  <span class="eyebrow">Valuación · Capital de trabajo</span>
+  <h1>Capital de trabajo a mano</h1>
+  <p class="lead">De los días a los saldos, de los saldos a la variación, y de la variación al flujo con el signo correcto. Con el ciclo de caja, la tabla de balance y el caso del capital de trabajo negativo.</p>
+<nav class="serie" aria-label="Lecciones a mano de Valuación"><a href="#am-v-costo">1. Costo de capital</a><a href="#am-v-flujo">2. Flujo de fondos</a><a href="#am-v-cto" aria-current="page">3. Capital de trabajo</a><a href="#am-v-vt">4. Valor terminal y equity</a><a href="#am-v-apple">5. Casos Apple y múltiplos</a></nav>
+</header>
+
+<section>
+  <h2><span class="n">1</span>La idea en una frase</h2>
+<p>El capital de trabajo operativo es <b>la plata que la operación tiene atrapada</b>: lo que vendiste y no cobraste, lo que compraste y está en stock, y la caja mínima para operar, menos lo que todavía no le pagaste a los proveedores. Al flujo no entra el nivel sino la <b>variación</b>: si aumenta, resta.</p><div class="f"><span><b>CTO</b> = Cuentas a cobrar + Inventario + Caja operativa − Cuentas a pagar</span><span><b>Efecto en el FCFF</b> = −(CTO final − CTO inicial)</span></div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>De los días a los saldos</h2>
+<div class="tw"><table><thead><tr><th>Rubro</th><th>Fórmula</th><th>Base</th></tr></thead><tbody><tr><td>Cuentas a cobrar</td><td>Ventas × DSO/365</td><td>Ventas</td></tr><tr><td>Inventario</td><td>CMV × DIO/365</td><td>Costo de ventas</td></tr><tr><td>Cuentas a pagar</td><td>CMV × DPO/365</td><td>Costo de ventas</td></tr><tr><td>Ciclo de caja</td><td>DIO + DSO − DPO</td><td>Días</td></tr></tbody></table></div><div class="trap"><b>Tu error de los 3 seguidos:</b> calcular inventario y proveedores sobre las ventas. Se calculan sobre el costo de ventas (CMV); solo las cuentas a cobrar van sobre ventas. Si el enunciado da los días sobre ventas, usá ventas.</div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Ejemplo completo</h2>
+<p>Ventas: 2.000 en el año 0 y 2.200 en el año 1 (+10%). CMV = 60% de las ventas. DSO 45, DIO 60, DPO 30. Caja operativa = 2% de las ventas.</p><div class="tw"><table><thead><tr><th>Rubro</th><th>Año 0</th><th>Año 1</th></tr></thead><tbody><tr><td>Cuentas a cobrar (ventas × 45/365)</td><td class="n">246,58</td><td class="n">271,23</td></tr><tr><td>Inventario (CMV × 60/365)</td><td class="n">197,26</td><td class="n">216,99</td></tr><tr><td>Caja operativa (2% de ventas)</td><td class="n">40,00</td><td class="n">44,00</td></tr><tr><td>Cuentas a pagar (CMV × 30/365)</td><td class="n">−98,63</td><td class="n">−108,49</td></tr><tr><td><b>CTO</b></td><td class="n"><b>385,21</b></td><td class="n"><b>423,73</b></td></tr></tbody></table></div><ol class="steps"><li><div><b>Variación</b> = 423,73 − 385,21 = <b>38,52</b> (aumentó).</div></li><li><div><b>Efecto en el FCFF</b> = <b>−38,52</b>: con ventas que crecen y días constantes, el CTO crece al mismo ritmo y consume caja.</div></li><li><div><b>Chequeo:</b> 10% × 385,21 = 38,52 ✓. Con días constantes, ΔCTO = g × CTO inicial.</div></li></ol><div class="ok"><b>Ciclo de caja</b> = 60 + 45 − 30 = <b>75 días</b>: cada peso de venta queda 75 días atrapado antes de volver como caja.</div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Desde una tabla de balance</h2>
+<p>Si te dan el balance, armá el CTO solo con los rubros operativos: inventarios + cuentas por cobrar − cuentas por pagar (más la caja operativa, si el enunciado la separa). La caja excedente, la deuda financiera y la deuda impositiva de largo plazo <b>no</b> integran el capital de trabajo.</p><div class="exnote"><b>Capital de trabajo negativo (Apple):</b> pasa de −27,76 a −27,13. Lo que importa es la variación: −27,13 − (−27,76) = +0,62, un aumento, que <b>resta</b> 0,62 del FCFF. El nivel negativo ya es financiamiento de proveedores; no suma por ser negativo.</div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Cambio en los días</h2>
+<p>Si mejora la cobranza (baja el DSO) o se estira el pago a proveedores (sube el DPO), el CTO baja y libera caja: suma al flujo de ese año. El efecto es de una sola vez; después, con los días estables, el CTO vuelve a crecer con las ventas.</p>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Receta para el examen</h2>
+<ol class="steps"><li><div>Saldos con su base: cobros sobre ventas, inventario y proveedores sobre CMV.</div></li><li><div>CTO = cobrar + inventario + caja operativa − pagar, para los dos años.</div></li><li><div>Variación = final − inicial.</div></li><li><div>Al flujo, con signo contrario: aumento resta, baja suma.</div></li><li><div>Chequeo: con días constantes, ΔCTO = crecimiento × CTO inicial.</div></li></ol>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Practicá a mano</h2>
+<div class="lab" id="lab1"></div>
+</section>
+
+</main>
+<script>
+const fmt=(x,d=2)=>Number(x).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace(/"/g,"'");
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const num=s=>{s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/%$/,"");if(!s)return NaN;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");return Number(s.replace(",","."))};
+function erf(x){const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+const N=x=>0.5*(1+erf(x/Math.SQRT2)),npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+function bs(S,K,r,T,sg){const d1=(Math.log(S/K)+(r+sg*sg/2)*T)/(sg*Math.sqrt(T)),d2=d1-sg*Math.sqrt(T),pk=K*Math.exp(-r*T);return{d1,d2,pk,c:S*N(d1)-pk*N(d2),p:pk*N(-d2)-S*N(-d1)}}
+/* Gráfico de resultado al vencimiento. f(S) devuelve el resultado; marks: strikes; be: equilibrios */
+function payoffChart(el,f,lo,hi,opt={}){
+  const W=640,H=300,L=56,Rr=16,Tp=18,B=40,n=241,xs=[],ys=[];
+  for(let i=0;i<n;i++){const x=lo+(hi-lo)*i/(n-1);xs.push(x);ys.push(f(x))}
+  let ymin=Math.min(0,...ys),ymax=Math.max(0,...ys);const pad=(ymax-ymin)*0.12||1;ymin-=pad;ymax+=pad;
+  const X=x=>L+(x-lo)/(hi-lo)*(W-L-Rr),Y=y=>Tp+(ymax-y)/(ymax-ymin)*(H-Tp-B);
+  const mono=css("--f-mono"),mu=css("--muted"),ln=css("--line");
+  const step=(()=>{const raw=(ymax-ymin)/5,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p})();
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.label||"Resultado al vencimiento"}">`;
+  for(let v=Math.ceil(ymin/step)*step;v<=ymax;v+=step){const y=Y(v);s+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="${ln}" stroke-width="${Math.abs(v)<1e-9?1.6:0.8}"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-family="${mono}" font-size="11" fill="${mu}">${fmt(v,step<1?1:0)}</text>`}
+  (opt.marks||[]).forEach(k=>{const x=X(k);s+=`<line x1="${x}" x2="${x}" y1="${Tp}" y2="${H-B}" stroke="${ln}" stroke-dasharray="4 4"/><text x="${x}" y="${H-B+16}" text-anchor="middle" font-family="${mono}" font-size="11" fill="${mu}">K=${fmt(k,k%1?1:0)}</text>`});
+  (opt.be||[]).forEach(k=>{const x=X(k);s+=`<circle cx="${x}" cy="${Y(0)}" r="4.5" fill="${css("--ex")}"/><text x="${x}" y="${H-B+30}" text-anchor="middle" font-family="${mono}" font-size="11" fill="${css("--ex")}">${fmt(k)}</text>`});
+  let dp="",dn="";const pts=xs.map((x,i)=>[X(x),Y(ys[i])]);
+  s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${css("--accent")}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s+=`<text x="${W-Rr}" y="${H-6}" text-anchor="end" font-family="${mono}" font-size="11" fill="${mu}">S al vencimiento</text>`;
+  if(opt.dash){const p2=xs.map(x=>[X(x),Y(opt.dash(x))]);s+=`<polyline points="${p2.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${mu}" stroke-width="1.6" stroke-dasharray="6 5"/>`}
+  s+="</svg>";el.innerHTML=s;
+}
+/* Tablero de práctica genérico. gen() devuelve {prob, fields:[[id,label,ans,opts?]], sol:[líneas], after?()} */
+function makeLab(root,gen,extra){
+  root.innerHTML=`<div class="ctrl">${extra||""}<button class="pri" data-a="new">Nuevo ejercicio</button></div><p class="prob"></p><div class="viz"></div><div class="grid"></div><div class="ctrl"><button class="pri" data-a="chk">Comprobar</button><button data-a="show">Ver la solución</button><span class="score" aria-live="polite"></span></div><div class="sol" hidden></div>`;
+  const uid=Math.random().toString(36).slice(2,7);let cur;
+  const q=s=>root.querySelector(s);
+  const run=()=>{cur=gen(root);q(".prob").textContent=cur.prob;const g=q(".grid");g.textContent="";q(".viz").textContent="";
+    if(cur.before)cur.before(q(".viz"));
+    cur.fields.forEach(([k,lab,a,opts])=>{const d=document.createElement("div");d.className="cell";const id=`${uid}-${k}`;
+      d.innerHTML=opts?`<label for="${id}"></label><select id="${id}"><option value="">Elegí…</option>${opts.map((o,i)=>`<option value="${i}">${o}</option>`).join("")}</select><small></small>`:`<label for="${id}"></label><input id="${id}" inputmode="decimal" autocomplete="off"><small></small>`;
+      d.querySelector("label").textContent=lab;g.appendChild(d)});
+    q(".score").textContent="";q(".sol").hidden=true;q(".sol").textContent=""};
+  const check=()=>{let ok=0;cur.fields.forEach(([k,,a,opts])=>{const inp=document.getElementById(`${uid}-${k}`),cell=inp.parentElement,msg=cell.querySelector("small");cell.classList.remove("good","bad");
+      let good;if(opts){if(inp.value===""){msg.textContent="";return}good=Number(inp.value)===a}else{const x=num(inp.value);if(isNaN(x)){msg.textContent="";return}good=Math.abs(x-a)<=Math.max(Math.abs(a)*0.01,cur.tol??0.02)}
+      cell.classList.add(good?"good":"bad");msg.textContent=good?"Bien":"Revisá";if(good)ok++});
+    q(".score").textContent=`${ok} de ${cur.fields.length} bien`};
+  const show=()=>{const s=q(".sol");s.textContent="";cur.sol.forEach(t=>{const p=document.createElement("div");p.className="f";p.textContent=t;s.appendChild(p)});s.hidden=false;if(cur.after)cur.after(q(".viz"))};
+  root.addEventListener("click",e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==="new")run();if(a==="chk")check();if(a==="show")show()});
+  root.addEventListener("change",e=>{if(e.target.matches("[data-gen]"))run()});
+  root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input"))check()});
+  run();return{run}
+}
+
+
+const V=(()=>{try{return parent!==window&&parent.__VAL||null}catch(e){return null}})();
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function needApp(root){root.innerHTML='<p class="cap">Este tablero usa los ejercicios de la app: abrí la lección desde Valuación.</p>'}
+/* Tablero con los generadores de la app: un campo por paso, la solución con la pista de cada paso. */
+function gLab(root,keys){if(!V)return needApp(root);const ks=keys.filter(k=>V.G[k]);
+ makeLab(root,r=>{const s=r.querySelector("[data-gen]").value,k=s==="r"?pick(ks):s,I=V.G[k].gen();
+  const fields=I.steps.map((st,i)=>st.opts?["s"+i,st.l,st.c,st.opts]:["s"+i,st.l,st.a]);
+  const sol=I.steps.map(st=>`${st.l}: ${st.opts?st.opts[st.c]:V.f(st.a,Math.abs(st.a)<10?3:2)}${st.u==="%"?"%":st.u==="pp"?" pp":""}. ${st.h}`);sol.push(String(I.exp||"").replace(/<[^>]+>/g,""));
+  const o={prob:I.ctx+(I.q?" "+I.q:""),fields,sol,tol:0.01};r.__cur=o;return o},
+ `<select data-gen aria-label="Tipo de ejercicio"><option value="r">Ejercicio al azar</option>${ks.map(k=>`<option value="${k}">${V.G[k].title}</option>`).join("")}</select>`)}
+gLab(document.getElementById("lab1"),["cto","dwk","dwkdays","pr11"]);</script>
+</body></html>

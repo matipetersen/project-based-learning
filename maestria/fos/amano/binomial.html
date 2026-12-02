@@ -1,0 +1,295 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Árbol binomial a mano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de lectura de ~70ch; los árboles se dibujan a ancho completo de la columna, cada sección es un paso del procedimiento */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#18202b; --muted:#5b6676; --line:#d9dee6;
+  --accent:#1f5fa8; --accent-soft:#e6eef8;
+  --up:#1d7a4e; --up-soft:#e4f3ea; --down:#b23a3a; --down-soft:#f8e7e7; --ex:#a86a12; --ex-soft:#fbf0dc;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,6vw,42px)}
+h2{font-size:24px;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:14px;color:var(--accent);font-weight:600}
+h3{font-size:18px}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:14px}
+.lead{font-size:19px;color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.f{font-family:var(--f-mono);font-size:15px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.f b{color:var(--accent);font-weight:600}
+code,.m{font-family:var(--f-mono);font-size:.92em}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);font-family:var(--f-mono);font-weight:600;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:14px;margin-top:2px}
+.steps li>div{min-width:0}
+.tree{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;overflow-x:auto}
+.tree svg{display:block;width:100%;min-width:420px;height:auto}
+.cap{font-size:14px;color:var(--muted)}
+.trap{border-left:3px solid var(--down);background:var(--down-soft);padding:10px 14px;border-radius:4px}
+.ok{border-left:3px solid var(--up);background:var(--up-soft);padding:10px 14px;border-radius:4px}
+.exnote{border-left:3px solid var(--ex);background:var(--ex-soft);padding:10px 14px;border-radius:4px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+.tw{overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;font-size:15px}
+th{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.n{font-family:var(--f-mono);text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1.5px solid}
+/* práctica */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px var(--f-body);padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font:15px var(--f-body);padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.prob{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cell{display:flex;flex-direction:column;gap:4px}
+.cell label{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.cell input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.cell.good input{border-color:var(--up);background:var(--up-soft)}
+.cell.bad input{border-color:var(--down);background:var(--down-soft)}
+.cell small{font-size:13px;color:var(--down);min-height:1em}
+.cell.good small{color:var(--up)}
+.score{font-weight:600}
+.sol{display:flex;flex-direction:column;gap:6px;font-size:15px}
+@media (prefers-reduced-motion:no-preference){.cell input{transition:border-color .2s,background .2s}}
+.serie{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.serie a{color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.serie a[aria-current]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.serie a:hover{border-color:var(--accent)}
+</style>
+
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+  <span class="eyebrow">FOS · Parte 2 · Rodríguez</span>
+  <h1>Árbol binomial a mano</h1>
+  <p class="lead">El procedimiento completo, nodo por nodo: un período, dos períodos, put americano y delta hedging. Al final hay un tablero para practicar con números nuevos cada vez.</p>
+<nav class="serie" aria-label="Lecciones de la Parte 2"><a href="https://claude.ai/artifact/XwZQPNHWsHqEq5CUKi92Q4">1. Paridad y cotas</a><a href="https://claude.ai/artifact/T1XggwFCUJNRJQsq9R1Pkz" aria-current="page">2. Árbol binomial</a><a href="https://claude.ai/artifact/PSCQjtYWpy1WEp1AeQB7Yy">3. Delta hedging</a><a href="https://claude.ai/artifact/XiuLE7vA1j93s3QJ54Nqy8">4. Estrategias</a><a href="https://claude.ai/artifact/Lwc9dS9vupsvzYTD4nXcJQ">5. Black-Scholes</a></nav>
+</header>
+
+<section>
+  <h2><span class="n">1</span>La idea en una frase</h2>
+  <p>El precio de una opción es <b>lo que cuesta armar hoy una cartera que paga exactamente lo mismo que la opción</b> en todos los estados posibles. Esa cartera tiene Δ unidades del subyacente y B pesos en bonos (B negativo es deuda). Si la opción cotizara distinto que la cartera, comprás la barata y vendés la cara: arbitraje.</p>
+  <p>El árbol simplifica el mundo: en cada período el subyacente solo puede subir (multiplica por <span class="m">u</span>) o bajar (multiplica por <span class="m">d</span>). Con dos estados y dos instrumentos (acción y bono), la réplica es exacta.</p>
+  <div class="f">
+    <span>Condición de no arbitraje: <b>d &lt; R &lt; u</b>, con R = 1 + r por período (o e^(rΔt) si la tasa es continua)</span>
+  </div>
+  <p class="cap">Si R estuviera fuera de ese rango, uno de los dos activos le ganaría siempre al otro y habría arbitraje sin opciones.</p>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Un período, paso a paso</h2>
+  <p>Datos: S = 100, u = 1,2, d = 0,9, R = 1,05 por período. Call europeo con K = 100.</p>
+  <div class="tree" id="t1"></div>
+  <div class="legend">
+    <span><i class="sw" style="border-color:var(--up);background:var(--up-soft)"></i>Termina adentro del dinero</span>
+    <span><i class="sw" style="border-color:var(--line);background:var(--surface)"></i>Termina afuera (vale 0)</span>
+  </div>
+  <ol class="steps">
+    <li><div><b>Dibujá el árbol del subyacente.</b> Su = 100 × 1,2 = 120; Sd = 100 × 0,9 = 90.</div></li>
+    <li><div><b>Payoffs al vencimiento.</b> Cu = máx(120 − 100; 0) = 20. Cd = máx(90 − 100; 0) = 0.</div></li>
+    <li><div><b>Δ: cuántas acciones replican la opción.</b> Lo que cambia la opción dividido lo que cambia la acción:
+      <div class="f" style="margin-top:6px"><span><b>Δ</b> = (Cu − Cd)/(Su − Sd) = (20 − 0)/(120 − 90) = <b>0,6667</b></span></div></div></li>
+    <li><div><b>B: el bono que completa la réplica.</b> En el estado de suba la cartera tiene que valer Cu: Δ·Su + B·R = Cu.
+      <div class="f" style="margin-top:6px"><span><b>B</b> = (Cu − Δ·Su)/R = (20 − 0,6667 × 120)/1,05 = <b>−57,14</b> (deuda)</span>
+      <span>Chequeo en baja: Δ·Sd + B·R = 0,6667 × 90 − 57,14 × 1,05 = 60 − 60 = 0 = Cd ✓</span></div></div></li>
+    <li><div><b>Precio = costo de la cartera hoy.</b>
+      <div class="f" style="margin-top:6px"><span><b>C</b> = Δ·S + B = 66,67 − 57,14 = <b>9,52</b></span></div></div></li>
+  </ol>
+  <h3>El atajo: probabilidad neutral al riesgo</h3>
+  <p>Hacer la réplica en cada nodo es largo. El mismo número sale descontando el valor esperado con una probabilidad «artificial» p, la que hace que la acción rinda exactamente la tasa libre de riesgo.</p>
+  <div class="f">
+    <span><b>p</b> = (R − d)/(u − d) = (1,05 − 0,9)/(1,2 − 0,9) = <b>0,5</b></span>
+    <span><b>C</b> = [p·Cu + (1 − p)·Cd]/R = (0,5 × 20 + 0,5 × 0)/1,05 = <b>9,52</b> ✓</span>
+  </div>
+  <div class="trap"><b>Trampa:</b> p no es la probabilidad real de que suba. No aparece en ningún dato del enunciado: sale solo de u, d y R. Si te dan una probabilidad real (por ejemplo 70%), no se usa para valuar.</div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Dos períodos: se resuelve de atrás para adelante</h2>
+  <p>Ejemplo de la Clase 3: S = 100, u = 1,1, d = 0,9, r = 2% por período (R = 1,02), call europeo K = 100.</p>
+  <p class="cap">p = (1,02 − 0,9)/(1,1 − 0,9) = 0,12/0,2 = <b>0,6</b>. Es la misma en todos los nodos porque u, d y R no cambian.</p>
+  <div class="tree" id="t2"></div>
+  <ol class="steps">
+    <li><div><b>Árbol del subyacente hacia adelante.</b> Su = 110, Sd = 90; Suu = 121, Sud = Sdu = 99, Sdd = 81. El árbol se recombina: subir y bajar da lo mismo que bajar y subir.</div></li>
+    <li><div><b>Payoffs en el último período.</b> Cuu = 121 − 100 = 21. Cud = máx(99 − 100; 0) = <b>0</b>. Cdd = 0.</div></li>
+    <li><div><b>Un paso atrás, nodo por nodo.</b> Cada nodo es un árbol de un período con sus dos hijos.
+      <div class="f" style="margin-top:6px"><span><b>Cu</b> = (0,6 × 21 + 0,4 × 0)/1,02 = <b>12,35</b></span><span><b>Cd</b> = (0,6 × 0 + 0,4 × 0)/1,02 = <b>0</b></span></div></div></li>
+    <li><div><b>Otro paso atrás hasta hoy.</b>
+      <div class="f" style="margin-top:6px"><span><b>C₀</b> = (0,6 × 12,35 + 0,4 × 0)/1,02 = <b>7,27</b></span></div></div></li>
+    <li><div><b>Deltas en cada nodo</b> (siempre con los dos hijos de ese nodo):
+      <div class="f" style="margin-top:6px"><span><b>Δ₀</b> = (12,35 − 0)/(110 − 90) = <b>0,6176</b></span><span><b>Δu</b> = (21 − 0)/(121 − 99) = <b>0,9545</b></span><span><b>Δd</b> = (0 − 0)/(99 − 81) = <b>0</b></span></div></div></li>
+  </ol>
+  <div class="trap"><b>Trampa que ya te pasó:</b> Δu no es 1. Vale 1 solo si la opción termina adentro del dinero en los <b>dos</b> hijos. Acá Sud = 99 &lt; K = 100, así que Cud = 0 y Δu = 21/22 = 0,9545.</div>
+  <div class="ok"><b>Atajo para europeas:</b> también se puede ir directo con probabilidades de cada camino: C₀ = [p²·Cuu + 2p(1 − p)·Cud + (1 − p)²·Cdd]/R² = 0,36 × 21/1,0404 = 7,27. El 2 es porque hay dos caminos que llevan a ud. No sirve para americanas, porque saltea la decisión en los nodos intermedios.</div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Put americano: en cada nodo, ¿ejercer o seguir?</h2>
+  <p>Mismo árbol, put con K = 100. La única diferencia con la europea: en cada nodo intermedio comparás <b>el valor de ejercer ya</b> (K − S) contra <b>el valor de seguir</b> (el descuento de los hijos) y te quedás con el mayor.</p>
+  <div class="tree" id="t3"></div>
+  <div class="legend">
+    <span><i class="sw" style="border-color:var(--ex);background:var(--ex-soft)"></i>Conviene ejercer antes</span>
+    <span><i class="sw" style="border-color:var(--up);background:var(--up-soft)"></i>Adentro del dinero al vencimiento</span>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Nodo</th><th>Ejercer ya</th><th>Seguir</th><th>Valor</th><th>Decisión</th></tr></thead>
+    <tbody>
+      <tr><td>Vencimiento</td><td colspan="4">Puu = 0; Pud = 100 − 99 = 1; Pdd = 100 − 81 = 19</td></tr>
+      <tr><td>u (S = 110)</td><td class="n">0</td><td class="n">(0,6 × 0 + 0,4 × 1)/1,02 = 0,39</td><td class="n">0,39</td><td>Seguir</td></tr>
+      <tr><td>d (S = 90)</td><td class="n">100 − 90 = 10,00</td><td class="n">(0,6 × 1 + 0,4 × 19)/1,02 = 8,04</td><td class="n"><b>10,00</b></td><td><b>Ejercer</b></td></tr>
+      <tr><td>Hoy (S = 100)</td><td class="n">0</td><td class="n">(0,6 × 0,39 + 0,4 × 10)/1,02 = 4,15</td><td class="n"><b>4,15</b></td><td>Seguir</td></tr>
+    </tbody>
+  </table></div>
+  <p>El put europeo, que no puede ejercer en d, vale 3,38: en d vale 8,04 en lugar de 10. La diferencia (4,15 − 3,38 = 0,77) es el valor del derecho a ejercer antes.</p>
+  <div class="exnote"><b>Por qué conviene ejercer el put en d:</b> si ejercés cobrás 10 hoy y ganás intereses sobre K. Esperar solo sirve si la opcionalidad (que el precio rebote) vale más que esos intereses. Muy adentro del dinero, no vale. En un <b>call americano sin dividendos</b> esto nunca pasa: ejercer antes significa pagar K antes, y nunca conviene.</div>
+  <div class="trap"><b>Trampa que ya te pasó:</b> calcular bien «seguir» (8,04) y después elegir seguir aunque ejercer vale 10. Escribí siempre los dos números lado a lado y marcá el mayor antes de seguir hacia atrás. El valor que sube al nodo anterior es el <b>máximo</b>, no el de seguir.</div>
+  <p class="cap">Chequeo de las europeas con paridad: C − P = 7,27 − 3,38 = 3,88 y S − K/R² = 100 − 100/1,0404 = 3,88 ✓. La paridad no vale para americanas.</p>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Delta hedging: el vendedor del call se cubre</h2>
+  <p>El que vendió el call de la sección 3 arma la cartera replicante y la ajusta en cada nodo. Rodríguez lo muestra con estos números (las diapositivas redondean Δ₀ a 0,6175):</p>
+  <div class="tw"><table>
+    <thead><tr><th>Momento</th><th>Acciones (Δ)</th><th>Bono (B)</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td>t = 0</td><td class="n">0,6176</td><td class="n">7,2664 − 61,7647 = −54,50</td><td>Compra 0,6176 acciones con deuda.</td></tr>
+      <tr><td>t = 1, sube</td><td class="n">0,9545</td><td class="n">−54,50 × 1,02 − 0,3369 × 110 = −92,65</td><td>Compra 0,3369 acciones más, financiadas con más deuda.</td></tr>
+      <tr><td>t = 1, baja</td><td class="n">0</td><td class="n">−54,50 × 1,02 + 0,6176 × 90 ≈ 0</td><td>Vende todo y con eso cancela justo la deuda.</td></tr>
+      <tr><td>t = 2, uu</td><td colspan="3">0,9545 × 121 − 92,65 × 1,02 = 21 = lo que debe al comprador del call ✓</td></tr>
+    </tbody>
+  </table></div>
+  <div class="f">
+    <span><b>Bu</b> = B₀·R − (Δu − Δ₀)·Su &nbsp; (deuda vieja con intereses, más lo que pide para comprar)</span>
+    <span><b>Autofinanciante:</b> Δ₀·Su + B₀·R = 0,6176 × 110 − 55,59 = 12,35 = Cu = Δu·Su + Bu</span>
+  </div>
+  <p>Rebalancear no cambia el valor de la cartera: todo lo que compra lo financia y todo lo que vende paga deuda. Por eso el único costo de toda la cobertura es el de t = 0, que es el precio del call.</p>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Receta para el examen</h2>
+  <ol class="steps">
+    <li><div>Calculá <b>R</b> por período (1 + r, o e^(rΔt) si la tasa es continua; si el árbol tiene 2 períodos en 1 año, Δt = 0,5). Chequeá d &lt; R &lt; u.</div></li>
+    <li><div><b>p = (R − d)/(u − d)</b>. Anotala una vez; sirve para todos los nodos.</div></li>
+    <li><div>Árbol del subyacente hacia adelante. Payoffs al vencimiento con máx(·; 0).</div></li>
+    <li><div>Hacia atrás: cada nodo = [p·arriba + (1 − p)·abajo]/R. <b>Siempre dividir por R.</b></div></li>
+    <li><div>Si es americana: en cada nodo intermedio, máximo entre ejercer y seguir. Marcá los nodos donde ejercés.</div></li>
+    <li><div>Δ de un nodo = (V hijo arriba − V hijo abajo)/(S hijo arriba − S hijo abajo). B = V − Δ·S de ese nodo.</div></li>
+    <li><div>Chequeos rápidos: un call vale más que máx(S − K/R^n; 0); el Δ del call está entre 0 y 1 y el del put entre −1 y 0; para europeas, la paridad cierra.</div></li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Practicá a mano</h2>
+  <p>Hacé las cuentas en papel y cargá los resultados. Cada ejercicio tiene números nuevos. Podés usar coma decimal.</p>
+  <div class="lab">
+    <div class="ctrl">
+      <select id="ty" aria-label="Tipo de opción"><option value="call">Call</option><option value="put">Put</option></select>
+      <select id="st" aria-label="Estilo"><option value="eu">Europea</option><option value="am">Americana</option></select>
+      <button class="pri" id="new">Nuevo ejercicio</button>
+    </div>
+    <p class="prob" id="prob"></p>
+    <div class="tree" id="tp"></div>
+    <div class="grid" id="cells"></div>
+    <div class="ctrl"><button class="pri" id="chk">Comprobar</button><button id="show">Ver la solución</button><span class="score" id="score" aria-live="polite"></span></div>
+    <div class="sol" id="sol" hidden></div>
+  </div>
+</section>
+</main>
+
+<script>
+const fmt=(x,d=2)=>Number(x).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace(/"/g,"'");
+/* Dibuja un árbol recombinante de n períodos. nodes[i][j]: j = cantidad de bajas */
+function tree(el,n,nodes,opt={}){
+  const W=640,H=n===1?260:360,padX=80,padY=46,dx=(W-2*padX)/n,dy=n===1?(H-2*padY)/2:(H-2*padY)/(2*n)*1;
+  const pos=(i,j)=>[padX+i*dx,H/2+(j*2-i)*(n===1?(H-2*padY)/2:(H-2*padY)/(2*n))];
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.label||"Árbol binomial"}" xmlns="http://www.w3.org/2000/svg">`;
+  for(let i=0;i<n;i++)for(let j=0;j<=i;j++){const[a,b]=pos(i,j),[c,d]=pos(i+1,j),[e,f]=pos(i+1,j+1);
+    s+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${css("--line")}" stroke-width="2"/><line x1="${a}" y1="${b}" x2="${e}" y2="${f}" stroke="${css("--line")}" stroke-width="2"/>`;
+    if(opt.p&&i===0){s+=`<text x="${(a+c)/2-6}" y="${(b+d)/2-8}" font-family="${css("--f-mono")}" font-size="13" fill="${css("--up")}" text-anchor="end">${opt.p[0]}</text><text x="${(a+e)/2-6}" y="${(b+f)/2+20}" font-family="${css("--f-mono")}" font-size="13" fill="${css("--down")}" text-anchor="end">${opt.p[1]}</text>`}}
+  for(let i=0;i<=n;i++)for(let j=0;j<=i;j++){const nd=nodes[i][j];if(!nd)continue;const[x,y]=pos(i,j);
+    const st={ex:["--ex","--ex-soft"],itm:["--up","--up-soft"],otm:["--line","--surface"]}[nd.c||"otm"]||["--line","--surface"];
+    const w=128,h=nd.l3?64:48;
+    s+=`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="8" fill="${css(st[1])}" stroke="${css(st[0])}" stroke-width="1.8"/>`;
+    s+=`<text x="${x}" y="${y-h/2+19}" text-anchor="middle" font-family="${css("--f-mono")}" font-size="13" fill="${css("--muted")}">${nd.l1}</text>`;
+    s+=`<text x="${x}" y="${y-h/2+38}" text-anchor="middle" font-family="${css("--f-mono")}" font-size="14" font-weight="600" fill="${css("--ink")}">${nd.l2}</text>`;
+    if(nd.l3)s+=`<text x="${x}" y="${y-h/2+56}" text-anchor="middle" font-family="${css("--f-mono")}" font-size="12" fill="${css("--accent")}">${nd.l3}</text>`}
+  s+="</svg>";el.innerHTML=s;
+}
+function draw(){
+  tree(document.getElementById("t1"),1,[[{l1:"S = 100",l2:"C = 9,52",l3:"Δ = 0,6667  B = −57,14"}],[{l1:"Su = 120",l2:"Cu = 20",c:"itm"},{l1:"Sd = 90",l2:"Cd = 0"}]],{p:["p = 0,5","1 − p = 0,5"],label:"Árbol de un período"});
+  tree(document.getElementById("t2"),2,[[{l1:"S = 100",l2:"C₀ = 7,27",l3:"Δ₀ = 0,6176"}],[{l1:"Su = 110",l2:"Cu = 12,35",l3:"Δu = 0,9545"},{l1:"Sd = 90",l2:"Cd = 0",l3:"Δd = 0"}],[{l1:"Suu = 121",l2:"Cuu = 21",c:"itm"},{l1:"Sud = 99",l2:"Cud = 0"},{l1:"Sdd = 81",l2:"Cdd = 0"}]],{p:["p = 0,6","1 − p = 0,4"],label:"Árbol de dos períodos del call"});
+  tree(document.getElementById("t3"),2,[[{l1:"S = 100",l2:"P₀ = 4,15",l3:"seguir"}],[{l1:"Su = 110",l2:"Pu = 0,39",l3:"seguir"},{l1:"Sd = 90",l2:"Pd = 10,00",l3:"ejercer > 8,04",c:"ex"}],[{l1:"Suu = 121",l2:"Puu = 0"},{l1:"Sud = 99",l2:"Pud = 1",c:"itm"},{l1:"Sdd = 81",l2:"Pdd = 19",c:"itm"}]],{p:["p = 0,6","1 − p = 0,4"],label:"Árbol del put americano"});
+  if(cur)tree(document.getElementById("tp"),2,cur.nodes,{p:["p","1 − p"],label:"Árbol del ejercicio"});
+}
+/* Práctica */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const num=s=>{s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-");if(!s)return NaN;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");return Number(s.replace(",","."))};
+let cur=null;
+function gen(){
+  const ty=document.getElementById("ty").value,am=document.getElementById("st").value==="am";
+  let S,u,d,R,K,ok=false,o;
+  while(!ok){S=pick([80,90,100,110,120]);u=pick([1.1,1.15,1.2,1.25]);d=pick([0.8,0.85,0.9]);R=pick([1.01,1.02,1.03,1.05]);K=Math.round(S*pick([0.9,0.95,1,1.05,1.1])/5)*5;
+    const p=(R-d)/(u-d),Sx=[[S],[S*u,S*d],[S*u*u,S*u*d,S*d*d]],pay=x=>ty==="call"?Math.max(x-K,0):Math.max(K-x,0);
+    const V=[[0],[0,0],Sx[2].map(pay)],cont=[[0],[0,0]],exer=[[0],[0,0]];
+    for(let i=1;i>=0;i--)for(let j=0;j<=i;j++){cont[i][j]=(p*V[i+1][j]+(1-p)*V[i+1][j+1])/R;exer[i][j]=pay(Sx[i][j]);V[i][j]=am?Math.max(cont[i][j],exer[i][j]):cont[i][j]}
+    const D0=(V[1][0]-V[1][1])/(Sx[1][0]-Sx[1][1]);
+    const nonzero=V[2].filter(x=>x>0).length;
+    ok=nonzero>=1&&nonzero<=2&&V[0][0]>0.2&&(!am||ty==="call"||exer[1].some((e,j)=>e>cont[1][j])||Math.random()<0.3);
+    o={ty,am,S,u,d,R,K,p,Sx,V,cont,exer,D0}}
+  const L=o.ty==="call"?"C":"P";
+  o.fields=[["p","p",o.p],[L+"uu",L+"uu",o.V[2][0]],[L+"ud",L+"ud",o.V[2][1]],[L+"dd",L+"dd",o.V[2][2]],[L+"u",L+"u"+(o.am?" (máx. ejercer/seguir)":""),o.V[1][0]],[L+"d",L+"d"+(o.am?" (máx. ejercer/seguir)":""),o.V[1][1]],[L+"0",L+"₀",o.V[0][0]],["D0","Δ₀",o.D0]];
+  o.nodes=[[{l1:"S = "+fmt(o.S,0),l2:L+"₀ = ?"}],[{l1:"Su = "+fmt(o.Sx[1][0]),l2:L+"u = ?"},{l1:"Sd = "+fmt(o.Sx[1][1]),l2:L+"d = ?"}],[{l1:"Suu = "+fmt(o.Sx[2][0]),l2:L+"uu = ?"},{l1:"Sud = "+fmt(o.Sx[2][1]),l2:L+"ud = ?"},{l1:"Sdd = "+fmt(o.Sx[2][2]),l2:L+"dd = ?"}]];
+  cur=o;
+  document.getElementById("prob").textContent=`${o.ty==="call"?"Call":"Put"} ${o.am?"americano":"europeo"} a dos períodos. S = ${fmt(o.S,0)}, u = ${fmt(o.u)}, d = ${fmt(o.d)}, R = ${fmt(o.R)} por período, K = ${fmt(o.K,0)}. Calculá p, los valores de la opción en cada nodo y Δ₀.`;
+  const c=document.getElementById("cells");c.textContent="";
+  o.fields.forEach(([k,lab])=>{const d=document.createElement("div");d.className="cell";d.innerHTML=`<label for="in-${k}"></label><input id="in-${k}" inputmode="decimal" autocomplete="off"><small></small>`;d.querySelector("label").textContent=lab;c.appendChild(d)});
+  document.getElementById("score").textContent="";const sol=document.getElementById("sol");sol.hidden=true;sol.textContent="";
+  draw();
+}
+function check(){
+  let ok=0;cur.fields.forEach(([k,,a])=>{const cell=document.getElementById("in-"+k).parentElement,x=num(document.getElementById("in-"+k).value),msg=cell.querySelector("small");
+    cell.classList.remove("good","bad");if(isNaN(x)){msg.textContent="";return}
+    const good=Math.abs(x-a)<=Math.max(Math.abs(a)*0.01,0.011);cell.classList.add(good?"good":"bad");msg.textContent=good?"Bien":"Revisá";if(good)ok++});
+  document.getElementById("score").textContent=`${ok} de ${cur.fields.length} bien`;
+}
+function solve(){
+  const o=cur,L=o.ty==="call"?"C":"P",pay=o.ty==="call"?"máx(S − K; 0)":"máx(K − S; 0)",sol=document.getElementById("sol");sol.textContent="";
+  const lines=[`p = (R − d)/(u − d) = (${fmt(o.R)} − ${fmt(o.d)})/(${fmt(o.u)} − ${fmt(o.d)}) = ${fmt(o.p,4)}`,
+   `Vencimiento, ${pay}: ${L}uu = ${fmt(o.V[2][0])}; ${L}ud = ${fmt(o.V[2][1])}; ${L}dd = ${fmt(o.V[2][2])}`];
+  ["u","d"].forEach((n,j)=>{const c=o.cont[1][j],e=o.exer[1][j];lines.push(`${L}${n}: seguir = (${fmt(o.p,4)} × ${fmt(o.V[2][j])} + ${fmt(1-o.p,4)} × ${fmt(o.V[2][j+1])})/${fmt(o.R)} = ${fmt(c)}`+(o.am?`; ejercer = ${fmt(e)} → ${e>c?"EJERCER, vale "+fmt(e):"seguir, vale "+fmt(c)}`:""))});
+  lines.push(`${L}₀ = (${fmt(o.p,4)} × ${fmt(o.V[1][0])} + ${fmt(1-o.p,4)} × ${fmt(o.V[1][1])})/${fmt(o.R)} = ${fmt(o.cont[0][0])}`+(o.am&&o.exer[0][0]>o.cont[0][0]?`; ejercer hoy = ${fmt(o.exer[0][0])} → ejercer`:""));
+  lines.push(`Δ₀ = (${L}u − ${L}d)/(Su − Sd) = (${fmt(o.V[1][0])} − ${fmt(o.V[1][1])})/(${fmt(o.Sx[1][0])} − ${fmt(o.Sx[1][1])}) = ${fmt(o.D0,4)}`);
+  lines.forEach(t=>{const p=document.createElement("div");p.className="f";p.textContent=t;sol.appendChild(p)});
+  sol.hidden=false;
+  const ex=(i,j)=>o.am&&o.exer[i][j]>o.cont[i][j];
+  o.nodes=[[{l1:"S = "+fmt(o.S,0),l2:`${L}₀ = ${fmt(o.V[0][0])}`,l3:"Δ₀ = "+fmt(o.D0,4)}],
+    [0,1].map(j=>({l1:(j?"Sd = ":"Su = ")+fmt(o.Sx[1][j]),l2:`${L}${j?"d":"u"} = ${fmt(o.V[1][j])}`,l3:o.am?(ex(1,j)?"ejercer":"seguir"):null,c:ex(1,j)?"ex":"otm"})),
+    [0,1,2].map(j=>({l1:["Suu","Sud","Sdd"][j]+" = "+fmt(o.Sx[2][j]),l2:`${L}${["uu","ud","dd"][j]} = ${fmt(o.V[2][j])}`,c:o.V[2][j]>0?"itm":"otm"}))];
+  draw();
+}
+document.getElementById("new").onclick=gen;document.getElementById("ty").onchange=gen;document.getElementById("st").onchange=gen;
+document.getElementById("chk").onclick=check;document.getElementById("show").onclick=solve;
+document.getElementById("cells").addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener?.("change",draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+gen();
+</script>
+
+</body></html>

@@ -49,7 +49,7 @@ with sync_playwright() as p:
         pg.click("text=Corregir");pg.wait_for_timeout(80)
         chk(f"{w} teoría muestra referencia","Referencia" in pg.inner_text("#main"))
         pg.click("#main button:text-is('Parcial')");pg.wait_for_timeout(80)
-        chk(f"{w} teoría autoevaluada guarda",pg.evaluate("(()=>{const r=logs[logs.length-1];return r.kind==='teo'&&r.score===1&&r.answer.startsWith('[autoevaluada]')})()"))
+        chk(f"{w} teoría autoevaluada guarda",pg.evaluate("(()=>{const r=logs.filter(x=>x.kind==='teo').slice(-1)[0];return !!r&&r.score===1&&r.answer.startsWith('[autoevaluada]')})()"))
         pg.check("#f-learned")
         sw=pg.evaluate("document.documentElement.scrollWidth");chk(f"{w} sin scroll horizontal",sw<=w,sw)
         if w==390:

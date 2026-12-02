@@ -1,0 +1,199 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Flujo de fondos a mano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de lectura de ~70ch; los árboles se dibujan a ancho completo de la columna, cada sección es un paso del procedimiento */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#18202b; --muted:#5b6676; --line:#d9dee6;
+  --accent:#1f5fa8; --accent-soft:#e6eef8;
+  --up:#1d7a4e; --up-soft:#e4f3ea; --down:#b23a3a; --down-soft:#f8e7e7; --ex:#a86a12; --ex-soft:#fbf0dc;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,6vw,42px)}
+h2{font-size:24px;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:14px;color:var(--accent);font-weight:600}
+h3{font-size:18px}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:14px}
+.lead{font-size:19px;color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.f{font-family:var(--f-mono);font-size:15px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.f b{color:var(--accent);font-weight:600}
+code,.m{font-family:var(--f-mono);font-size:.92em}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);font-family:var(--f-mono);font-weight:600;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:14px;margin-top:2px}
+.steps li>div{min-width:0}
+.tree{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;overflow-x:auto}
+.tree svg{display:block;width:100%;min-width:420px;height:auto}
+.cap{font-size:14px;color:var(--muted)}
+.trap{border-left:3px solid var(--down);background:var(--down-soft);padding:10px 14px;border-radius:4px}
+.ok{border-left:3px solid var(--up);background:var(--up-soft);padding:10px 14px;border-radius:4px}
+.exnote{border-left:3px solid var(--ex);background:var(--ex-soft);padding:10px 14px;border-radius:4px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+.tw{overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;font-size:15px}
+th{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.n{font-family:var(--f-mono);text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1.5px solid}
+/* práctica */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px var(--f-body);padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font:15px var(--f-body);padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.prob{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cell{display:flex;flex-direction:column;gap:4px}
+.cell label{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.cell input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.cell.good input{border-color:var(--up);background:var(--up-soft)}
+.cell.bad input{border-color:var(--down);background:var(--down-soft)}
+.cell small{font-size:13px;color:var(--down);min-height:1em}
+.cell.good small{color:var(--up)}
+.score{font-weight:600}
+.sol{display:flex;flex-direction:column;gap:6px;font-size:15px}
+@media (prefers-reduced-motion:no-preference){.cell input{transition:border-color .2s,background .2s}}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+figcaption{font-size:14px;color:var(--muted);line-height:1.45}
+.chart,.viz{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;overflow-x:auto}
+.viz:empty{display:none}
+.chart svg,.viz svg{display:block;width:100%;height:auto;min-width:260px}
+.cell select{font:15px var(--f-body);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.cell.good select{border-color:var(--up);background:var(--up-soft)}.cell.bad select{border-color:var(--down);background:var(--down-soft)}
+.ncalc input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.serie{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.serie a{color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.serie a[aria-current]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.serie a:hover{border-color:var(--accent)}
+.ctrl select{max-width:100%;min-width:0}</style>
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+  <span class="eyebrow">Valuación · Flujo de fondos</span>
+  <h1>Flujo de fondos a mano</h1>
+  <p class="lead">Qué entra y qué no en el FCFF y en el FCFE, partida por partida y con el porqué de cada una. Del EBITDA al FCFF, del FCFF al FCFE, y un tablero para armar flujos hasta que salgan solos.</p>
+<nav class="serie" aria-label="Lecciones a mano de Valuación"><a href="#am-v-costo">1. Costo de capital</a><a href="#am-v-flujo" aria-current="page">2. Flujo de fondos</a><a href="#am-v-cto">3. Capital de trabajo</a><a href="#am-v-vt">4. Valor terminal y equity</a><a href="#am-v-apple">5. Casos Apple y múltiplos</a></nav>
+</header>
+
+<section>
+  <h2><span class="n">1</span>La idea en una frase</h2>
+<p>El <b>FCFF</b> es la caja que genera la operación para <b>todos</b> los que la financian, antes de pagarles: no lleva nada de deuda. El <b>FCFE</b> es lo que le queda al <b>accionista</b> después de pagarle a la deuda. Cada flujo va con su tasa: FCFF con el WACC, FCFE con k_e.</p><div class="f"><span><b>FCFF</b> = EBIT·(1 − t) + Depreciación − Capex − ΔCTO</span><span><b>FCFE</b> = FCFF − Intereses·(1 − t) + ΔDeuda neta</span></div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Partida por partida: suma, resta o no entra</h2>
+<p>Antes de calcular, clasificá cada partida con tres preguntas: <b>¿es operativa?</b> <b>¿mueve caja?</b> <b>¿ya está contada en la tasa?</b></p><div class="tw"><table><thead><tr><th>Partida</th><th>FCFF</th><th>FCFE</th><th>Por qué</th></tr></thead><tbody><tr><td>EBIT</td><td>Suma</td><td>Suma</td><td>Resultado operativo: punto de partida.</td></tr><tr><td>Impuestos sobre el EBIT</td><td>Resta</td><td>Resta</td><td>Impuesto operativo, como si no hubiera deuda.</td></tr><tr><td>Depreciación y amortización</td><td>Suma</td><td>Suma</td><td>Gasto sin caja que ya restaste en el EBIT.</td></tr><tr><td>Capex</td><td>Resta</td><td>Resta</td><td>Inversión en activo fijo.</td></tr><tr><td>Aumento de cuentas a cobrar, inventarios o caja operativa</td><td>Resta</td><td>Resta</td><td>Capital de trabajo: caja atrapada en la operación.</td></tr><tr><td>Aumento de cuentas a pagar</td><td>Suma</td><td>Suma</td><td>Los proveedores financian la operación.</td></tr><tr><td>Intereses pagados</td><td>No entra</td><td>Resta</td><td>En el FCFF ya están en el WACC: restarlos es doble conteo.</td></tr><tr><td>Escudo fiscal de los intereses</td><td>No entra</td><td>Suma</td><td>En el FCFF está en k_d·(1 − t).</td></tr><tr><td>Emisión neta de deuda</td><td>No entra</td><td>Suma</td><td>Financiamiento: solo le importa al accionista.</td></tr><tr><td>Caja excedente, dividendos, recompras, revaluaciones, venta de activos no operativos</td><td>No entra</td><td>No entra</td><td>No son flujo operativo (o no mueven caja).</td></tr></tbody></table></div><div class="trap"><b>Tu patrón (0 de 3 en el armado):</b> la fórmula del FCFF te sale, pero al armarlo partida por partida metés intereses, dividendos o la caja excedente. Si una partida es de financiamiento o no mueve caja, en el FCFF no entra.</div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Del EBITDA al FCFF, paso a paso</h2>
+<p>Ventas 1.000, margen EBITDA 25%, depreciación 40, capex 70, t = 30%. El capital de trabajo operativo aumenta 15.</p><ol class="steps"><li><div><b>EBITDA</b> = 1.000 × 25% = 250.</div></li><li><div><b>EBIT</b> = 250 − 40 = <b>210</b>.</div></li><li><div><b>NOPAT</b> = 210 × (1 − 0,30) = <b>147</b>. El impuesto va sobre el EBIT, no sobre el EBITDA.</div></li><li><div><b>FCFF</b> = 147 + 40 − 70 − 15 = <b>102</b>.</div></li></ol><div class="trap"><b>Trampa:</b> calcular el impuesto sobre el EBITDA (te da más impuesto del real) o sumar la depreciación sin haberla restado antes.</div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Del FCFF al FCFE</h2>
+<p>Mismo caso: intereses 20, deuda nueva neta 10.</p><ol class="steps"><li><div><b>Intereses después de impuestos</b> = 20 × (1 − 0,30) = 14.</div></li><li><div><b>FCFE</b> = 102 − 14 + 10 = <b>98</b>.</div></li></ol><div class="exnote"><b>Flujo y tasa juntos:</b> FCFF con el WACC te da el EV; FCFE con k_e te da directamente el equity. Mezclarlos (FCFE con WACC, o FCFF con k_e) es el error clásico de «tasa y flujo».</div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Receta para el examen</h2>
+<ol class="steps"><li><div>Decidí qué flujo te piden (FCFF o FCFE) y con qué tasa se descuenta.</div></li><li><div>Clasificá cada partida: operativa, financiera o sin caja.</div></li><li><div>Impuesto sobre el EBIT (NOPAT).</div></li><li><div>Sumá depreciación, restá capex y la variación del capital de trabajo (aumento resta).</div></li><li><div>FCFE: restá intereses después de impuestos y sumá la deuda nueva neta.</div></li><li><div>Chequeo: en el FCFF no aparece ninguna palabra de deuda.</div></li></ol>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Practicá: armar el flujo partida por partida</h2>
+<p>Para cada partida elegí si suma, resta o no entra; después calculá el total. Así se entrena la clasificación, que es donde fallás.</p><div class="lab" id="lab1"></div>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Practicá: cálculos de flujo</h2>
+<p>Ejercicios de la app con números nuevos.</p><div class="lab" id="lab2"></div>
+</section>
+
+</main>
+<script>
+const fmt=(x,d=2)=>Number(x).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace(/"/g,"'");
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const num=s=>{s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/%$/,"");if(!s)return NaN;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");return Number(s.replace(",","."))};
+function erf(x){const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+const N=x=>0.5*(1+erf(x/Math.SQRT2)),npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+function bs(S,K,r,T,sg){const d1=(Math.log(S/K)+(r+sg*sg/2)*T)/(sg*Math.sqrt(T)),d2=d1-sg*Math.sqrt(T),pk=K*Math.exp(-r*T);return{d1,d2,pk,c:S*N(d1)-pk*N(d2),p:pk*N(-d2)-S*N(-d1)}}
+/* Gráfico de resultado al vencimiento. f(S) devuelve el resultado; marks: strikes; be: equilibrios */
+function payoffChart(el,f,lo,hi,opt={}){
+  const W=640,H=300,L=56,Rr=16,Tp=18,B=40,n=241,xs=[],ys=[];
+  for(let i=0;i<n;i++){const x=lo+(hi-lo)*i/(n-1);xs.push(x);ys.push(f(x))}
+  let ymin=Math.min(0,...ys),ymax=Math.max(0,...ys);const pad=(ymax-ymin)*0.12||1;ymin-=pad;ymax+=pad;
+  const X=x=>L+(x-lo)/(hi-lo)*(W-L-Rr),Y=y=>Tp+(ymax-y)/(ymax-ymin)*(H-Tp-B);
+  const mono=css("--f-mono"),mu=css("--muted"),ln=css("--line");
+  const step=(()=>{const raw=(ymax-ymin)/5,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p})();
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.label||"Resultado al vencimiento"}">`;
+  for(let v=Math.ceil(ymin/step)*step;v<=ymax;v+=step){const y=Y(v);s+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="${ln}" stroke-width="${Math.abs(v)<1e-9?1.6:0.8}"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-family="${mono}" font-size="11" fill="${mu}">${fmt(v,step<1?1:0)}</text>`}
+  (opt.marks||[]).forEach(k=>{const x=X(k);s+=`<line x1="${x}" x2="${x}" y1="${Tp}" y2="${H-B}" stroke="${ln}" stroke-dasharray="4 4"/><text x="${x}" y="${H-B+16}" text-anchor="middle" font-family="${mono}" font-size="11" fill="${mu}">K=${fmt(k,k%1?1:0)}</text>`});
+  (opt.be||[]).forEach(k=>{const x=X(k);s+=`<circle cx="${x}" cy="${Y(0)}" r="4.5" fill="${css("--ex")}"/><text x="${x}" y="${H-B+30}" text-anchor="middle" font-family="${mono}" font-size="11" fill="${css("--ex")}">${fmt(k)}</text>`});
+  let dp="",dn="";const pts=xs.map((x,i)=>[X(x),Y(ys[i])]);
+  s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${css("--accent")}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s+=`<text x="${W-Rr}" y="${H-6}" text-anchor="end" font-family="${mono}" font-size="11" fill="${mu}">S al vencimiento</text>`;
+  if(opt.dash){const p2=xs.map(x=>[X(x),Y(opt.dash(x))]);s+=`<polyline points="${p2.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${mu}" stroke-width="1.6" stroke-dasharray="6 5"/>`}
+  s+="</svg>";el.innerHTML=s;
+}
+/* Tablero de práctica genérico. gen() devuelve {prob, fields:[[id,label,ans,opts?]], sol:[líneas], after?()} */
+function makeLab(root,gen,extra){
+  root.innerHTML=`<div class="ctrl">${extra||""}<button class="pri" data-a="new">Nuevo ejercicio</button></div><p class="prob"></p><div class="viz"></div><div class="grid"></div><div class="ctrl"><button class="pri" data-a="chk">Comprobar</button><button data-a="show">Ver la solución</button><span class="score" aria-live="polite"></span></div><div class="sol" hidden></div>`;
+  const uid=Math.random().toString(36).slice(2,7);let cur;
+  const q=s=>root.querySelector(s);
+  const run=()=>{cur=gen(root);q(".prob").textContent=cur.prob;const g=q(".grid");g.textContent="";q(".viz").textContent="";
+    if(cur.before)cur.before(q(".viz"));
+    cur.fields.forEach(([k,lab,a,opts])=>{const d=document.createElement("div");d.className="cell";const id=`${uid}-${k}`;
+      d.innerHTML=opts?`<label for="${id}"></label><select id="${id}"><option value="">Elegí…</option>${opts.map((o,i)=>`<option value="${i}">${o}</option>`).join("")}</select><small></small>`:`<label for="${id}"></label><input id="${id}" inputmode="decimal" autocomplete="off"><small></small>`;
+      d.querySelector("label").textContent=lab;g.appendChild(d)});
+    q(".score").textContent="";q(".sol").hidden=true;q(".sol").textContent=""};
+  const check=()=>{let ok=0;cur.fields.forEach(([k,,a,opts])=>{const inp=document.getElementById(`${uid}-${k}`),cell=inp.parentElement,msg=cell.querySelector("small");cell.classList.remove("good","bad");
+      let good;if(opts){if(inp.value===""){msg.textContent="";return}good=Number(inp.value)===a}else{const x=num(inp.value);if(isNaN(x)){msg.textContent="";return}good=Math.abs(x-a)<=Math.max(Math.abs(a)*0.01,cur.tol??0.02)}
+      cell.classList.add(good?"good":"bad");msg.textContent=good?"Bien":"Revisá";if(good)ok++});
+    q(".score").textContent=`${ok} de ${cur.fields.length} bien`};
+  const show=()=>{const s=q(".sol");s.textContent="";cur.sol.forEach(t=>{const p=document.createElement("div");p.className="f";p.textContent=t;s.appendChild(p)});s.hidden=false;if(cur.after)cur.after(q(".viz"))};
+  root.addEventListener("click",e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==="new")run();if(a==="chk")check();if(a==="show")show()});
+  root.addEventListener("change",e=>{if(e.target.matches("[data-gen]"))run()});
+  root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input"))check()});
+  run();return{run}
+}
+
+
+const V=(()=>{try{return parent!==window&&parent.__VAL||null}catch(e){return null}})();
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function needApp(root){root.innerHTML='<p class="cap">Este tablero usa los ejercicios de la app: abrí la lección desde Valuación.</p>'}
+/* Tablero con los generadores de la app: un campo por paso, la solución con la pista de cada paso. */
+function gLab(root,keys){if(!V)return needApp(root);const ks=keys.filter(k=>V.G[k]);
+ makeLab(root,r=>{const s=r.querySelector("[data-gen]").value,k=s==="r"?pick(ks):s,I=V.G[k].gen();
+  const fields=I.steps.map((st,i)=>st.opts?["s"+i,st.l,st.c,st.opts]:["s"+i,st.l,st.a]);
+  const sol=I.steps.map(st=>`${st.l}: ${st.opts?st.opts[st.c]:V.f(st.a,Math.abs(st.a)<10?3:2)}${st.u==="%"?"%":st.u==="pp"?" pp":""}. ${st.h}`);sol.push(String(I.exp||"").replace(/<[^>]+>/g,""));
+  const o={prob:I.ctx+(I.q?" "+I.q:""),fields,sol,tol:0.01};r.__cur=o;return o},
+ `<select data-gen aria-label="Tipo de ejercicio"><option value="r">Ejercicio al azar</option>${ks.map(k=>`<option value="${k}">${V.G[k].title}</option>`).join("")}</select>`)}
+const WHY={FCFF:{"EBIT":"Es el resultado operativo: el punto de partida.","Impuestos sobre el EBIT":"Impuesto operativo, como si no hubiera deuda. El escudo de los intereses va en el WACC.","Depreciación y amortización":"Gasto sin salida de caja que ya restaste dentro del EBIT.","Capex":"Inversión en activo fijo.","Aumento de cuentas a cobrar":"Ventas que todavía no cobraste: caja atrapada.","Aumento de inventarios":"Caja inmovilizada en stock.","Aumento de cuentas a pagar":"Compras que todavía no pagaste: los proveedores financian la operación.","Aumento de la caja operativa":"Caja que la operación necesita tener: es capital de trabajo.","Aumento de la caja excedente":"No es operativa. Se suma al final, del EV al equity; contarla acá es doble conteo.","Intereses pagados":"El costo de la deuda ya está en el WACC. Restarlo acá es doble conteo.","Escudo fiscal de los intereses":"Ya está en el WACC, por k_d·(1 − t).","Emisión neta de deuda":"Es financiamiento, no operación.","Dividendos pagados":"Es un uso del flujo del accionista, no un flujo de la empresa.","Recompra de acciones":"Es un uso del flujo del accionista, no un flujo de la empresa.","Revaluación de PP&E (sin movimiento de caja)":"No mueve caja.","Ganancia por venta de un activo no operativo":"No es operativa: el activo no operativo se suma aparte, del EV al equity.","Pago de leases (leases tratados como deuda)":"Si el lease es deuda, su pago es financiero (y el EBITDA va antes del costo del lease)."},
+FCFE:{"Intereses pagados":"Es lo que se lleva la deuda antes que el accionista.","Escudo fiscal de los intereses":"Partiste de impuestos sobre el EBIT; los intereses bajan el impuesto que realmente pagás.","Emisión neta de deuda":"La deuda nueva neta es caja disponible para el accionista."}};
+const why=(v,l)=>(v==="FCFE"&&WHY.FCFE[l])||WHY.FCFF[l]||"";
+function flowLab(root){if(!V)return needApp(root);
+ makeLab(root,r=>{const F=V.genFlow(),ans=s=>s===1?0:s===-1?1:2,fi=x=>fmt(x,0);
+  const fields=F.rows.map((r,i)=>["r"+i,`${r.l} (${fi(r.a)})`,ans(r.s),["Suma","Resta","No entra"]]);fields.push(["tot",`${F.v} resultante`,F.tot]);
+  return r.__cur={prob:`Armá el ${F.v} con estas partidas (t = ${fmt(F.t*100,0)}%). Para cada una elegí si suma, resta o no entra, y después calculá el total.`,fields,tol:0.5,
+   sol:[...F.rows.map(r=>`${r.l}: ${r.s===1?"suma":r.s===-1?"resta":"no entra"}. ${why(F.v,r.l)}`),`${F.v} = ${F.rows.filter(r=>r.s).map(r=>(r.s>0?"+ ":"− ")+fi(r.a)).join(" ")} = ${fi(F.tot)}`]}})}
+flowLab(document.getElementById("lab1"));gLab(document.getElementById("lab2"),["fcff","fcffq","fcfpl","ebitdax","fcfe","fcfeab","pr3","pr9","reinv","ebitdagr"]);</script>
+</body></html>
