@@ -4,7 +4,12 @@ from playwright.sync_api import sync_playwright
 HTML=sys.argv[1] if len(sys.argv)>1 else "desafios-fos.html"
 URL="file://"+os.path.abspath(HTML);errs=[]
 _hp=os.path.join(os.path.dirname(os.path.abspath(__file__)),"historial-game.json")
-HIST=json.load(open(_hp)) if os.path.exists(_hp) else []  # historial real: local, fuera de git
+HIST=json.load(open(_hp)) if os.path.exists(_hp) else []
+import datetime as _dt
+_t=lambda h,m,s_=30:int(_dt.datetime(2026,11,30,h,m,s_,tzinfo=_dt.timezone.utc).timestamp()*1000)
+VOIDREC={"cid":"g:parArb","kind":"calc","topic":"Paridad","title":"Arbitraje por paridad","correct":False,"firstTry":False,"answer":"anulado","xp":-50,"at":_t(18,19)}
+KEEPREC={"cid":"g:parArb","kind":"calc","topic":"Paridad","title":"Arbitraje por paridad","correct":False,"firstTry":False,"answer":"se mantiene","xp":-50,"at":_t(18,25)}
+HIST=HIST+[VOIDREC,KEEPREC]  # historial real: local, fuera de git
 # Adaptador con la forma que documenta el runtime: {docs,size,empty,docChanges()} y SIN metadata.
 MOCK="""window.__H=%s;window.claude={use:async n=>{if(n!=='db')return null;const K='mkfos';const rd=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}};if(!rd())localStorage.setItem(K,JSON.stringify(window.__H));const subs=[];
  const snap=()=>{const a=rd();const docs=a.map((r,i)=>({id:'d'+i,exists:true,data:()=>r}));return{docs,size:docs.length,empty:!docs.length,docChanges:()=>[]}};
@@ -17,6 +22,12 @@ STRESS=r"""()=>{const bad=[];const F=(...a)=>{if(bad.length<30)bad.push(a.join('
  LESSONS.forEach(L=>(L.q||[]).forEach((q,j)=>{for(let i=0;i<200;i++)one(typeof q==='function'?q():q)}));
  for(let i=0;i<200;i++){const X=buildFinal();if(X.length!==30)F('final len',X.length);if(X.filter(q=>q.kind==='p').length!==15)F('final 15p');X.forEach(one)}
  GQ.forEach(q=>one(mcGQ(q)));
+ // parArb: el call y el put cotizan positivos y el diagnóstico de arbitraje es coherente (5.000 corridas)
+ {let neg=0;for(let i=0;i<5000;i++){const I=G.parArb.gen(),m=I.ctx.match(/Call (\S+) y put (\S+?)\.$/);if(!m){F('parArb ctx',I.ctx);continue}
+  const C=num(m[1]),Pp=num(m[2]),fair=I.steps[1].a,gap=(C-Pp)-fair;
+  if(!(C>0)||!(Pp>0)){neg++;if(neg<4)F('parArb precio no positivo',I.ctx)}
+  if(I.steps[2].c!==(gap>0?0:1))F('parArb lado caro',I.ctx);if(Math.abs(Math.abs(gap)-I.steps[3].a)>0.011)F('parArb ganancia',I.ctx,gap,I.steps[3].a)}
+  if(neg)F('parArb: precios no positivos en',neg,'de 5000')}
  // binSys: el sistema da lo mismo que el atajo con p, y Δ está entre −1 y 1
  for(let i=0;i<3000;i++){const I=G.binSys.gen(),a=I.steps.map(x=>x.a),Rr=+I.ctx.match(/R = ([\d,]+)/)[1].replace(",",".");
   if(Math.abs(a[4]-(a[2]*100+a[3]))>1e-6)F('binSys precio ≠ Δ·S + B');if(Math.abs(a[2])>1+1e-9)F('binSys |Δ| > 1',a[2]);
@@ -46,7 +57,10 @@ with sync_playwright() as p:
         pg.on("pageerror",lambda x:errs.append(f"JS {w} "+str(x)));pg.on("console",lambda m:errs.append(f"console {w} "+m.text) if m.type=="error" else None)
         pg.goto(URL);pg.wait_for_timeout(900)
         n=pg.evaluate("log.length");print(w,"historial cargado:",n)
-        if n<len(HIST):errs.append(f"{w} historial no cargó ({n}/{len(HIST)})")
+        if pg.evaluate("log.some(r=>r.answer==='anulado')"):errs.append(f"{w} el registro anulado sigue en el historial")
+        if not pg.evaluate("log.some(r=>r.answer==='se mantiene')"):errs.append(f"{w} se anuló un registro que no correspondía")
+        if pg.evaluate("isVoid({cid:'g:parArb',at:Date.UTC(2026,10,30,18,20),xp:-50})||isVoid({cid:'g:parF',at:Date.UTC(2026,10,30,18,19,30),xp:-50})||isVoid({cid:'g:parArb',at:Date.UTC(2026,10,30,18,19,30),xp:-30})"):errs.append(f"{w} isVoid demasiado amplio")
+        if n<len(HIST)-1:errs.append(f"{w} historial no cargó ({n}/{len(HIST)})")
         pg.click("#tab-play")
         for m in pg.eval_on_selector_all(".mode","e=>e.map(x=>x.dataset.m)"):
             pg.click(f'.mode[data-m="{m}"]');pg.wait_for_timeout(150)

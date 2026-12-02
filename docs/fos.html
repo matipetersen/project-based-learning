@@ -520,7 +520,7 @@ parF:{t:"Paridad",title:"Forward implícito en las opciones",gen(){
   return{ctx:`S = ${S}, K = ${K}, call ${f(C)}, put ${f(Pp)}, mismo vencimiento.`,
   steps:[{l:"C − P",a:C-Pp,h:"Resta directa."},{l:"e^(−rT)",a:x,h:"De C − P = S − K·x: x = (S − C + P)/K."},{l:"Precio forward",a:S/x,h:"F = S / x."}],exp:`F = ${S} / ${f(x,4)} = ${f(S/x)}.`}}},
 parArb:{t:"Paridad",title:"Arbitraje por paridad",gen(){
-  const S=RI(40,150),K=Math.round(S*R(0.9,1.1)),r=RI(2,8),T=P([0.25,0.5,1]),pv=K*ex(-r/100*T),fair=S-pv,m=P([1,-1])*r2(R(0.5,2.5),2),Pp=r2(R(2,8),2),C=r2(Pp+fair+m,2),gap=(C-Pp)-fair;
+  const S=RI(40,150),K=Math.round(S*R(0.9,1.1)),r=RI(2,8),T=P([0.25,0.5,1]),pv=K*ex(-r/100*T),fair=S-pv,m=P([1,-1])*r2(R(0.5,2.5),2),Pp=r2(Math.max(R(2,8),-fair-m+1),2),C=r2(Pp+fair+m,2),gap=(C-Pp)-fair;
   return{ctx:`S = ${S}, K = ${K}, r = ${r}% continua, T = ${f(T)} años. Call ${f(C)} y put ${f(Pp)}.`,
   steps:[{l:"Valor presente del strike",a:pv,h:`${K}·e^(−${f(r/100*T,4)}).`},{l:"S − K·e^(−rT), lo que debería valer C − P",a:fair,h:"S menos el valor presente."},
   {l:"¿Qué está caro?",c:gap>0?0:1,opts:["El call respecto del put","El put respecto del call"],h:`C − P = ${f(C-Pp)}.`},{l:"Ganancia del arbitraje hoy",a:Math.abs(gap),h:"La diferencia entre C − P y su valor de paridad."}],
@@ -670,6 +670,10 @@ const KIND={build:"Armar la ecuación",calc:"Cálculo · números nuevos",words:
 const LEVELS=["Aprendiz de carry","Arbitrajista novato","Cash-and-carry","Mesa de futuros","Cazador de margin calls","Trader de ROFEX","Trader de tasas","Estructurador de FRA","Estructurador de swaps","Analista de crédito","Vendedor de protección","Market maker de opciones","Arbitrajista de paridad","Constructor de spreads","Árbol binomial","Replicador","Black-Scholes","Gestor de griegas","Mesa de derivados","Jefe de mesa"];
 const SEASON=Date.UTC(2026,10,26,17,45);
 const TH=LEVELS.map((_,n)=>Math.round(150*Math.pow(n,1.9)));
+/* Registros anulados: no se borran del almacenamiento; se ignoran al cargar el historial.
+   Cada entrada identifica un registro por cid, ventana de tiempo [desde, hasta) en ms UTC y XP. */
+const VOID=[{cid:"g:parArb",from:Date.UTC(2026,10,30,18,19),to:Date.UTC(2026,10,30,18,20),xp:-50,why:"Enunciado de parArb con call negativo; generador corregido el 2/12"}];
+const isVoid=r=>!!r&&VOID.some(v=>r.cid===v.cid&&r.at>=v.from&&r.at<v.to&&(v.xp===undefined||r.xp===v.xp));
 let log=[],col=null,cur=null,state=null,streak=0,mode="mix",rapidTimer=null,prevLvl=null,prevAch=null,quiet=true;
 const season=()=>log.filter(r=>r.at>=SEASON).sort((a,b)=>a.at-b.at);
 function maxStreak(L){let m=0,c=0;L.forEach(r=>{if(SK.has(r.kind))return;if(r.correct){c++;if(c>m)m=c}else c=0});return m}
@@ -1775,7 +1779,7 @@ renderBoard();revLabel();noteFor();renderLearn();let t0="learn";try{t0=localStor
   const timer=setTimeout(()=>setSync("Todavía no se pudo leer el progreso guardado.",true),10000);
   col.onSnapshot(snap=>{
     if(!(snap&&snap.metadata&&snap.metadata.fromCache)){clearTimeout(timer);setSync("El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")}
-    const remote=((snap&&snap.docs)||[]).map(d=>typeof d.data==="function"?d.data():d).filter(r=>r&&r.cid),keys=new Set(remote.map(r=>r.cid+"|"+r.at));
+    const remote=((snap&&snap.docs)||[]).map(d=>typeof d.data==="function"?d.data():d).filter(r=>r&&r.cid&&!isVoid(r)),keys=new Set(remote.map(r=>r.cid+"|"+r.at));
     log=[...remote,...log.filter(r=>!keys.has(r.cid+"|"+r.at))];if(quiet){streak=curStreak(season());prevLvl=null;prevAch=null}renderBoard();revLabel();noteFor();if(!$("play").hidden&&!cur&&mode!=="rapid"&&mode!=="exam")show(pick());if(!$("learn").hidden&&lview==="map")renderLearn();quiet=false;
   },()=>{clearTimeout(timer);setSync("No se pudo conectar al guardado del progreso.",true)});
 })();
