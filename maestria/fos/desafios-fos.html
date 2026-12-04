@@ -41,7 +41,7 @@ h2{font-family:var(--display);font-size:16px;margin:0 0 8px}
 .modes{display:flex;flex-wrap:wrap;gap:6px}
 .mode{font:inherit;font-size:14px;font-weight:500;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);cursor:pointer}
 .mode[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.amw{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--surface);display:flex;flex-direction:column;gap:6px}.amw h3{margin:0;font-family:var(--display);font-size:17px}.amrow{display:flex;flex-wrap:wrap;gap:8px}.amb{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}.amb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.amb.amlead{display:block;width:100%;text-align:left;margin:6px 0 2px;background:var(--accent-soft)}.learned{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}.learned input{width:20px;height:20px;accent-color:var(--accent,#8e1f2f)}.fsheet{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px}.fsheet ul{margin:6px 0;padding-left:18px}.fsheet .tr{color:var(--muted,#5d6672);margin-top:6px}.fbtn{font:inherit;font-size:13px;min-height:44px;padding:6px 12px;border-radius:6px;border:1px dashed var(--line);background:transparent;color:inherit;cursor:pointer;margin:6px 0}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.exo.exns{font-style:italic;opacity:.92}.exgrades{border-top:1px solid var(--line);padding-top:6px;margin-top:4px}.amw{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--surface);display:flex;flex-direction:column;gap:6px}.amw h3{margin:0;font-family:var(--display);font-size:17px}.amrow{display:flex;flex-wrap:wrap;gap:8px}.amb{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}.amb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.amb.amlead{display:block;width:100%;text-align:left;margin:6px 0 2px;background:var(--accent-soft)}.learned{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}.learned input{width:20px;height:20px;accent-color:var(--accent,#8e1f2f)}.fsheet{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px}.fsheet ul{margin:6px 0;padding-left:18px}.fsheet .tr{color:var(--muted,#5d6672);margin-top:6px}.fbtn{font:inherit;font-size:13px;min-height:44px;padding:6px 12px;border-radius:6px;border:1px dashed var(--line);background:transparent;color:inherit;cursor:pointer;margin:6px 0}
 select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
 .btn{font:inherit;font-size:14px;padding:9px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);cursor:pointer}
 .btn:hover{border-color:var(--accent)}
@@ -1174,11 +1174,214 @@ function mcW(c){const bl=c.parts.map((x,i)=>Array.isArray(x)?i:-1).filter(i=>i>=
   const bi=P(big.length?big:bl);
   const q=c.parts.map((x,i)=>typeof x==="string"?x:i===bi?" ____ ":x[0]).join("").replace(/\s+/g," ");
   return{t:c.t,title:c.title,q:"Completá el hueco: "+q,opts:shuffle(c.parts[bi].map((s,j)=>({s,err:j===0?null:"concepto"}))),exp:c.exp}}
+/* <gop> ===== Guía de examen de Opciones (Parte 2, Rodríguez) ===== Fuente: maestria/fos/guia-opciones.js
+ Formato del examen según la guía: multiple choice con 4 opciones más «e. No sabe/no contesta».
+ OPG: los 13 ejercicios de la guía (los 8 de desarrollo pasados a multiple choice; los 5 de opción múltiple tal cual).
+ OPT: teoría que pide la guía y faltaba (volatilidad implícita y mueca, griegas, dependencia de S, K, T, r, σ, etc.).
+ MCB nuevos (números nuevos cada vez) y G.binDiv (binomial con dividendos). Todo verificado en pwt.py. */
+const gq=(t,title,q,ok,bad,exp)=>({t,title,q,opts:[{s:ok,err:null},...bad.map(([s,e])=>({s,err:e}))],exp,fixed:true});
+const OPG=[
+gq("Estrategias","Guía Opciones 1: precio y volatilidad a la baja","¿Qué posición en opciones sin cobertura tomarías si esperás que baje el precio de la acción y que también disminuya su volatilidad?",
+ "Vender un call",[["Comprar un put","concepto"],["Vender un put","signo"],["Comprar un straddle","concepto"]],
+ "Vender un call gana con la baja del precio (delta negativa) y con la baja de la volatilidad (vega negativa). El put comprado gana con la baja del precio pero pierde con la baja de la volatilidad (vega positiva)."),
+gq("Opciones","Guía Opciones 2: por qué la volatilidad sube el precio","¿Por qué el valor de una opción suele aumentar cuando sube la volatilidad?",
+ "Por la asimetría del payoff: el quiebre en K hace que los escenarios buenos sumen y los malos queden acotados en cero",[["Porque aumenta la probabilidad de que la acción suba","concepto"],["Porque aumenta el valor intrínseco de la opción","concepto"],["Porque baja la tasa de descuento del payoff","concepto"]],
+ "Más volatilidad amplía los movimientos en las dos direcciones. Si la opción termina más adentro del dinero, el payoff crece; si termina más afuera, sigue en cero. Esa convexidad (el quiebre en K) hace que la volatilidad sume valor."),
+gq("Estrategias","Guía Opciones 3: Microsoft entre 26 y 28","La acción de Microsoft cotiza a $26. Esperás que suba, pero que no supere los $28. Hay opciones con strikes de $22,50, $25, $27,50 y $30. ¿Qué cartera armarías?",
+ "Comprar el call de $25 y vender el call de $27,50 (bull spread con calls)",[["Comprar el call de $27,50 y vender el call de $30","concepto"],["Comprar el put de $27,50 y vender el put de $25","signo"],["Comprar el call de $22,50 y vender el call de $25","concepto"]],
+ "El bull spread 25/27,50 captura la suba de 26 a 27,50; desde 27,50 el payoff queda fijo en 2,50. El 27,50/30 solo paga por encima de 27,50, que no esperás. El 22,50/25 ya está en su máximo con la acción en 26. Put 27,50 comprado y 25 vendido es un bear spread."),
+gq("Paridad","Guía Opciones 4: cota inferior del put","Una acción vale $108. Un put europeo con K = $110 y vencimiento en tres meses vale $1,10. La tasa es 3% (continua). ¿Hay arbitraje?",
+ "Sí: comprar el put, comprar la acción y endeudarse en el valor presente del strike",[["No: el put vale más que cero","concepto"],["Sí: vender el put, vender la acción en corto y prestar el valor presente del strike","punta"],["Sí: comprar el put y vender la acción en corto","concepto"]],
+ "Cota inferior del put europeo: K·e^(−rT) − S = 110·e^(−0,0075) − 108 = 1,18 > 1,10. El put está barato: lo comprás, comprás la acción y te endeudás en 109,18. Hoy cobrás 109,18 − 108 − 1,10 = 0,08 y en T la acción más el put valen al menos 110, que cubren la deuda."),
+gq("Paridad","Guía Opciones 5: call cubierto","Call y put europeos, mismo subyacente, madurez y strike. ¿A qué es equivalente un call cubierto?",
+ "A un put vendido más un depósito (cash) igual al valor presente del strike",[["A un put comprado más una deuda igual al valor presente del strike","signo"],["A un call comprado más un depósito del valor presente del strike","concepto"],["A un forward vendido con precio igual al strike","concepto"]],
+ "Por paridad, S − C = PV(K) − P: call cubierto = put vendido + préstamo dado de K·e^(−rT)."),
+gq("Paridad","Guía Opciones 6: bono sintético","Put y call europeos sobre la misma acción, mismo strike y vencimiento. ¿Con qué cartera fabricás un bono cupón cero con valor nominal igual al strike?",
+ "Acción comprada, put comprado y call vendido",[["Acción vendida, put comprado y call vendido","signo"],["Acción comprada, put vendido y call comprado","signo"],["Call comprado y put vendido","concepto"]],
+ "S + P − C = K·e^(−rT): al vencimiento paga K en cualquier escenario (si S > K te ejercen el call y entregás la acción a K; si S < K ejercés el put y vendés a K)."),
+gq("Black-Scholes","Guía Opciones 7: theta","Verdadero o falso: la theta de un call es siempre negativa, pero la de un put deep in the money puede ser positiva.",
+ "Verdadero",[["Falso: la theta de un put siempre es negativa","concepto"],["Falso: la theta de un call deep in the money puede ser positiva","concepto"],["Falso: las dos pueden ser positivas","concepto"]],
+ "Sin dividendos, el call europeo pierde valor con el paso del tiempo. Un put europeo deep in the money vale casi K·e^(−rT) − S: al acercarse el vencimiento ese valor presente de K sube, y el put puede ganar valor con el tiempo (theta positiva)."),
+gq("Binomial","Guía Opciones 8: arbitraje en el árbol","Binomial de un período: la acción sube ×1,02 o baja ×0,98, y un bono cupón cero paga 3% por período. ¿Hay arbitraje?",
+ "Sí: shortear la acción y comprar el bono",[["No: el árbol no admite arbitraje","concepto"],["Sí: comprar la acción y endeudarse con el bono","signo"],["No se puede saber sin las probabilidades reales","concepto"]],
+ "No arbitraje exige d < R < u. Acá R = 1,03 > u = 1,02: el bono le gana a la acción en los dos estados. Vendés la acción en corto e invertís en el bono."),
+gq("Paridad","Guía Opciones MC 1: call a $2","Acción sin dividendos a $40. Call europeo a tres meses con strike $39 vale $2. La tasa libre de riesgo es 2%. ¿Cuál es verdadera?",
+ "No hay oportunidad de arbitraje",[["Hay arbitraje porque se viola la paridad put-call","concepto"],["Hay arbitraje: comprar el call, shortear la acción y depositar el valor presente del strike","punta"],["Hay arbitraje: shortear el call, comprar la acción y financiar la compra a la tasa libre de riesgo","punta"]],
+ "Cota inferior: S − K·e^(−rT) = 40 − 39·e^(−0,005) = 1,19 < 2. El call cumple la cota y no hay put para chequear paridad: no hay arbitraje."),
+gq("Opciones","Guía Opciones MC 2: valor insurance","Acción sin dividendos a $30. Put europeo a tres meses con strike $32 vale $5. La tasa es 2%. El valor insurance de la opción es:",
+ "3,16",[["1,84","signo"],["2","concepto"],["4,96","concepto"]],
+ "Del put: P = (K − S) + C − K(1 − e^(−rT)). El valor insurance es A = C = P − (K − S) + K(1 − e^(−rT)) = 5 − 2 + 32 × (1 − e^(−0,005)) = 3,16. 2 es el intrínseco."),
+gq("Paridad","Guía Opciones MC 3: at the money","Call y put europeos, mismo subyacente, strike y vencimiento; tasa positiva, opciones at the money y sin dividendos. ¿Cuál es verdadera?",
+ "El call vale más que el put",[["El call vale lo mismo que el put","concepto"],["El put vale más que el call","signo"],["No se puede responder con la información suministrada","concepto"]],
+ "C − P = S − K·e^(−rT). At the money S = K, y con r > 0, K·e^(−rT) < K: C − P > 0."),
+gq("Binomial","Guía Opciones MC 4: cartera replicante","Binomial de un período: la acción vale $100 y puede subir a $110 o bajar a $90. Tasa efectiva mensual 0,1668%. ¿Qué cartera replica un call europeo con strike $99 a un mes?",
+ "Comprar 0,55 unidades de la acción y endeudarse $49,42",[["Comprar 0,50 unidades de la acción y prestar $50","concepto"],["Comprar 0,55 unidades de la acción y prestar $49,42","signo"],["Comprar 0,50 unidades de la acción y endeudarse $50","concepto"]],
+ "C_u = 11, C_d = 0. Δ = 11/20 = 0,55. B = (0 − 0,55 × 90)/1,001668 = −49,42: deuda."),
+gq("Binomial","Guía Opciones MC 5: put a dos períodos","Binomial de dos períodos: la acción vale $100 y sube 15% o baja 12% por período; sin dividendos; tasa efectiva 5% por período. ¿Precio de un put europeo con strike $100 a dos períodos?",
+ "2,81",[["No se puede calcular porque hay arbitraje","concepto"],["1,81","aprox"],["3,81","aprox"]],
+ "p = (1,05 − 0,88)/(1,15 − 0,88) = 0,6296. Al vencimiento: 132,25 / 101,20 / 77,44; el put paga 0 / 0 / 22,56. P = (1 − p)² × 22,56/1,05² = 2,81. No hay arbitraje: 0,88 < 1,05 < 1,15."),
+];
+/* Teoría que pide la guía (multiple choice de 4) */
+const OPT=[
+gq("Black-Scholes","Volatilidad implícita","¿Qué es la volatilidad implícita de una opción?",
+ "La σ que, puesta en Black-Scholes, reproduce el precio de mercado de la opción",[["El desvío estándar histórico de los retornos de la acción","concepto"],["La volatilidad promedio de todas las acciones del índice","concepto"],["La volatilidad que el modelo de Black-Scholes supone igual a cero","concepto"]],
+ "Se despeja σ de Black-Scholes a partir del precio observado. Es la volatilidad que el mercado está «pagando», no la histórica."),
+gq("Black-Scholes","Mueca de volatilidad","¿Qué es la «mueca de volatilidad» (volatility smile o smirk)?",
+ "Que la volatilidad implícita cambia con el strike: en acciones suele ser mayor para strikes bajos",[["Que la volatilidad histórica cambia con el tiempo","concepto"],["Que el precio de la opción cae cuando sube la volatilidad","concepto"],["Que todas las opciones del mismo vencimiento tienen la misma volatilidad implícita","concepto"]],
+ "Si graficás la volatilidad implícita contra el strike para un mismo vencimiento, no da una recta horizontal: en acciones baja a medida que sube el strike (smirk)."),
+gq("Black-Scholes","La mueca y Black-Scholes","¿En qué sentido la mueca de volatilidad sugiere que Black-Scholes falla empíricamente?",
+ "Black-Scholes supone σ constante: si fuera correcto, todas las opciones del mismo subyacente y vencimiento tendrían la misma volatilidad implícita",[["Black-Scholes supone que la tasa libre de riesgo es cero","concepto"],["Black-Scholes no puede valuar puts","concepto"],["La mueca muestra que la paridad put-call no se cumple","concepto"]],
+ "Con un único σ el modelo daría una volatilidad implícita plana en el strike. La mueca dice que el mercado usa σ distintas según el strike."),
+gq("Black-Scholes","Explicación de la mueca","¿Cómo se explica la mueca de volatilidad en acciones?",
+ "Los retornos tienen colas más pesadas que la lognormal (caídas bruscas más probables) y hay mucha demanda de puts de protección",[["Las opciones out of the money tienen menos liquidez y por eso valen menos","concepto"],["Los dividendos hacen que los calls valgan más que los puts","concepto"],["La tasa de interés sube con el strike","concepto"]],
+ "El mercado asigna más probabilidad a caídas grandes que la distribución lognormal de Black-Scholes; los puts con strike bajo se pagan caro y su volatilidad implícita sube."),
+gq("Black-Scholes","Signo de delta","¿Por qué delta es positiva para un call y negativa para un put?",
+ "El call gana valor cuando sube la acción (derecho a comprar) y el put lo pierde (derecho a vender)",[["Porque el call se compra y el put se vende","punta"],["Porque el put tiene strike más alto que el call","concepto"],["Porque la delta del put incluye la tasa de interés","concepto"]],
+ "Delta del call = N(d₁), entre 0 y 1. Delta del put = N(d₁) − 1, entre −1 y 0."),
+gq("Black-Scholes","Qué mide gamma","¿Qué significa gamma?",
+ "Cuánto cambia la delta cuando el precio de la acción se mueve un peso",[["Cuánto cambia el precio de la opción cuando sube la volatilidad","concepto"],["Cuánto pierde la opción por el paso del tiempo","concepto"],["Cuánto cambia la opción cuando sube la tasa de interés","concepto"]],
+ "Gamma es la curvatura: positiva para opciones compradas (call y put), máxima cerca del dinero. Mucha gamma obliga a rebalancear seguido la cobertura."),
+gq("Black-Scholes","Signo de rho","¿Por qué rho es positiva para un call y negativa para un put?",
+ "Con tasa más alta, el valor presente de K baja: el call (que paga K en T) vale más y el put (que cobra K en T) vale menos",[["Porque con tasa más alta la acción siempre sube","concepto"],["Porque el put se descuenta a una tasa distinta que el call","concepto"],["Porque rho mide la sensibilidad al dividendo","concepto"]],
+ "En c = S·N(d₁) − K·e^(−rT)·N(d₂), subir r achica lo que restás. En el put, K·e^(−rT) es lo que cobrás: baja."),
+gq("Black-Scholes","Theta positiva","¿Cuándo puede ser positiva la theta de un put europeo?",
+ "Cuando está deep in the money: vale casi K·e^(−rT) − S y ese valor presente de K sube a medida que se acerca el vencimiento",[["Nunca: la theta es negativa para toda opción","concepto"],["Cuando está deep out of the money","concepto"],["Cuando la volatilidad es muy alta","concepto"]],
+ "Muy adentro del dinero, el put europeo es casi un bono menos la acción; con el paso del tiempo ese bono vale más. Un call sin dividendos tiene theta negativa."),
+gq("Black-Scholes","Vega siempre positiva","¿Por qué vega es siempre positiva (para opciones compradas)?",
+ "Porque el payoff es convexo: más volatilidad agranda los escenarios buenos y los malos quedan acotados en cero",[["Porque la volatilidad sube el precio de la acción","concepto"],["Porque vega es la derivada respecto del tiempo","concepto"],["Solo es positiva para calls; para puts es negativa","signo"]],
+ "Call y put comprados ganan con la volatilidad, por la misma asimetría del payoff."),
+gq("Black-Scholes","Los dos términos de Black-Scholes","En c = S·N(d₁) − K·e^(−rT)·N(d₂), ¿qué representa K·e^(−rT)·N(d₂)?",
+ "El valor presente de pagar K, ponderado por la probabilidad neutral al riesgo de ejercer",[["El valor esperado de la acción si se ejerce","concepto"],["La prima del put","concepto"],["La delta del call por el precio de la acción","concepto"]],
+ "N(d₂) es la probabilidad neutral al riesgo de terminar adentro del dinero. El primer término, S·N(d₁), es el valor de lo que recibís (la acción) en los escenarios de ejercicio; N(d₁) es además la delta."),
+gq("Opciones","Dependencia del precio","Si sube la tasa de interés y todo lo demás queda igual, ¿qué pasa con un call y un put europeos?",
+ "El call sube y el put baja",[["Los dos suben","signo"],["El call baja y el put sube","signo"],["Los dos bajan","signo"]],
+ "S ↑: call ↑, put ↓. K ↑: call ↓, put ↑. σ ↑: los dos ↑. r ↑: call ↑, put ↓. T ↑: los dos ↑ en americanas (y en general en europeas)."),
+gq("Opciones","Volatilidad y precio","Si sube la volatilidad de la acción y todo lo demás queda igual, ¿qué pasa con un call y un put?",
+ "Los dos suben",[["El call sube y el put baja","signo"],["El call baja y el put sube","signo"],["No cambian: la volatilidad afecta solo al subyacente","concepto"]],
+ "Vega positiva para los dos: la asimetría del payoff hace que más dispersión valga más."),
+gq("Opciones","Prima y payoff","¿Cuál es la diferencia entre la prima de una opción y su payoff al vencimiento?",
+ "La prima se paga hoy por el derecho; el payoff es lo que paga la opción en T (máx(S − K; 0) en un call). El resultado neto es payoff menos prima",[["Son lo mismo: la prima es el payoff descontado","concepto"],["El payoff incluye la prima","concepto"],["La prima solo existe en opciones americanas","concepto"]],
+ "El gráfico de payoff no incluye la prima; el de resultado (profit) la resta."),
+gq("Opciones","Americana y europea","¿Cuál es la diferencia entre una opción americana y una europea?",
+ "La americana se puede ejercer en cualquier momento hasta el vencimiento; la europea solo al vencimiento",[["La americana cotiza en EE.UU. y la europea en Europa","concepto"],["La europea siempre vale más","concepto"],["La americana no tiene prima","concepto"]],
+ "Por eso la americana vale al menos lo mismo que la europea. Sin dividendos, un call americano no se ejerce antes y vale igual que el europeo."),
+gq("Opciones","Forward y opción","¿En qué se diferencia una opción de un forward?",
+ "El forward obliga a las dos partes y no cuesta nada al pactarse; la opción da un derecho a una sola parte, que paga una prima",[["Los dos obligan a las dos partes","concepto"],["La opción no cuesta nada al pactarse","concepto"],["El forward solo se usa para monedas","concepto"]],
+ "Similitud: los dos fijan hoy un precio para una compraventa futura. Diferencia: el payoff del forward es lineal (S − K); el de la opción tiene un quiebre en K."),
+gq("Opciones","Opciones como seguro","¿En qué sentido una opción es como un contrato de seguro?",
+ "Pagás una prima y cobrás solo si ocurre el evento (que el precio supere o caiga debajo de K)",[["Porque siempre paga algo al vencimiento","concepto"],["Porque el vendedor no asume ningún riesgo","concepto"],["Porque el precio no depende de la volatilidad","concepto"]],
+ "El put protege al que tiene el activo de una caída; el call protege al que tiene que comprar de una suba. El vendedor cobra la prima y asume el siniestro."),
+gq("Binomial","Probabilidad neutral al riesgo","Dos inversores no coinciden en el retorno esperado de la acción y tienen distinta aversión al riesgo. ¿Acuerdan el precio de la opción?",
+ "Sí: el precio es el costo de la cartera replicante, que no depende de las probabilidades reales ni de las preferencias",[["No: el que espera más suba paga más","concepto"],["Solo si los dos son neutrales al riesgo","concepto"],["Solo si usan la misma probabilidad real","concepto"]],
+ "Δ y B salen de los payoffs en cada estado, no de qué tan probable es cada uno. La p neutral al riesgo es una construcción para valuar rápido, no la probabilidad real."),
+gq("Binomial","Precio distinto del binomial","El call cotiza por encima del costo de su cartera replicante en el árbol. ¿Cómo lo arbitrás?",
+ "Vendés el call y armás la cartera replicante (comprás Δ acciones financiadas con deuda)",[["Comprás el call y vendés la cartera replicante","punta"],["Comprás el call y el put","concepto"],["No hay arbitraje: el binomial es solo una aproximación","concepto"]],
+ "Cobrás el call caro y pagás la réplica barata: la diferencia es ganancia hoy, y en T la réplica paga exactamente lo que debés por el call."),
+gq("Binomial","Dividendos y opciones","Si la acción paga un dividendo durante la vida de la opción, ¿qué pasa con un call y un put?",
+ "El call vale menos y el put vale más; un call americano puede convenir ejercerlo justo antes del dividendo",[["Los dos valen más","signo"],["El call vale más y el put menos","signo"],["No cambian: el dividendo no afecta a las opciones","concepto"]],
+ "El dividendo baja el precio de la acción ex-dividendo. Quien tiene el call no lo cobra; ejercerlo antes del ex-dividendo puede valer más que esperar."),
+gq("Estrategias","Griegas del straddle comprado","¿Cómo es la exposición de un straddle comprado at the money?",
+ "Delta cerca de cero, vega positiva y theta negativa",[["Delta positiva, vega negativa y theta positiva","signo"],["Delta cerca de cero, vega negativa y theta positiva","signo"],["Delta negativa, vega positiva y theta positiva","signo"]],
+ "Gana con un movimiento fuerte o con más volatilidad, hacia cualquier lado; pierde con el paso del tiempo."),
+gq("Estrategias","Para qué sirve cada estrategia","Tenés la acción y querés protegerte de una caída sin vender. ¿Qué estrategia usás?",
+ "Put protectivo: acción comprada más put comprado",[["Call cubierto: acción comprada más call vendido","concepto"],["Cash secured put","concepto"],["Bear spread con calls","concepto"]],
+ "El put protectivo pone un piso a la pérdida (como un seguro). El call cubierto cobra una prima pero no protege de caídas grandes; el cash secured put sirve para comprar más barato."),
+];
+const _sh=a=>shuffle(a);
+Object.assign(MCB,{
+/* Cota inferior del put (guía 4) */
+opPutBound(){const S=RI(40,150),r=RI(2,8),T=P([0.25,0.5,1]);let K,lb;do{K=Math.round(S*R(1.02,1.12));lb=K*ex(-r/100*T)-S}while(lb<0.5);
+  const arb=Math.random()<0.6,Pp=arb?r2(lb*R(0.55,0.95),2):r2(lb+R(0.4,3),2);
+  const o=[{s:"Sí: comprar el put, comprar la acción y endeudarse en el valor presente del strike",err:arb?null:"concepto"},{s:"No hay oportunidad de arbitraje",err:arb?"concepto":null},
+   {s:"Sí: vender el put, vender la acción en corto y prestar el valor presente del strike",err:"punta"},{s:"Sí: comprar el put y vender la acción en corto",err:"concepto"}];
+  return{t:"Paridad",title:"Cota inferior del put",q:`Una acción vale $${S}. Un put europeo con K = $${K} y vencimiento ${tl(T)} vale $${f(Pp)}. La tasa es ${r}% continua. ¿Hay arbitraje?`,opts:_sh(o),
+   exp:`Cota inferior del put europeo: K·e^(−rT) − S = ${K}·e^(−${f(r/100*T,4)}) − ${S} = ${f(lb)}. ${arb?`El put (${f(Pp)}) vale menos: está barato. Lo comprás, comprás la acción y te endeudás en K·e^(−rT); hoy cobrás ${f(lb-Pp)} y en T el put y la acción cubren la deuda.`:`El put (${f(Pp)}) cumple la cota: no hay arbitraje.`}`,x:{S,K,r,T,Pp,lb,arb}}},
+/* Cota inferior del call (guía MC 1) */
+opCallBound(){const S=RI(30,150),r=RI(2,8),T=P([0.25,0.5,1]);let K,lb;do{K=Math.round(S*R(0.85,0.99));lb=S-K*ex(-r/100*T)}while(lb<0.5);
+  const arb=Math.random()<0.5,C=arb?r2(lb*R(0.5,0.95),2):r2(lb+R(0.3,3),2);
+  const o=[{s:"No hay oportunidad de arbitraje",err:arb?"concepto":null},{s:"Hay arbitraje: comprar el call, vender la acción en corto y depositar el valor presente del strike",err:arb?null:"concepto"},
+   {s:"Hay arbitraje porque se viola la paridad put-call",err:"concepto"},{s:"Hay arbitraje: vender el call, comprar la acción y financiar la compra a la tasa libre de riesgo",err:"punta"}];
+  return{t:"Paridad",title:"Cota inferior del call",q:`Acción sin dividendos a $${S}. Un call europeo con strike $${K} y vencimiento ${tl(T)} vale $${f(C)}. La tasa libre de riesgo es ${r}% continua. ¿Cuál es verdadera?`,opts:_sh(o),
+   exp:`Cota inferior: S − K·e^(−rT) = ${S} − ${K}·e^(−${f(r/100*T,4)}) = ${f(lb)}. ${arb?`El call (${f(C)}) está por debajo: lo comprás, vendés la acción en corto y depositás K·e^(−rT); hoy cobrás ${f(lb-C)}.`:`El call (${f(C)}) la cumple. Sin el precio del put no se puede chequear la paridad: no hay arbitraje.`}`,x:{S,K,r,T,C,lb,arb}}},
+/* Valor insurance (guía MC 2): la opción contraria en la descomposición */
+opIns(){const typ=P(["put","call"]),r=RI(2,8)/100,T=P([0.25,0.5,1]),sg=R(0.2,0.45);let S,K;
+  if(typ==="put"){S=RI(20,120);K=S+RI(1,Math.max(2,Math.round(S*0.12)))}else{K=RI(20,120);S=K+RI(1,Math.max(2,Math.round(K*0.12)))}
+  const d1=(ln(S/K)+(r+sg*sg/2)*T)/(sg*Math.sqrt(T)),d2=d1-sg*Math.sqrt(T),c=S*N(d1)-K*ex(-r*T)*N(d2),p=K*ex(-r*T)*N(-d2)-S*N(-d1);
+  const pr=r2(typ==="put"?p:c,2),Bv=K*(1-ex(-r*T)),intr=typ==="put"?K-S:S-K,A=typ==="put"?pr-intr+Bv:pr-intr-Bv;
+  return{...mcNum("Opciones","Valor insurance",`Acción sin dividendos a $${S}. Un ${typ} europeo con strike $${K} y vencimiento ${tl(T)} vale $${f(pr)}. La tasa es ${f(r*100,0)}% continua. El valor insurance de la opción es:`,A,
+   [[intr,"concepto"],[pr-intr,"descuento"],[typ==="put"?pr-intr-Bv:pr-intr+Bv,"signo"],[pr,"concepto"]],2,
+   `El valor insurance es A, el valor de la opción contraria en la descomposición. ${typ==="put"?`P = (K − S) + A − B ⇒ A = ${f(pr)} − ${intr} + ${f(Bv,3)} = ${f(A)}`:`C = (S − K) + A + B ⇒ A = ${f(pr)} − ${intr} − ${f(Bv,3)} = ${f(A)}`}, con B = K(1 − e^(−rT)) = ${f(Bv,3)}. ${intr} es el intrínseco y ${f(pr-intr)} el extrínseco (A ${typ==="put"?"−":"+"} B).`),x:{typ,S,K,r,T,pr,A,Bv,intr}}},
+/* Cartera replicante a un período (guía MC 4) */
+opRepl(){const S=100,up=RI(5,20),dn=RI(5,20),Su=S+up,Sd=S-dn,rr=P([0.1668,0.25,0.4,0.5,0.75,1]),Rr=1+rr/100,typ=P(["call","put"]);
+  const K=RI(Sd+1,Su-1),pay=x=>typ==="call"?Math.max(x-K,0):Math.max(K-x,0),Vu=pay(Su),Vd=pay(Sd),D=(Vu-Vd)/(Su-Sd),B=(Vd-D*Sd)/Rr;
+  const Dw=r2(Math.abs(D)+(Math.abs(D)<0.9?0.05:-0.05),2)*(D<0?-1:1),Bw=(Vd-Dw*Sd)/Rr;
+  const lab=(d,b)=>`${d>=0?"Comprar":"Vender en corto"} ${f(Math.abs(d))} unidades de la acción y ${b<0?"endeudarse":"prestar"} $${f(Math.abs(b))}`;
+  const labF=(d,b)=>`${d>=0?"Comprar":"Vender en corto"} ${f(Math.abs(d))} unidades de la acción y ${b<0?"prestar":"endeudarse"} $${f(Math.abs(b))}`;
+  const o=[{s:lab(D,B),err:null},{s:labF(D,B),err:"signo"},{s:lab(Dw,Bw),err:"concepto"},{s:labF(Dw,Bw),err:"signo"}];
+  return{t:"Binomial",title:"Cartera replicante (prestar o endeudarse)",q:`Binomial de un período: la acción vale $${S} y puede subir a $${Su} o bajar a $${Sd}. Sin dividendos. Tasa efectiva del período ${f(rr,rr===0.1668?4:2)}%. ¿Qué cartera replica un ${typ} europeo con strike $${K}?`,opts:_sh(o),
+   exp:`V_u = ${f(Vu)}, V_d = ${f(Vd)}. Δ = (${f(Vu)} − ${f(Vd)})/(${Su} − ${Sd}) = ${f(D,4)}. B = (V_d − Δ·S_d)/R = (${f(Vd)} − ${f(D,4)} × ${Sd})/${f(Rr,6)} = ${f(B)}: ${B<0?"negativo, es deuda":"positivo, es un préstamo dado"}. ${typ==="call"?"El call se replica comprando acciones con deuda.":"El put se replica vendiendo acciones en corto y prestando."}`,x:{S,Su,Sd,Rr,K,typ,D,B,Vu,Vd}}},
+/* Opción europea a dos períodos (guía MC 5), con la alternativa de arbitraje */
+opTwo(){const typ=P(["put","call"]),K=100,S=100;let u,d,Rr;const viol=Math.random()<0.15;
+  if(viol){u=1+RI(1,5)/100;d=1-RI(4,12)/100;Rr=u+RI(0,3)/100}else{u=1+RI(8,20)/100;d=1-RI(6,15)/100;Rr=1+RI(1,7)/100}  // construcción directa: sin búsqueda al azar
+  const p=(Rr-d)/(u-d),pay=x=>typ==="call"?Math.max(x-K,0):Math.max(K-x,0),uu=pay(S*u*u),ud=pay(S*u*d),dd=pay(S*d*d),V=(p*p*uu+2*p*(1-p)*ud+(1-p)**2*dd)/(Rr*Rr),V5=(0.25*uu+0.5*ud+0.25*dd)/(Rr*Rr),V1=(p*p*uu+2*p*(1-p)*ud+(1-p)**2*dd)/Rr;
+  const arbTxt="No se puede calcular porque en esta economía hay una oportunidad de arbitraje",fm=x=>f(x,2);
+  if(viol){const ds=[V,V5,V1].filter(isFinite).map(fm).filter((s,i,a)=>a.indexOf(s)===i).slice(0,3);while(ds.length<3)ds.push(fm(Math.abs(V5)+ds.length+1));
+    return{t:"Binomial",title:"Opción a dos períodos",q:`Binomial de dos períodos: la acción vale $${S} y sube ${f((u-1)*100,0)}% o baja ${f((1-d)*100,0)}% por período. Sin dividendos. Tasa efectiva ${f((Rr-1)*100,0)}% por período. ¿Precio (costo de replicación) de un ${typ} europeo con strike $${K} a dos períodos?`,
+     opts:_sh([{s:arbTxt,err:null},...ds.map(s=>({s,err:"concepto"}))]),exp:`No arbitraje exige d < R < u. Acá ${f(d,2)}, ${f(Rr,2)} y ${f(u,2)}: ${Rr>=u?"el bono le gana a la acción en los dos estados":"la acción le gana al bono en los dos estados"}. Con arbitraje no hay precio único.`,x:{typ,u,d,Rr,viol}}}
+  const base=mcNum("Binomial","Opción a dos períodos",`Binomial de dos períodos: la acción vale $${S} y sube ${f((u-1)*100,0)}% o baja ${f((1-d)*100,0)}% por período. Sin dividendos. Tasa efectiva ${f((Rr-1)*100,0)}% por período. ¿Precio (costo de replicación) de un ${typ} europeo con strike $${K} a dos períodos?`,V,
+   [[V5,"concepto"],[V1,"descuento"],[V+1,"aprox"],[Math.max(V-1,0.01),"aprox"]],2,
+   `p = (${f(Rr,2)} − ${f(d,2)})/(${f(u,2)} − ${f(d,2)}) = ${f(p,4)}. Al vencimiento: ${f(S*u*u)} / ${f(S*u*d)} / ${f(S*d*d)}; el ${typ} paga ${f(uu)} / ${f(ud)} / ${f(dd)}. Precio = [p²·${f(uu)} + 2p(1 − p)·${f(ud)} + (1 − p)²·${f(dd)}]/R² = ${f(V)}.`);
+  const okO=base.opts.find(o=>o.err===null),rest=base.opts.filter(o=>o.err!==null).slice(0,2);base.opts=_sh([okO,...rest,{s:arbTxt,err:"concepto"}]);return{...base,x:{typ,u,d,Rr,V,viol}}},
+/* ¿Hay arbitraje en el árbol? (guía 8) */
+opNoArb(){const c=P(["alto","bajo","ok","ok"]);let u,d,Rr;
+  if(c==="alto"){u=1+RI(1,5)/100;d=1-RI(1,8)/100;Rr=u+RI(0,4)/100}else if(c==="bajo"){d=1+RI(1,4)/100;u=d+RI(3,10)/100;Rr=1+RI(0,Math.round((d-1)*100)-1)/100}else{u=1+RI(5,15)/100;d=1-RI(3,12)/100;Rr=1+RI(0,Math.round((u-1)*100)-1)/100}
+  const o=[{s:"Sí: vender la acción en corto y comprar el bono",err:c==="alto"?null:"signo"},{s:"Sí: comprar la acción y endeudarse con el bono",err:c==="bajo"?null:"signo"},{s:"No hay oportunidad de arbitraje",err:c==="ok"?null:"concepto"},{s:"No se puede saber sin las probabilidades reales",err:"concepto"}];
+  return{t:"Binomial",title:"No arbitraje en el árbol",q:`Binomial de un período: al final del período el precio de la acción se multiplica por ${f(u,2)} o por ${f(d,2)}, y un bono cupón cero paga ${f((Rr-1)*100,0)}% por período. ¿Hay arbitraje?`,opts:_sh(o),
+   exp:`No arbitraje exige d < R < u: ${f(d,2)} < ${f(Rr,2)} < ${f(u,2)}${c==="ok"?" se cumple.":c==="alto"?" falla porque R ≥ u: el bono le gana a la acción en los dos estados.":" falla porque R ≤ d: la acción le gana al bono en los dos estados."}`,x:{u,d,Rr,c}}},
+/* Call contra put at the money (guía MC 3) */
+opATM(){const c=P(["r","r","cero","div"]),r=c==="cero"?0:RI(2,8),q=c==="div"?r+RI(1,4):0;
+  const o=[{s:"El call vale más que el put",err:c==="r"?null:"signo"},{s:"El call vale lo mismo que el put",err:c==="cero"?null:"concepto"},{s:"El put vale más que el call",err:c==="div"?null:"signo"},{s:"No se puede responder con la información suministrada",err:"concepto"}];
+  return{t:"Paridad",title:"Call y put at the money",q:`Call y put europeos at the money sobre la misma acción, con el mismo strike y vencimiento. ${c==="cero"?"La tasa de interés es 0%":`La tasa de interés es ${r}%`}${c==="div"?` y la acción paga un dividendo continuo de ${q}%`:" y la acción no paga dividendos"}. ¿Cuál es verdadera?`,opts:_sh(o),
+   exp:c==="div"?`Con dividendo continuo, C − P = S·e^(−qT) − K·e^(−rT). At the money (S = K) y q > r: es negativo, el put vale más.`:`C − P = S − K·e^(−rT). At the money S = K: ${c==="cero"?"con r = 0 da 0, valen lo mismo":"con r > 0, K·e^(−rT) < K y el call vale más"}.`,x:{c,r,q}}},
+/* Qué posición tomar según la visión de precio y volatilidad (guía 1) */
+opView(){const V=[["baje el precio de la acción y también baje su volatilidad","Vender un call"],["suba el precio de la acción y baje su volatilidad","Vender un put"],["baje el precio de la acción y suba su volatilidad","Comprar un put"],["suba el precio de la acción y suba su volatilidad","Comprar un call"],["la acción se mueva mucho, sin saber hacia dónde","Comprar un straddle"],["la acción se quede quieta y baje la volatilidad","Vender un straddle"]],k=RI(0,V.length-1),ok=V[k][1];
+  const pool=V.map(v=>v[1]).filter(x=>x!==ok);return{t:"Estrategias",title:"Posición según la visión",q:`¿Qué posición en opciones sin cobertura tomarías si esperás que ${V[k][0]}?`,
+   opts:_sh([{s:ok,err:null},...shuffle(pool).slice(0,3).map(s=>({s,err:/Vender|Comprar/.test(s)&&s.split(" ")[0]!==ok.split(" ")[0]?"punta":"concepto"}))]),
+   exp:"Comprado en opciones: delta según el tipo (call +, put −), vega positiva y theta negativa. Vendido: al revés. Un straddle comprado no tiene dirección (delta ≈ 0) y gana con volatilidad.",x:{k}}}
+});
+/* Binomial de dos períodos con dividendo proporcional en t = 1: call americano */
+G.binDiv={t:"Binomial",title:"Call americano con dividendo en el árbol",gen(){
+  let u,d,Rr,K,dv,o;for(let tries=0;;tries++){u=r2(R(1.08,1.25),2);d=r2(R(0.8,0.95),2);Rr=r2(R(1.01,1.05),2);if(!(d<Rr&&Rr<u))continue;
+   dv=P([0.04,0.05,0.06,0.08,0.1]);K=RI(92,108);const S=100,p=(Rr-d)/(u-d),c=x=>Math.max(x-K,0),Su=S*u,Sd=S*d,Sux=Su*(1-dv),Sdx=Sd*(1-dv);
+   const contU=(p*c(Sux*u)+(1-p)*c(Sux*d))/Rr,exU=c(Su),Vu=Math.max(contU,exU),contD=(p*c(Sdx*u)+(1-p)*c(Sdx*d))/Rr,exD=c(Sd),Vd=Math.max(contD,exD);
+   const C0=Math.max((p*Vu+(1-p)*Vd)/Rr,c(S)),C0e=(p*contU+(1-p)*contD)/Rr;
+   if(c(Sux*u)<=0||Math.abs(exU-contU)<0.05)continue;if(tries<30&&(exU>contU)!==(Math.random()<0.5))continue;
+   o={S,u,d,Rr,K,dv,p,Su,Sd,Sux,contU,exU,Vu,contD,exD,Vd,C0,C0e};break}
+  const x=o;return{ctx:`S = 100; cada período la acción sube ×${f(x.u)} o baja ×${f(x.d)}; R = ${f(x.Rr)} por período. Al final del período 1 la acción paga un dividendo de ${f(x.dv*100,0)}% de su precio: S·u y S·d son precios con dividendo y justo después caen a S·u·(1 − δ) y S·d·(1 − δ). Call americano con K = ${x.K} a dos períodos. Supuesto: ejercer justo antes del dividendo vale S con dividendo − K.`,
+   steps:[{l:"Probabilidad neutral al riesgo",a:x.p,h:"(R − d)/(u − d): el dividendo lo cobra el dueño de la acción, así que su retorno total sigue siendo u o d."},
+    {l:"Precio ex-dividendo en el nodo de suba",a:x.Sux,h:`S·u·(1 − δ) = ${f(x.Su)} × ${f(1-x.dv)}.`},
+    {l:"Valor de continuar en el nodo de suba",a:x.contU,h:`[p·máx(${f(x.Sux*x.u)} − ${x.K}; 0) + (1 − p)·máx(${f(x.Sux*x.d)} − ${x.K}; 0)]/R, sobre los precios ex-dividendo.`},
+    {l:`¿Conviene ejercer en el nodo de suba, justo antes del dividendo? (ejercer vale ${f(x.exU)})`,c:x.exU>x.contU?0:1,opts:["Sí, ejercer vale más que continuar","No, continuar vale más"],h:"Compará los dos números; el dividendo baja el precio después del ejercicio."},
+    {l:"Valor del call americano hoy",a:x.C0,h:"[p·V_u + (1 − p)·V_d]/R, con V = máx(ejercer; continuar) en cada nodo."}],
+   exp:`Nodo de suba: ejercer ${f(x.exU)} contra continuar ${f(x.contU)} → ${x.exU>x.contU?"se ejerce antes del dividendo":"se continúa"}. Nodo de baja: ejercer ${f(x.exD)}, continuar ${f(x.contD)}. Call americano = ${f(x.C0)}; el europeo (sin ejercicio anticipado) vale ${f(x.C0e)}. Sin dividendos, un call americano nunca se ejerce antes; con dividendos, puede convenir hacerlo justo antes del ex-dividendo.`,x}}};
+/* Simulacro de la Parte 2 con el formato de la guía: prácticas de los generadores de opciones y teoría de la guía */
+const OPK=["opPutBound","opCallBound","opIns","opRepl","opTwo","opNoArb","opATM","opView"].concat(Object.keys(MCB).filter(k=>{try{const q=MCB[k]();return["Paridad","Opciones","Estrategias","Binomial","Black-Scholes"].includes(q.t)}catch(e){return false}}).filter(k=>!/^op/.test(k)));
+function buildOpc(n){n=n||15;const np=Math.round(n*0.55),acc=topicAcc(),pr=[],used={};
+  const cand=[];OPK.forEach(k=>{for(let j=0;j<2;j++)cand.push(MCB[k]())});
+  for(let i=0;i<np;i++){const ws=cand.map(q=>q&&(used[q.title]||0)<1?weakW(acc,q.t):0);let x=ws.reduce((a,b)=>a+b,0)*Math.random(),j=0;for(;j<ws.length-1;j++){x-=ws[j];if(x<=0)break}const q=cand[j];cand[j]=null;used[q.title]=1;pr.push({...q,lim:180,kind:"p"})}
+  const th=shuffle(OPT.concat(OPG.filter((q,i)=>[0,1,2,4,5,6,7].includes(i)))).slice(0,n-np).map(q=>({...q,opts:shuffle(q.opts),lim:120,kind:"t"}));
+  return shuffle([...pr,...th])}
+/* </gop> */
 const GQT=[3,4,7,11,12,13,14,17,21,22,24,25,27,29,30];
+/* Notas con y sin descuento por incorrecta, contrafáctico de dejar en blanco las «Dudo» y precisión histórica de «Dudo» */
+function examGrades(ans,n){const ok=ans.filter(a=>a.right).length,blank=ans.filter(a=>a.sel===null).length,bad=n-ok-blank,du=ans.filter(a=>a.conf==="dudo"),dOk=du.filter(a=>a.right).length,dBad=du.length-dOk;
+  const nota=(o,b,d)=>Math.max(0,o-d*b)/n*10;let hOk=0,hN=0;log.filter(r=>r.kind==="exam"&&r.cal&&r.cal.dudo).forEach(r=>{hOk+=r.cal.dudo[0];hN+=r.cal.dudo[1]});
+  return{ok,bad,blank,n0:ok/n*10,n4:nota(ok,bad,0.25),n3:nota(ok,bad,1/3),dudo:du.length,dudoOk:dOk,cf4:nota(ok-dOk,bad-dBad,0.25),cf3:nota(ok-dOk,bad-dBad,1/3),histDudo:hN>=5?hOk/hN:null}}
 function buildFinal(){const acc=topicAcc(),cand=[];Object.keys(MCB).forEach(k=>{for(let j=0;j<3;j++)cand.push(MCB[k]())});const used={},pr=[];
   for(let i=0;i<15;i++){const ws=cand.map(q=>q&&(used[q.title]||0)<1?weakW(acc,q.t):0);let x=ws.reduce((a,b)=>a+b,0)*Math.random(),j=0;for(;j<ws.length-1;j++){x-=ws[j];if(x<=0)break}const q=cand[j];cand[j]=null;used[q.title]=(used[q.title]||0)+1;pr.push({...q,lim:180,kind:"p"})}
-  const th=[];for(let i=0;i<3;i++)th.push(mcRQ());shuffle(E).slice(0,4).forEach(c=>th.push(mcE(c)));shuffle(W.filter(wOK)).slice(0,4).forEach(c=>th.push(mcW(c)));
-  shuffle(GQ.filter(q=>GQT.includes(q.n))).slice(0,4).forEach(q=>{const m=mcGQ(q);th.push({...m,opts:shuffle(m.opts)})});
+  const th=[];for(let i=0;i<2;i++)th.push(mcRQ());shuffle(E).slice(0,3).forEach(c=>th.push(mcE(c)));shuffle(W.filter(wOK)).slice(0,3).forEach(c=>th.push(mcW(c)));
+  shuffle(GQ.filter(q=>GQT.includes(q.n))).slice(0,3).forEach(q=>{const m=mcGQ(q);th.push({...m,opts:shuffle(m.opts)})});
+  shuffle(OPT).slice(0,4).forEach(q=>th.push({...q,opts:shuffle(q.opts)}));
   return shuffle([...pr,...th.map(q=>({...q,lim:120,kind:"t"}))])}
 function buildExam(n){const qs=[],nk=n===30?18:9,nr=n===30?4:2,ne=n===30?4:2,nw=n-nk-nr-ne;let keys=[];
   const acc=topicAcc(),cand=[];Object.keys(MCB).forEach(k=>{for(let j=0;j<3;j++)cand.push(MCB[k]())});const used={};for(let i=0;i<nk;i++){const ws=cand.map(q=>q&&(used[q.title]||0)<2?weakW(acc,q.t):0);let x=ws.reduce((a,b)=>a+b,0)*Math.random(),j=0;for(;j<ws.length-1;j++){x-=ws[j];if(x<=0)break}const q=cand[j];cand[j]=null;used[q.title]=(used[q.title]||0)+1;qs.push(q)}
@@ -1186,43 +1389,49 @@ function buildExam(n){const qs=[],nk=n===30?18:9,nr=n===30?4:2,ne=n===30?4:2,nw=
 function renderExam(card){
   card.insertAdjacentHTML("beforeend",`<div class="cmeta"><span class="kind">${KIND.exam}</span><span>Multiple choice</span></div>`);
   const h=document.createElement("h3");h.className="ctitle";h.textContent="Simulacro de examen";card.appendChild(h);
-  const intro=document.createElement("p");intro.className="ctx";intro.textContent="Como el final: 30 preguntas, 15 prácticas (3 minutos cada una) y 15 teóricas (2 minutos cada una), sin corrección hasta el final y sin volver atrás. Cada respuesta se marca «Seguro» o «Dudo». Los distractores son los errores típicos (signo, descuento, unidades, plazo, punta). Bien +20 XP; mal −10 (×2 si marcaste «Seguro»); 70% o más, +100 XP.";card.appendChild(intro);
-  const row=document.createElement("div");row.className="row";[["f","Formato del final: 15 prácticas + 15 teóricas (75 min)"],[15,"Corto: 15 preguntas (≈ 22 min)"],["g","Guía oficial: 30 preguntas reales (≈ 45 min)"]].forEach(([n,l])=>{const b=document.createElement("button");b.className="btn"+(n==="f"?" primary":"");b.textContent=l;b.onclick=()=>runExam(card,n);row.appendChild(b)});card.appendChild(row);
+  const intro=document.createElement("p");intro.className="ctx";intro.textContent="Como el final: 30 preguntas, 15 prácticas (3 minutos cada una) y 15 teóricas (2 minutos cada una), sin corrección hasta el final y sin volver atrás. Cada respuesta se marca «Seguro» o «Dudo». Los distractores son los errores típicos (signo, descuento, unidades, plazo, punta). Como en el examen real, cada pregunta tiene la opción «No sabe / no contesta»: no suma ni resta. Al final ves la nota sin descuento y con descuento por incorrecta (−¼ y −⅓), y si te convenía dejar en blanco las dudosas. Bien +20 XP; mal −10 (×2 si marcaste «Seguro»); en blanco 0; 70% o más, +100 XP.";card.appendChild(intro);
+  const row=document.createElement("div");row.className="row";[["f","Formato del final: 15 prácticas + 15 teóricas (75 min)"],["o","Opciones (Parte 2): 15 preguntas como la guía (≈ 38 min)"],["og","Guía de Opciones: los 13 ejercicios (≈ 30 min)"],[15,"Corto: 15 preguntas (≈ 22 min)"],["g","Guía oficial: 30 preguntas reales (≈ 45 min)"]].forEach(([n,l])=>{const b=document.createElement("button");b.className="btn"+(n==="f"?" primary":"");b.textContent=l;b.onclick=()=>runExam(card,n);row.appendChild(b)});card.appendChild(row);
   card.appendChild(Object.assign(document.createElement("p"),{className:"note",textContent:"Formato del final: 30 preguntas, 15 prácticas (3 min cada una) y 15 teóricas (2 min cada una). Los simulacros priorizan tus temas más flojos. La guía oficial reproduce las 30 preguntas de la guía de repaso de exámenes, en orden aleatorio."}));
 }
 function runExam(card,n){
-  const guide=n==="g",fin=n==="f";if(guide)n=GQ.length;if(fin)n=30;
-  const qs=fin?buildFinal():guide?shuffle(GQ.map(mcGQ)).map(q=>({...q,opts:shuffle(q.opts)})):buildExam(n),ans=[];let i=0,left=90,sel=null;card.textContent="";
+  const guide=n==="g",fin=n==="f",opc=n==="o",opg=n==="og";if(guide)n=GQ.length;if(fin)n=30;if(opc)n=15;if(opg)n=OPG.length;
+  const qs=fin?buildFinal():guide?shuffle(GQ.map(mcGQ)).map(q=>({...q,opts:shuffle(q.opts)})):opc?buildOpc(15):opg?shuffle(OPG).map(q=>({...q,opts:shuffle(q.opts),lim:150})):buildExam(n),ans=[];window.__exq=qs;let i=0,left=90,sel=null;card.textContent="";
   card.insertAdjacentHTML("beforeend",`<div class="cmeta"><span class="kind">${KIND.exam}</span><span id="ex-n"></span></div>`);
   const top=document.createElement("div");top.className="rapid-top";top.innerHTML=`<span>Pregunta <b id="ex-i">1</b> de ${n}</span><span>Tiempo <b id="ex-t">90</b> s</span>`;
   const bar=document.createElement("div");bar.className="xpbar";bar.innerHTML="<i id='ex-bar'></i>";
   const q=document.createElement("p");q.className="exq";const opts=document.createElement("div");opts.className="exopts";
   const act=document.createElement("div");act.className="row";const bs=document.createElement("button"),bd=document.createElement("button"),bk=document.createElement("button");
-  bs.className="btn primary";bs.textContent="Responder · Seguro";bd.className="btn primary";bd.textContent="Responder · Dudo";bk.className="btn";bk.textContent="Dejar en blanco";act.append(bs,bd,bk);
+  bs.className="btn primary";bs.textContent="Responder · Seguro";bd.className="btn primary";bd.textContent="Responder · Dudo";bk.className="btn primary";bk.textContent="Confirmar: no contesto";bk.hidden=true;act.append(bs,bd,bk);
   card.append(top,bar,q,opts,act);
   const draw=()=>{const Q=qs[i];sel=null;left=Q.lim||90;$("ex-i").textContent=i+1;$("ex-t").textContent=left;$("ex-n").textContent=(Q.kind==="p"?"Práctica · ":Q.kind==="t"?"Teórica · ":"")+Q.t;$("ex-bar").style.width=(i/n*100)+"%";q.textContent=Q.q;opts.textContent="";bs.disabled=bd.disabled=true;
-    Q.opts.forEach((o,j)=>{const b=document.createElement("button");b.type="button";b.className="exo";b.setAttribute("aria-pressed","false");b.textContent=`${"abcd"[j]}) ${o.s}`;
-      b.onclick=()=>{sel=j;bs.disabled=bd.disabled=false;opts.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))};opts.appendChild(b)})};
+    const pick=(b,j)=>{sel=j;const ns=j==="ns";bs.hidden=bd.hidden=ns;bk.hidden=!ns;bs.disabled=bd.disabled=false;opts.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))};
+    bs.hidden=bd.hidden=false;bk.hidden=true;
+    Q.opts.forEach((o,j)=>{const b=document.createElement("button");b.type="button";b.className="exo";b.setAttribute("aria-pressed","false");b.textContent=`${"abcdefgh"[j]}) ${o.s}`;b.onclick=()=>pick(b,j);opts.appendChild(b)});
+    {const b=document.createElement("button");b.type="button";b.className="exo exns";b.setAttribute("aria-pressed","false");b.textContent=`${"abcdefgh"[Q.opts.length]}) No sabe / no contesta`;b.onclick=()=>pick(b,"ns");opts.appendChild(b)}};
   const answer=c=>{const Q=qs[i];ans.push({Q,sel,conf:c});i++;if(i<n)draw();else finish()};
-  bs.onclick=()=>sel!==null&&answer("seguro");bd.onclick=()=>sel!==null&&answer("dudo");bk.onclick=()=>{sel=null;answer(null)};
+  bs.onclick=()=>sel!==null&&sel!=="ns"&&answer("seguro");bd.onclick=()=>sel!==null&&sel!=="ns"&&answer("dudo");bk.onclick=()=>{sel=null;answer(null)};
   draw();clearInterval(rapidTimer);
-  rapidTimer=setInterval(()=>{left--;const t=$("ex-t");if(t)t.textContent=left;if(left<=0)answer(sel!==null?"dudo":null)},1000);
+  rapidTimer=setInterval(()=>{left--;const t=$("ex-t");if(t)t.textContent=left;if(left<=0){if(sel==="ns")sel=null;answer(sel!==null?"dudo":null)}},1000);
   function finish(){clearInterval(rapidTimer);const m=tier().m;let ok=0,xp=0;const errs={},byT={},cal={seguro:[0,0],dudo:[0,0]};
     ans.forEach(a=>{const right=a.sel!==null&&a.Q.opts[a.sel].err===null;a.right=right;const bt=byT[a.Q.t]=byT[a.Q.t]||[0,0];bt[1]++;
       if(a.conf){cal[a.conf][1]++;if(right)cal[a.conf][0]++}
       if(right){ok++;bt[0]++;xp+=Math.round(20*(a.conf==="seguro"?1.25:0.8))}
-      else{const e=a.sel===null?"blank":a.Q.opts[a.sel].err;errs[e]=(errs[e]||0)+1;xp-=Math.round(10*m*(a.conf==="seguro"?2:a.conf==="dudo"?0.75:1))}});
+      else{const e=a.sel===null?"blank":a.Q.opts[a.sel].err;errs[e]=(errs[e]||0)+1;if(a.sel!==null)xp-=Math.round(10*m*(a.conf==="seguro"?2:a.conf==="dudo"?0.75:1))}});
     const pc=ok/n;if(pc>=0.7)xp+=100;
     const wrong=ans.filter(a=>!a.right);
     const summ=`${ok}/${n}. `+wrong.map(a=>`[${a.Q.t}] ${a.Q.title}: eligió ${a.sel===null?"blanco":a.Q.opts[a.sel].s} (${ERRL[a.sel===null?"blank":a.Q.opts[a.sel].err]})`).join(" | ");
-    const gx=award({id:fin?"exam:final":guide?"exam:guia":"exam",k:"exam",t:"Simulacro",title:fin?"Formato final (30)":guide?"Guía oficial (30)":`Simulacro de ${n}`},pc>=0.7,true,summ,{flat:xp,score:ok,miss:n-ok,errs,cal});
+    const gx=award({id:fin?"exam:final":guide?"exam:guia":opc?"exam:opc":opg?"exam:opg":"exam",k:"exam",t:"Simulacro",title:fin?"Formato final (30)":guide?"Guía oficial (30)":opc?"Opciones, formato guía (15)":opg?"Guía de Opciones (13)":`Simulacro de ${n}`},pc>=0.7,true,summ,{flat:xp,score:ok,miss:n-ok,errs,cal});
     if(pc>=0.7)confetti(180);
     card.textContent="";card.insertAdjacentHTML("beforeend",`<div class="cmeta"><span class="kind">${KIND.exam}</span><span>Resultado</span></div>`);
     const H=document.createElement("div");H.className="exres "+(pc>=0.7?"ok":"bad");H.innerHTML="<b></b><span></span>";H.firstChild.textContent=`${ok} de ${n} · ${Math.round(pc*100)}%`;
     H.lastChild.textContent=`${gx>=0?"+":"−"}${Math.abs(gx)} XP${pc>=0.7?" · incluye +100 por 70% o más":" · con 70% o más suma +100"}`;card.appendChild(H);
     const g=document.createElement("div");g.className="topics";Object.entries(byT).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).forEach(([t,[o,k]])=>{const d=document.createElement("div");d.className="tp";d.innerHTML="<b></b><span></span><div class='meter'><i></i></div>";
       d.querySelector("b").textContent=t;d.querySelector("span").textContent=`${o}/${k}`;const ii=d.querySelector("i");ii.style.width=Math.max(o/k*100,4)+"%";ii.className=o/k>=0.75?"":o/k>=0.5?"mid":"low";g.appendChild(d)});card.appendChild(g);
-    if(fin){const pk=k=>{const xs=ans.filter(a=>a.Q.kind===k);return`${xs.filter(a=>a.right).length}/${xs.length}`};const sp=document.createElement("p");sp.className="note";sp.style.fontWeight="600";sp.textContent=`Prácticas: ${pk("p")} · Teóricas: ${pk("t")}. Nota sobre 10: ${f(ok/n*10,1)}.`;card.appendChild(sp)}
+    if(fin||opc){const pk=k=>{const xs=ans.filter(a=>a.Q.kind===k);return`${xs.filter(a=>a.right).length}/${xs.length}`};const sp=document.createElement("p");sp.className="note";sp.style.fontWeight="600";sp.textContent=`Prácticas: ${pk("p")} · Teóricas: ${pk("t")}.`;card.appendChild(sp)}
+    {const g=examGrades(ans,n),gp=document.createElement("div");gp.className="exgrades";gp.innerHTML="<p class='note' style='font-weight:600'></p><p class='note'></p><p class='note'></p>";const ps=gp.querySelectorAll("p");
+     ps[0].textContent=`Nota sobre 10 · sin descuento ${f(g.n0,1)} · con −¼ por incorrecta ${f(g.n4,1)} · con −⅓ ${f(g.n3,1)}. Bien ${g.ok}, mal ${g.bad}, sin contestar ${g.blank}.`;
+     ps[1].textContent=g.dudo?`Si hubieras dejado en blanco las ${g.dudo} que marcaste «Dudo» (acertaste ${g.dudoOk}): con −¼ tendrías ${f(g.cf4,1)} (${g.cf4>g.n4+1e-9?"te convenía dejarlas":g.cf4<g.n4-1e-9?"te convenía contestarlas":"daba lo mismo"}); con −⅓, ${f(g.cf3,1)}.`:"No marcaste ninguna respuesta como «Dudo».";
+     ps[2].textContent=`Regla: con descuento d por incorrecta, contestar conviene si tu probabilidad de acertar supera d/(1 + d): 20% con −¼ y 25% con −⅓. Tus «Dudo» aciertan ${g.histDudo===null?"(todavía sin datos)":Math.round(g.histDudo*100)+"%"} en todos tus simulacros: ${g.histDudo===null?"seguí marcando la confianza.":g.histDudo>0.25?"contestalas.":g.histDudo>0.2?"contestalas solo si el descuento es −¼.":"dejalas en blanco."} No sabemos si el final descuenta: confirmalo con la cátedra.`;card.appendChild(gp)}
     const sc=cal.seguro,dc=cal.dudo,cp=document.createElement("p");cp.className="note";cp.textContent=`Calibración: «Seguro» ${sc[0]}/${sc[1]} bien; «Dudo» ${dc[0]}/${dc[1]} bien.`+(sc[1]&&sc[0]/sc[1]<0.8?" Marcaste «Seguro» en respuestas mal: ese es el error más caro del examen.":"");card.appendChild(cp);
     const ent=Object.entries(errs).sort((a,b)=>b[1]-a[1]);if(ent.length){const ep=document.createElement("p");ep.className="note";ep.textContent="Tipos de error: "+ent.map(([k,v])=>`${ERRL[k]} ${v}`).join(" · ");card.appendChild(ep)}
     if(wrong.length){const h2=document.createElement("h3");h2.className="ctitle";h2.style.fontSize="16px";h2.textContent="Para revisar";card.appendChild(h2);
@@ -1543,11 +1752,11 @@ const LESSONS=[
  ex:"S = K = 100, C = 6,10, P = 2,20 → C − P = 3,90 = 100 − 100·e^(−rT) → e^(−rT) = 0,961 → F = 100/0,961 = 104,06.",
  g:["parF","parArb","parF"],q:[mb("parS"),me("e2"),me("e13"),mw("w13"),mw("w21"),mr(7)]},
 {id:"L11",t:"Opciones",n:"Intrínseco, extrínseco y ejercicio anticipado",
- c:"El precio de una opción se descompone en intrínseco (lo que da ejercer hoy) más dos componentes que salen de la paridad: A, el valor de poder no ejercer (la opción contraria), y B, el valor del tiempo sobre el strike. A siempre suma. B suma en el call (pagás K tarde) y resta en el put (cobrás K tarde).",
- f:["C = (S − K) + P + K(1 − e^(−rT))","P = (K − S) + C − K(1 − e^(−rT))","Extrínseco = precio − intrínseco"],
+ c:"El precio de una opción se descompone en intrínseco (lo que da ejercer hoy) más dos componentes que salen de la paridad: A, el valor de poder no ejercer (la opción contraria), y B, el valor del tiempo sobre el strike. A siempre suma. B suma en el call (pagás K tarde) y resta en el put (cobrás K tarde). En la guía de examen, A se llama «valor insurance» de la opción: es el valor de la opción contraria.",
+ f:["C = (S − K) + P + K(1 − e^(−rT))","P = (K − S) + C − K(1 − e^(−rT))","Extrínseco = precio − intrínseco","Valor insurance = A = la opción contraria; del put: A = P − (K − S) + K(1 − e^(−rT))"],
  tr:"Un «−C» o «−P» siempre está mal: la opcionalidad no puede valer negativo. Por eso un call americano sin dividendos no se ejerce antes, y un put americano muy adentro del dinero sí puede convenir ejercerlo (si B pesa más que A).",
  ex:"S = 110, K = 100, r = 5%, T = 1, P = 3. B = 100 × (1 − e^(−0,05)) = 4,88. C = 10 + 3 + 4,88 = 17,88.",
- g:["intr","intr","intr"],q:[mb("intr"),mb("intr"),mw("w2"),mw("w15"),mr(11)]},
+ g:["intr","intr","intr"],q:[mb("intr"),mb("opIns"),mb("intr"),mw("w2"),mw("w15"),mr(11)]},
 {id:"L12",t:"Estrategias",n:"Spreads y combinaciones",
  c:"Combinar opciones permite apostar a una dirección con ganancia y pérdida acotadas (spreads) o a la volatilidad (straddle, strangle, butterfly). Para analizar cualquier estrategia: identificá los strikes (donde se quiebra el gráfico), la prima neta y hacia dónde va cada extremo.",
  f:["Bull spread con calls (compra K₁, vende K₂): ganancia máx = (K₂ − K₁) − costo; pérdida máx = costo; equilibrio = K₁ + costo","Bear spread con puts (compra K₂, vende K₁): ganancia máx = (K₂ − K₁) − costo; equilibrio = K₂ − costo","Bear spread con calls (vende K₁, compra K₂): ganancia máx = crédito; pérdida máx = (K₂ − K₁) − crédito","Straddle comprado: equilibrios en K ± primas"],
@@ -1556,10 +1765,10 @@ const LESSONS=[
  g:["spread","spread","spread"],q:[mb("spread"),mb("spread"),mr(7),mr(13),mw("c3a"),mw("c3c"),mw("c3d"),mw("c3e"),mw("c3f")]},
 {id:"L13",t:"Binomial",n:"Árbol binomial",
  c:"La idea: una opción se puede copiar con dos cosas que ya conocés, acciones y plata en el banco. Armás una cartera de Δ acciones y B pesos en el banco (B negativo = pedís prestado) que pague exactamente lo mismo que la opción si la acción sube y si baja. Como paga lo mismo en los dos escenarios, hoy tiene que costar lo mismo que la opción; si no, hay arbitraje. No hace falta saber si es más probable que suba o que baje. Es una conciliación: dos escenarios, dos incógnitas (Δ y B), dos ecuaciones. Restás una ecuación de la otra y lo del banco se cancela, porque rinde lo mismo en los dos escenarios: te queda Δ. Reemplazás y sale B. El precio es lo que cuesta la cartera hoy: Δ·S + B. La probabilidad neutral al riesgo p es un atajo que da el mismo número; usalo para verificar. Con dos períodos es el mismo sistema en cada nodo, de atrás hacia adelante. En una americana, en cada nodo comparás ejercer contra continuar y te quedás con el mayor.",
- f:["Si sube: Δ·S_u + B·R = V_u","Si baja: Δ·S_d + B·R = V_d","Restando (B·R se cancela): Δ = (V_u − V_d)/(S_u − S_d)","Reemplazando en la de baja: B = (V_d − Δ·S_d)/R","Precio hoy = Δ·S + B","Verificación: p = (R − d)/(u − d); precio = [p·V_u + (1 − p)·V_d]/R","Americana: valor del nodo = máx(ejercer; continuar)"],
+ f:["No arbitraje: d < R < u (si R ≥ u, shorteás la acción y comprás el bono; si R ≤ d, al revés)","Si sube: Δ·S_u + B·R = V_u","Si baja: Δ·S_d + B·R = V_d","Restando (B·R se cancela): Δ = (V_u − V_d)/(S_u − S_d)","Reemplazando en la de baja: B = (V_d − Δ·S_d)/R","Precio hoy = Δ·S + B","Verificación: p = (R − d)/(u − d); precio = [p·V_u + (1 − p)·V_d]/R","Americana: valor del nodo = máx(ejercer; continuar)","Dividendo proporcional δ en t = 1: los precios caen a S·(1 − δ); el call americano puede ejercerse justo antes"],
  tr:"Δ = 1 solo si V_u − V_d = S_u − S_d, es decir, si la opción paga en los dos nodos siguientes. Si un nodo hijo vence fuera del dinero, su payoff es 0 y Δ queda entre 0 y 1: no lo pongas en 1 de memoria, sacalo del sistema. B se divide por R porque es plata de hoy que crece hasta el final del período. En la americana, compará los dos números antes de decidir.",
  ex:"S = 100, sube a 120 o baja a 90, R = 1,05, call K = 100. Payoffs: V_u = 20, V_d = 0.\nSistema: Δ·120 + B·1,05 = 20 y Δ·90 + B·1,05 = 0.\nRestando: Δ·30 = 20 → Δ = 0,667.\nEn la de baja: 0,667 × 90 + B·1,05 = 0 → B = −60/1,05 = −57,14 (pedís prestado).\nPrecio = 0,667 × 100 − 57,14 = 9,52.\nVerificación: p = (1,05 − 0,9)/(1,2 − 0,9) = 0,5 → (0,5 × 20 + 0,5 × 0)/1,05 = 9,52.",
- g:["binSys","bin2c","bin2"],q:[mb("bin1"),mb("bin1"),me("e7"),mw("w14")]},
+ g:["binSys","bin2c","bin2"],q:[mb("bin1"),mb("opRepl"),mb("opNoArb"),mb("opTwo"),me("e7"),mw("w14")]},
 {id:"L13b",t:"Binomial",n:"Delta hedging dinámico y cartera autofinanciante",
  c:"Es el mismo sistema de dos ecuaciones de la lección anterior, resuelto en cada nodo a medida que el árbol avanza. Quien vende un call queda obligado a pagar si el comprador ejerce. Para eliminar ese riesgo arma la cartera que replica el call: Δ unidades del subyacente más B en cash. Como Δ cambia en cada nodo, la cobertura es dinámica: cuando Δ sube compra subyacente y lo financia con deuda; cuando baja, vende y cancela deuda. Al vencimiento tiene una unidad del subyacente en los nodos donde lo van a ejercer y nada donde no.",
  f:["Δ₀ = (Cu − Cd)/(Su − Sd); B₀ = C₀ − Δ₀·S","Al llegar a u: comprás Δu − Δ₀ unidades","Bu = B₀·(1 + r) − (Δu − Δ₀)·Su","Bd = B₀·(1 + r) − (Δd − Δ₀)·Sd","Autofinanciante: Δ₀·Su + B₀·(1 + r) = Δu·Su + Bu = Cu","Al vencimiento: Δu·Suu + Bu·(1 + r) = Cuu"],
@@ -1567,11 +1776,11 @@ const LESSONS=[
  ex:"S = 100, u = 1,1, d = 0,9, r = 2% por período, K = 100: C₀ = 7,27, Cu = 12,35, Cd = 0. Δ₀ = 12,35/20 = 0,6175; B₀ = 7,27 − 61,75 = −54,48 (deuda).\nSi sube: Δu = 21/22 = 0,9546; comprás 0,3371 × 110 = 37,08 con deuda; Bu = −(54,48 × 1,02 + 37,08) = −92,62. En uu: 0,9546 × 121 − 92,62 × 1,02 = 21 = Cuu; en ud: 0,9546 × 99 − 94,47 = 0.\nSi baja: Δd = 0; vendés 0,6175 × 90 = 55,58 y cancelás justo la deuda: Bd = −55,57 + 55,58 ≈ 0.",
  g:["dhedge","dhedge","dhedge"],q:[mw("c3b"),mb("bin1"),mw("c3b"),mw("w14")]},
 {id:"L14",t:"Black-Scholes",n:"Black-Scholes y griegas",
- c:"Black-Scholes es el límite del binomial con muchos períodos. N(d₂) es la probabilidad neutral al riesgo de que el call termine adentro del dinero y N(d₁) es su delta. El put usa N(−d₂) y N(−d₁). El delta de una cartera es la suma de cantidad × delta × signo de cada posición.",
+ c:"Black-Scholes es el límite del binomial con muchos períodos. N(d₂) es la probabilidad neutral al riesgo de que el call termine adentro del dinero y N(d₁) es su delta. El put usa N(−d₂) y N(−d₁). El delta de una cartera es la suma de cantidad × delta × signo de cada posición. Griegas de opciones compradas: delta + en el call y − en el put; gamma y vega siempre positivas (convexidad); rho + en el call y − en el put (con más tasa, K·e^(−rT) vale menos); theta negativa, salvo un put europeo deep in the money, que puede ganar valor con el tiempo. Volatilidad implícita: la σ que reproduce el precio de mercado. La mueca de volatilidad (la implícita cambia con el strike) muestra que el supuesto de σ constante de Black-Scholes no se cumple; se explica por colas pesadas y demanda de puts de protección.",
  f:["d₁ = [ln(S/K) + (r + σ²/2)T]/(σ√T); d₂ = d₁ − σ√T","c = S·N(d₁) − K·e^(−rT)·N(d₂)","p = K·e^(−rT)·N(−d₂) − S·N(−d₁)","N(−d) = 1 − N(d)","Delta: call N(d₁); put N(d₁) − 1; acción 1","Delta de cartera = Σ cantidad × δ × (+1 comprado; −1 vendido)"],
  tr:"En el put van N(−d): con N(d) el precio puede dar negativo. En el delta de cartera, un put comprado resta y un put vendido suma.",
  ex:"S = K = 100, r = 5%, σ = 20%, T = 1. d₁ = 0,07/0,2 = 0,35; d₂ = 0,15. N(d₁) = 0,6368; N(d₂) = 0,5596. c = 63,68 − 95,12 × 0,5596 = 10,45. Por paridad, p = 10,45 − 100 + 95,12 = 5,57.",
- g:["bs","dagg","bs"],q:[mb("bs"),me("e12"),mw("w9"),mw("w10"),mw("w16"),mr(5),mr(6)]}
+ g:["bs","dagg","bs"],q:[mb("bs"),me("e12"),mw("w9"),mw("w10"),mw("w16"),mr(5),mr(6),...[0,1,2,3,6,7].map(i=>()=>({...OPT[i],opts:shuffle(OPT[i].opts)}))]}
 ];
 const closeL=(x,a)=>Math.abs(x-a)<=Math.max(Math.abs(a)*0.005,Math.abs(a)<1?0.002:0.01);
 function bestStars(id){return log.filter(r=>r.kind==="lesson"&&r.cid==="lesson:"+id&&r.correct).reduce((m,r)=>Math.max(m,r.score||0),0)}

@@ -22,6 +22,21 @@ STRESS=r"""()=>{const bad=[];const F=(...a)=>{if(bad.length<30)bad.push(a.join('
  LESSONS.forEach(L=>(L.q||[]).forEach((q,j)=>{for(let i=0;i<200;i++)one(typeof q==='function'?q():q)}));
  for(let i=0;i<200;i++){const X=buildFinal();if(X.length!==30)F('final len',X.length);if(X.filter(q=>q.kind==='p').length!==15)F('final 15p');X.forEach(one)}
  GQ.forEach(q=>one(mcGQ(q)));
+ // Guía de Opciones: banco fijo, teoría y generadores nuevos (con recálculo independiente)
+ [...OPG,...OPT].forEach(q=>{if(q.opts.length!==4)F('guía opts',q.title);if(q.opts.filter(o=>o.err===null).length!==1)F('guía una correcta',q.title);if(new Set(q.opts.map(o=>o.s)).size!==4)F('guía dup',q.title)});
+ if(OPG.length!==13)F('OPG 13',OPG.length);
+ const ok_=q=>q.opts.find(o=>o.err===null).s;
+ for(let i=0;i<3000;i++){
+  let q=MCB.opRepl(),x=q.x,pay=v=>x.typ==="call"?Math.max(v-x.K,0):Math.max(x.K-v,0),D=(pay(x.Su)-pay(x.Sd))/(x.Su-x.Sd),B=(pay(x.Sd)-D*x.Sd)/x.Rr;
+  if(!ok_(q).includes(f(Math.abs(D)))||!ok_(q).includes(B<0?"endeudarse":"prestar")||!ok_(q).startsWith(D>=0?"Comprar":"Vender"))F('opRepl',ok_(q),D,B);
+  q=MCB.opTwo();x=q.x;if(x.viol){if(!ok_(q).startsWith("No se puede"))F('opTwo viol')}else{const p=(x.Rr-x.d)/(x.u-x.d),py=v=>x.typ==="call"?Math.max(v-100,0):Math.max(100-v,0);let V=0;for(let k=0;k<=2;k++){const c=[1,2,1][k];V+=c*Math.pow(p,2-k)*Math.pow(1-p,k)*py(100*Math.pow(x.u,2-k)*Math.pow(x.d,k))}V/=x.Rr*x.Rr;if(ok_(q)!==f(V))F('opTwo',ok_(q),V)}
+  q=MCB.opIns();x=q.x;const A=x.typ==="put"?x.pr-(x.K-x.S)+x.K*(1-Math.exp(-x.r*x.T)):x.pr-(x.S-x.K)-x.K*(1-Math.exp(-x.r*x.T));if(ok_(q)!==f(A))F('opIns',ok_(q),A);if(!(A>0))F('opIns A>0',A);
+  q=MCB.opPutBound();x=q.x;if((x.Pp<x.lb)!==x.arb||!(x.Pp>0))F('opPutBound',x);if(ok_(q).startsWith("No")===x.arb)F('opPutBound ok',ok_(q));
+  q=MCB.opCallBound();x=q.x;if((x.C<x.lb)!==x.arb||!(x.C>0))F('opCallBound',x);if(ok_(q).startsWith("No")===x.arb)F('opCallBound ok',ok_(q));
+  q=MCB.opNoArb();x=q.x;const c=x.Rr>=x.u?"alto":x.Rr<=x.d?"bajo":"ok";if(c!==x.c)F('opNoArb',x);
+  q=MCB.opATM();x=q.x;const cp=x.c==="div"?(-1):x.c==="cero"?0:1;if(ok_(q)!==(cp>0?"El call vale más que el put":cp<0?"El put vale más que el call":"El call vale lo mismo que el put"))F('opATM',x)}
+ for(let i=0;i<1500;i++){const I=G.binDiv.gen(),x=I.x;if(x.C0<x.C0e-1e-9)F('binDiv americana < europea');if(I.steps[3].c!==(x.exU>x.contU?0:1))F('binDiv decisión');if(Math.abs(I.steps[4].a-x.C0)>1e-9)F('binDiv C0')}
+ for(let i=0;i<300;i++){const X=buildOpc(15);if(X.length!==15)F('buildOpc len',X.length);X.forEach(one)}
  // parArb: el call y el put cotizan positivos y el diagnóstico de arbitraje es coherente (5.000 corridas)
  {let neg=0;for(let i=0;i<5000;i++){const I=G.parArb.gen(),m=I.ctx.match(/Call (\S+) y put (\S+?)\.$/);if(!m){F('parArb ctx',I.ctx);continue}
   const C=num(m[1]),Pp=num(m[2]),fair=I.steps[1].a,gap=(C-Pp)-fair;
@@ -93,7 +108,25 @@ with sync_playwright() as p:
         if "Mismo número" not in ft or fig.locator("button").is_visible():errs.append(f"{w} árbol paso a paso: {ft[-200:]}")
         if pg.evaluate("document.documentElement.scrollWidth")>w:errs.append(f"{w} L13 scroll horizontal")
         if w==390:fig.screenshot(path="l13.png")
-        # Puente Aprender → Desafíos
+        # Simulacro con el formato de la guía: «No sabe/no contesta», notas con descuento y contrafáctico
+        if w==390:
+            pg.click("#tab-play");pg.click('.mode[data-m="exam"]');pg.wait_for_timeout(100)
+            pg.click("#card button:has-text('Opciones (Parte 2)')");pg.wait_for_timeout(100)
+            plan=["ns","bad","bad"]+["ok"]*12
+            for i,act in enumerate(plan):
+                ex=pg.locator("#card .exo");cnt=ex.count()
+                if ex.nth(cnt-1).inner_text().split(") ",1)[1]!="No sabe / no contesta":errs.append(f"{w} última opción no es NS/NC")
+                if act=="ns":ex.nth(cnt-1).click();pg.click("#card button:has-text('Confirmar: no contesto')")
+                else:
+                    k=pg.evaluate(f"window.__exq[{i}].opts.findIndex(o=>o.err{'===' if act=='ok' else '!=='}null)")
+                    ex.nth(k).click();pg.click("#card button:has-text('Responder · "+("Dudo" if act=="bad" else "Seguro")+"')")
+                pg.wait_for_timeout(30)
+            g=pg.inner_text("#card .exgrades")
+            # 12 bien, 2 mal, 1 en blanco de 15: sin descuento 8,0; −¼: (12 − 0,5)/15×10 = 7,7; −⅓: 7,6. Contrafáctico: las 2 «Dudo» en blanco → 8,0.
+            for want in ("sin descuento 8,0","con −¼ por incorrecta 7,7","con −⅓ 7,6","Bien 12, mal 2, sin contestar 1","con −¼ tendrías 8,0 (te convenía dejarlas)"):
+                if want not in g:errs.append(f"{w} notas: falta «{want}» en {g[:300]}")
+            if pg.evaluate("log.filter(r=>r.kind==='exam').slice(-1)[0].title")!="Opciones, formato guía (15)":errs.append(f"{w} registro del simulacro")
+                # Puente Aprender → Desafíos
         if HIST:
             lt=sorted(pg.evaluate("[...learnedTopics()]"));print(w,"temas aprendidos:",lt)
             if lt!=sorted(["Forwards","Futuros","ROFEX","Tasas"]):errs.append(f"{w} temas aprendidos {lt}")

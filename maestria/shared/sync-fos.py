@@ -14,4 +14,7 @@ subprocess.run(["python3",os.path.join(H,"shared","build-amano.py")],check=True,
 am="/* <am> */\n"+open(os.path.join(H,"shared","amano-host.js"),encoding="utf-8").read().strip()+"\n"+open(os.path.join(H,"fos","amano-data.js"),encoding="utf-8").read().strip()+"\n/* </am> */\n"
 if "/* <am> */" in s:s=re.sub(r"/\* <am> \*/.*?/\* </am> \*/\n?",lambda m:am,s,count=1,flags=re.S)
 else:s=s.replace("/* <vz> ",am+"/* <vz> ",1)
+gop=open(os.path.join(H,"fos","guia-opciones.js"),encoding="utf-8").read().strip()+"\n"
+if "/* <gop> " in s:s=re.sub(r"/\* <gop> .*?/\* </gop> \*/\n?",lambda m:gop,s,count=1,flags=re.S)
+else:s=s.replace("const GQT=",gop+"const GQT=",1)
 open(p,"w",encoding="utf-8").write(s);print("FOS sincronizado:",len(blk),"bytes de gráficos,",len(am),"bytes de lecciones a mano")
