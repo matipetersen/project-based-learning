@@ -22,6 +22,12 @@ STRESS=r"""()=>{const bad=[];const F=(...a)=>{if(bad.length<30)bad.push(a.join('
  LESSONS.forEach(L=>(L.q||[]).forEach((q,j)=>{for(let i=0;i<200;i++)one(typeof q==='function'?q():q)}));
  for(let i=0;i<200;i++){const X=buildFinal();if(X.length!==30)F('final len',X.length);if(X.filter(q=>q.kind==='p').length!==15)F('final 15p');X.forEach(one)}
  GQ.forEach(q=>one(mcGQ(q)));
+ // Banco de clases (80 preguntas): 4 opciones, 1 correcta, sin duplicados, tema válido; simulacro del banco
+ if(BANK.length!==80)F('BANK 80',BANK.length);if(new Set(BANK.map(q=>q.id)).size!==80)F('BANK ids');
+ BANK.forEach(q=>{one({...bkMC(q),title:q.id});if(q.opts.length!==4)F('bk 4',q.id);if(!TOPX.includes(q.t))F('bk tema',q.id,q.t)});
+ for(let i=0;i<200;i++){const X=buildBank30();if(X.length!==30||X.filter(q=>q.kind==='p').length!==15)F('bank30');if(new Set(X.map(q=>q.q)).size!==30)F('bank30 dup');X.forEach(one)}
+ {const X=buildFinal();if(X.filter(q=>/^Clase \d/.test(q.title)).length!==8)F('final sin 8 del banco')}
+ {const X=buildOpc(15);if(X.filter(q=>/^Clase \d/.test(q.title)).length!==5)F('opc sin 5 del banco')}
  // Guía de Opciones: banco fijo, teoría y generadores nuevos (con recálculo independiente)
  [...OPG,...OPT].forEach(q=>{if(q.opts.length!==4)F('guía opts',q.title);if(q.opts.filter(o=>o.err===null).length!==1)F('guía una correcta',q.title);if(new Set(q.opts.map(o=>o.s)).size!==4)F('guía dup',q.title)});
  if(OPG.length!==13)F('OPG 13',OPG.length);
@@ -158,6 +164,29 @@ with sync_playwright() as p:
             if pg.input_value("#f-topic")!="":errs.append(f"{w} tras el puente no vuelve a todos los temas")
             if pg.evaluate("document.documentElement.scrollWidth")>w:errs.append(f"{w} desafíos scroll horizontal")
             if w==390:pg.screenshot(path="b390.png")
+        # Banco de clases: secuencial, registra kind bank, la fallada entra al repaso
+        pg.click("#tab-play");pg.click('.mode[data-m="bank"]');pg.wait_for_timeout(120)
+        nt=pg.inner_text("#pool-note")
+        if "de 80" not in nt:errs.append(f"{w} nota del banco: {nt}")
+        id0=pg.evaluate("cur.id")
+        if id0!="bk:f1t1" and not HIST:errs.append(f"{w} el banco no arranca por la primera: {id0}")
+        pg.locator("#card .conf button").first.click()
+        k=pg.evaluate("[...document.querySelectorAll('#card .exo')].findIndex(b=>cur.opts.find(o=>o.err===null).s===b.textContent.slice(3))")
+        pg.locator("#card .exo").nth(k).click();pg.wait_for_timeout(80)
+        r=pg.evaluate("log[log.length-1]")
+        if r["kind"]!="bank" or r["cid"]!=id0 or not r["correct"]:errs.append(f"{w} registro del banco {r}")
+        if "Correcto" not in pg.inner_text("#card .result"):errs.append(f"{w} sin resultado en banco")
+        pg.click("#card .result button");pg.wait_for_timeout(80);id1=pg.evaluate("cur.id")
+        if id1==id0:errs.append(f"{w} el banco repite la misma")
+        pg.locator("#card .conf button").nth(1).click()
+        k=pg.evaluate("[...document.querySelectorAll('#card .exo')].findIndex(b=>cur.opts.find(o=>o.err===null).s!==b.textContent.slice(3))")
+        pg.locator("#card .exo").nth(k).click();pg.wait_for_timeout(80)
+        if pg.evaluate("log[log.length-1].correct")!=False or id1 not in pg.evaluate("revDue()"):errs.append(f"{w} la fallada del banco no entra al repaso")
+        if "Correcta:" not in pg.inner_text("#card .result"):errs.append(f"{w} el banco no muestra la correcta")
+        if pg.evaluate("document.documentElement.scrollWidth")>w:errs.append(f"{w} banco scroll horizontal")
+        if w==390:pg.screenshot(path="bk390.png",full_page=False)
+        pg.click('.mode[data-m="exam"]');pg.wait_for_timeout(80);pg.click("#card button:has-text('Banco de clases')");pg.wait_for_timeout(80)
+        if pg.evaluate("window.__exq.length")!=30:errs.append(f"{w} simulacro banco")
         ctx.close()
     b.close()
 print("ERRS",errs)

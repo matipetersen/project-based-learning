@@ -193,6 +193,8 @@ const OPK=["opPutBound","opCallBound","opIns","opRepl","opTwo","opNoArb","opATM"
 function buildOpc(n){n=n||15;const np=Math.round(n*0.55),acc=topicAcc(),pr=[],used={};
   const cand=[];OPK.forEach(k=>{for(let j=0;j<2;j++)cand.push(MCB[k]())});
   for(let i=0;i<np;i++){const ws=cand.map(q=>q&&(used[q.title]||0)<1?weakW(acc,q.t):0);let x=ws.reduce((a,b)=>a+b,0)*Math.random(),j=0;for(;j<ws.length-1;j++){x-=ws[j];if(x<=0)break}const q=cand[j];cand[j]=null;used[q.title]=1;pr.push({...q,lim:180,kind:"p"})}
-  const th=shuffle(OPT.concat(OPG.filter((q,i)=>[0,1,2,4,5,6,7].includes(i)))).slice(0,n-np).map(q=>({...q,opts:shuffle(q.opts),lim:120,kind:"t"}));
+  const OT=["Paridad","Opciones","Estrategias","Binomial","Black-Scholes"],ob=q=>OT.includes(q.t);
+  pr.splice(0,2,...bkPick("practica",2,ob).map(q=>({...q,lim:180,kind:"p"})));
+  const th=shuffle(OPT.concat(OPG.filter((q,i)=>[0,1,2,4,5,6,7].includes(i)))).slice(0,n-np-3).map(q=>({...q,opts:shuffle(q.opts),lim:120,kind:"t"})).concat(bkPick("teorica",3,ob).map(q=>({...q,lim:120,kind:"t"})));
   return shuffle([...pr,...th])}
 /* </gop> */

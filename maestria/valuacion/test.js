@@ -1,5 +1,5 @@
-const fs=require('fs');const src=fs.readFileSync(require('path').join(__dirname,'gens.js'),'utf8');
-const m=new Function(src+";return{buildOK,canonEq,daysStreak,goalOf,dayNum,PC2MC,QT,QTV,FINAL20,buildFinal,C6,APPLE5,G,B,W,E,RQL,TEO,MCB,genFlow,genCase,buildExam,APPLE5,FL,num,f,closeTo,shuffle}")();
+const fs=require('fs');const src=fs.readFileSync(require('path').join(__dirname,'banco-clases.js'),'utf8')+'\n'+fs.readFileSync(require('path').join(__dirname,'gens.js'),'utf8');
+const m=new Function(src+";return{BANKV,bkPickV,approxMC,MT4,buildOK,canonEq,daysStreak,goalOf,dayNum,PC2MC,QT,QTV,FINAL20,buildFinal,C6,APPLE5,G,B,W,E,RQL,TEO,MCB,genFlow,genCase,buildExam,APPLE5,FL,num,f,closeTo,shuffle}")();
 let bad=0;const fail=(...a)=>{bad++;if(bad<25)console.log("FAIL",...a)};
 const finite=x=>typeof x==="number"&&isFinite(x);
 for(const [k,g] of Object.entries(m.G)){for(let i=0;i<3000;i++){const I=g.gen();
@@ -96,4 +96,12 @@ m.E.forEach(e=>{if(!(e.bad>=0&&e.bad<e.steps.length))fail("E bad",e.id)});
  T("b14","Equity | = | Caja excedente | + | EV | − | Deuda",true);
  T("b14","Equity | = | EV | − | Caja excedente | + | Deuda",false);
  console.log("ecuación ok")}
+{const ids=new Set();if(m.BANKV.length!==86)fail("BANKV 86",m.BANKV.length);const TP=["Costo de capital","Flujo de fondos","Capital de trabajo","Valor terminal","APV y deuda","Moneda y país","Leases","Múltiplos y equity","Bancos y dividendos"];
+ m.BANKV.forEach(q=>{if(ids.has(q.id))fail("bank id dup",q.id);ids.add(q.id);if(q.opts.length!==4||q.opts.filter(o=>o.err===null).length!==1||new Set(q.opts.map(o=>o.s)).size!==4)fail("bank opts",q.id);if(!TP.includes(q.t))fail("bank tema",q.id,q.t)});
+ if(m.MT4.qs.length!==7)fail("MT4 7");const want="cbcacbd";m.MT4.qs.forEach((q,i)=>{const k=q.opts.findIndex(o=>o.err===null);if("abcd"[k]!==want[i]||!q.opts[k].s.startsWith(want[i]+")"))fail("MT4 clave",i+1)});
+ for(let i=0;i<400;i++){for(const ax of [false,true]){const X=m.buildFinal(ax);if(X.length!==30)fail("final len");const pts=X.reduce((a,q)=>a+q.pts,0);if(pts!==100)fail("final pts",pts);if(X.filter(q=>q.bank).length!==8)fail("final banco");
+  X.filter(q=>q.kind==="mc").forEach(q=>{if(q.opts.length<3||q.opts.filter(o=>o.err===null).length!==1||new Set(q.opts.map(o=>o.s)).size!==q.opts.length)fail("final mc",q.title,ax,q.opts.map(o=>o.s).join(" / "));if(/NaN|undefined|Infinity/.test(q.q+q.exp+q.opts.map(o=>o.s).join()))fail("final txt",q.title)});
+  if(ax&&X.some(q=>q.kind==="num"))fail("≈ con num");if(ax&&X.filter(q=>q.approx).some(q=>q.opts.length!==4))fail("≈ no 4 opciones",X.filter(q=>q.approx&&q.opts.length!==4).map(q=>q.title+": "+q.opts.map(o=>o.s).join(" / ")).join(" ; "))}
+  for(const n of [15,30]){const X=m.buildExam(n);if(X.length!==n)fail("exam len",n,X.length);if(X.filter(q=>q.bank).length!==(n===30?6:3))fail("exam banco")}}
+ console.log("banco/MT4/≈ ok")}
 console.log(bad?"FALLAS "+bad:"TODO OK");
