@@ -27,8 +27,8 @@ with sync_playwright() as p:
         pg.on("pageerror",lambda x:errs.append(f"JS {w} {x}"))
         # ── FOS ──
         pg.goto("file://"+os.path.join(H,"fos","desafios-fos.html"));pg.wait_for_timeout(400);pg.evaluate("setTab('learn')")
-        chk(f"{w} FOS lista a mano",pg.locator(".amw .amb").count()==5,pg.locator(".amw .amb").count())
-        for key,h1 in (("paridad","Paridad put-call a mano"),("estrategias","Estrategias con opciones a mano"),("bs","Black-Scholes a mano"),("delta","Delta hedging a mano"),("binomial","Árbol binomial a mano")):
+        chk(f"{w} FOS lista a mano",pg.locator(".amw .amb").count()==6,pg.locator(".amw .amb").count())
+        for key,h1 in (("paridad","Paridad put-call a mano"),("estrategias","Estrategias con opciones a mano"),("bs","Black-Scholes a mano"),("delta","Delta hedging a mano"),("binomial","Árbol binomial a mano"),("griegas","Griegas a mano")):
             pg.evaluate(f"AMANO.open('{key}')");fr=frame(pg,h1)
             chk(f"{w} FOS {key} abre",fr and fr.inner_text("h1").strip()==h1,fr and fr.inner_text("h1"))
             t=fr.inner_text("body");chk(f"{w} FOS {key} sin NaN",not BAD.search(t),BAD.search(t) and t[:100])

@@ -6,7 +6,7 @@ import os,json,re,subprocess
 H=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 subprocess.run(["python3",os.path.join(H,"valuacion","amano","make-pages.py")],check=True,stdout=subprocess.DEVNULL)
 FOS=[("paridad","Paridad y cotas","Paridad",["L10","L11"]),("binomial","Árbol binomial","Binomial",["L13"]),("delta","Delta hedging","Binomial",["L13b"]),
-     ("estrategias","Estrategias","Estrategias",["L12"]),("bs","Black-Scholes","Black-Scholes",["L14"])]
+     ("estrategias","Estrategias","Estrategias",["L12"]),("bs","Black-Scholes","Black-Scholes",["L14"]),("griegas","Griegas","Black-Scholes",["L14"])]
 URLS={"XwZQPNHWsHqEq5CUKi92Q4":"paridad","T1XggwFCUJNRJQsq9R1Pkz":"binomial","PSCQjtYWpy1WEp1AeQB7Yy":"delta","XiuLE7vA1j93s3QJ54Nqy8":"estrategias","Lwc9dS9vupsvzYTD4nXcJQ":"bs"}
 VAL=[("v-costo","Costo de capital","Costo de capital",["capm","hamada","wacc","pais"]),("v-flujo","Flujo de fondos","Flujo de fondos",["fcff","fcfe"]),
      ("v-cto","Capital de trabajo","Capital de trabajo",["cto"]),("v-vt","Valor terminal y equity","Valor terminal",["gordon","gimpl","apv","bridge"]),

@@ -1,0 +1,384 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Griegas a mano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de lectura de ~70ch; los árboles se dibujan a ancho completo de la columna, cada sección es un paso del procedimiento */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#18202b; --muted:#5b6676; --line:#d9dee6;
+  --accent:#1f5fa8; --accent-soft:#e6eef8;
+  --up:#1d7a4e; --up-soft:#e4f3ea; --down:#b23a3a; --down-soft:#f8e7e7; --ex:#a86a12; --ex-soft:#fbf0dc;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --surface:#1a2029; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2e3744;
+  --accent:#6aa5ec; --accent-soft:#1d2b3d; --up:#5cc08d; --up-soft:#173126; --down:#e47b7b; --down-soft:#3a1d1f; --ex:#e3a84e; --ex-soft:#3a2b14; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,6vw,42px)}
+h2{font-size:24px;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:14px;color:var(--accent);font-weight:600}
+h3{font-size:18px}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:14px}
+.lead{font-size:19px;color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.f{font-family:var(--f-mono);font-size:15px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.f b{color:var(--accent);font-weight:600}
+code,.m{font-family:var(--f-mono);font-size:.92em}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);font-family:var(--f-mono);font-weight:600;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:14px;margin-top:2px}
+.steps li>div{min-width:0}
+.tree{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;overflow-x:auto}
+.tree svg{display:block;width:100%;min-width:420px;height:auto}
+.cap{font-size:14px;color:var(--muted)}
+.trap{border-left:3px solid var(--down);background:var(--down-soft);padding:10px 14px;border-radius:4px}
+.ok{border-left:3px solid var(--up);background:var(--up-soft);padding:10px 14px;border-radius:4px}
+.exnote{border-left:3px solid var(--ex);background:var(--ex-soft);padding:10px 14px;border-radius:4px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+.tw{overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;font-size:15px}
+th{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.n{font-family:var(--f-mono);text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1.5px solid}
+/* práctica */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px var(--f-body);padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font:15px var(--f-body);padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.prob{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cell{display:flex;flex-direction:column;gap:4px}
+.cell label{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.cell input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.cell.good input{border-color:var(--up);background:var(--up-soft)}
+.cell.bad input{border-color:var(--down);background:var(--down-soft)}
+.cell small{font-size:13px;color:var(--down);min-height:1em}
+.cell.good small{color:var(--up)}
+.score{font-weight:600}
+.sol{display:flex;flex-direction:column;gap:6px;font-size:15px}
+@media (prefers-reduced-motion:no-preference){.cell input{transition:border-color .2s,background .2s}}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+figcaption{font-size:14px;color:var(--muted);line-height:1.45}
+.chart,.viz{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;overflow-x:auto}
+.viz:empty{display:none}
+.chart svg,.viz svg{display:block;width:100%;height:auto;min-width:260px}
+.cell select{font:15px var(--f-body);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.cell.good select{border-color:var(--up);background:var(--up-soft)}.cell.bad select{border-color:var(--down);background:var(--down-soft)}
+.ncalc input{font:16px var(--f-mono);padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.serie{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.serie a{color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.serie a[aria-current]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.serie a:hover{border-color:var(--accent)}
+</style>
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-family:var(--f-mono)}
+.ctl input[type=range]{width:min(260px,70vw);accent-color:var(--accent)}
+.out{font-size:15px}
+.keys{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--muted)}
+.keys i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.keys i.d{border-top-style:dashed;border-top-width:2px}
+.sg-pos{color:var(--up);font-weight:600}.sg-neg{color:var(--down);font-weight:600}.sg-zero{color:var(--muted);font-weight:600}
+td.c{text-align:center}
+</style>
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+  <span class="eyebrow">FOS · Parte 2 · Opciones</span>
+  <h1>Griegas a mano</h1>
+  <p class="lead">Qué mide cada griega, cómo se calcula con Black-Scholes, cómo cambia con S y con el plazo, qué signo tiene cada posición y cómo se cubre una cartera. Con gráficos para mover y cuatro tableros de práctica.</p>
+<nav class="serie" aria-label="Lecciones de la Parte 2"><a href="#am-paridad">1. Paridad y cotas</a><a href="#am-binomial">2. Árbol binomial</a><a href="#am-delta">3. Delta hedging</a><a href="#am-estrategias">4. Estrategias</a><a href="#am-bs">5. Black-Scholes</a><a href="#am-griegas" aria-current="page">6. Griegas</a></nav>
+</header>
+
+<section>
+  <h2><span class="n">1</span>La idea: el precio depende de cinco cosas</h2>
+  <p>Con Black-Scholes, el precio de una opción es una función de cinco variables: el precio de la acción S, la volatilidad σ, el tiempo que falta T, la tasa r y el strike K (que está fijo en el contrato). Cada griega es la <b>sensibilidad del precio a una de esas variables</b>, con todo lo demás quieto:</p>
+  <div class="tw"><table>
+    <thead><tr><th>Griega</th><th>Mide el cambio del precio si…</th><th>Unidad habitual</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Delta (Δ)</td><td>S sube $1</td><td>$ por $1 de S</td></tr>
+      <tr><td class="m">Gamma (Γ)</td><td>S sube $1, pero mide cuánto cambia <b>el delta</b> (la curvatura)</td><td>delta por $1 de S</td></tr>
+      <tr><td class="m">Vega (ν)</td><td>σ sube</td><td>por 1,00 de σ (Hull) o por 1 punto porcentual</td></tr>
+      <tr><td class="m">Theta (Θ)</td><td>pasa el tiempo</td><td>por año (Hull) o por día (÷ 365)</td></tr>
+      <tr><td class="m">Rho (ρ)</td><td>r sube</td><td>por 1,00 de r o por 1 punto porcentual</td></tr>
+    </tbody>
+  </table></div>
+  <p>Juntas arman la <b>cuenta del resultado</b> de una opción en un período corto: lo que gana o pierde se reparte en cuatro motores.</p>
+  <div class="f">
+    <span><b>Cambio del precio</b> ≈ Δ·(cambio de S) + ½·Γ·(cambio de S)² + ν·(cambio de σ) + Θ·(tiempo) + ρ·(cambio de r)</span>
+  </div>
+  <div class="ok">Leelo así: delta es la parte <b>lineal</b> (la recta tangente); gamma corrige porque la curva del precio está <b>doblada</b>; vega es la apuesta a la <b>volatilidad</b>; theta es el <b>alquiler</b> que se paga (o se cobra) por día que pasa.</div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Fórmulas con Black-Scholes (sin dividendos)</h2>
+  <p>n(x) es la <b>densidad</b> de la normal: n(x) = e^(−x²/2)/√(2π). No es lo mismo que N(x), la acumulada. En el examen suelen darte N(d₁), N(d₂) y, si hace falta, n(d₁).</p>
+  <div class="tw"><table>
+    <thead><tr><th>Griega</th><th>Call</th><th>Put</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Δ</td><td class="m">N(d₁)</td><td class="m">N(d₁) − 1</td></tr>
+      <tr><td class="m">Γ</td><td class="m" colspan="2">n(d₁) / (S·σ·√T) · igual en call y put</td></tr>
+      <tr><td class="m">ν</td><td class="m" colspan="2">S·n(d₁)·√T · igual en call y put</td></tr>
+      <tr><td class="m">Θ</td><td class="m">−S·n(d₁)·σ/(2√T) − r·K·e^(−rT)·N(d₂)</td><td class="m">−S·n(d₁)·σ/(2√T) + r·K·e^(−rT)·N(−d₂)</td></tr>
+      <tr><td class="m">ρ</td><td class="m">K·T·e^(−rT)·N(d₂)</td><td class="m">−K·T·e^(−rT)·N(−d₂)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="exnote"><b>Por qué gamma y vega son iguales en el call y en el put:</b> por paridad, C − P = S − K·e^(−rT). La diferencia es lineal en S y no depende de σ, así que su curvatura y su sensibilidad a σ son cero. El delta del put es el del call menos 1 por la misma razón.</div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>El ejemplo de Hull, griega por griega</h2>
+  <p>S = 42, K = 40, r = 10%, σ = 20%, T = 0,5 (el mismo ejemplo de la lección de Black-Scholes). De ahí ya tenés d₁ = 0,7693, d₂ = 0,6278, N(d₁) = 0,7791, N(d₂) = 0,7349 y K·e^(−rT) = 38,049. Precio del call 4,76; del put 0,81.</p>
+  <ol class="steps">
+    <li><div><b>Densidad:</b> n(d₁) = e^(−0,7693²/2)/2,5066 = e^(−0,2959)/2,5066 = <b>0,2968</b>.</div></li>
+    <li><div><b>Delta:</b> call = N(d₁) = <b>0,779</b>; put = 0,779 − 1 = <b>−0,221</b>. Si S sube $1, el call gana unos 78 centavos y el put pierde unos 22.</div></li>
+    <li><div><b>Gamma:</b> 0,2968/(42 × 0,20 × 0,7071) = 0,2968/5,940 = <b>0,0500</b>. Si S sube $1, el delta pasa de 0,779 a ≈ 0,829.</div></li>
+    <li><div><b>Vega:</b> 42 × 0,2968 × 0,7071 = <b>8,81</b> por 1,00 de σ, o sea <b>0,088 por punto</b>: si σ pasa de 20% a 21%, el call sube unos 9 centavos.</div></li>
+    <li><div><b>Theta del call:</b> −42 × 0,2968 × 0,20/(2 × 0,7071) − 0,10 × 38,049 × 0,7349 = −1,763 − 2,796 = <b>−4,56 por año</b>, o −4,56/365 = <b>−0,0125 por día</b>.</div></li>
+    <li><div><b>Rho del call:</b> 40 × 0,5 × 0,9512 × 0,7349 = <b>13,98</b> por 1,00 de r: 0,14 por punto.</div></li>
+  </ol>
+  <div class="exnote"><b>Chequeo de la aproximación:</b> si S pasa de 42 a 44, el call exacto sube 1,648. Solo con delta estimás 0,779 × 2 = 1,558 (te quedás corto: la curva se dobla para arriba). Con gamma: 1,558 + ½ × 0,0500 × 2² = <b>1,658</b>, casi exacto.</div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Cómo cambian con S y con el plazo</h2>
+  <p>Elegí la griega y el tipo. Las tres curvas son la misma opción (K = 100, r = 5%, σ = 25%) con 1 año, 3 meses y 2 semanas al vencimiento. Mirá sobre todo qué pasa cerca de K cuando el plazo se achica.</p>
+  <figure>
+    <div class="ctl">
+      <label>Griega<select id="g1g"><option value="v">Precio</option><option value="d" selected>Delta</option><option value="g">Gamma</option><option value="ve">Vega (por punto)</option><option value="th">Theta (por día)</option><option value="rh">Rho (por punto)</option></select></label>
+      <label>Opción<select id="g1t"><option value="c">Call comprado</option><option value="p">Put comprado</option></select></label>
+    </div>
+    <div class="keys" id="g1k"></div>
+    <div class="chart" id="g1"></div>
+    <figcaption id="g1c"></figcaption>
+  </figure>
+  <div class="tw"><table>
+    <thead><tr><th>Griega</th><th>Dónde es máxima (en valor absoluto)</th><th>Qué pasa al acercarse el vencimiento</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Δ</td><td>Muy adentro del dinero (→ 1 el call, → −1 el put)</td><td>Se vuelve un escalón: 0 o 1 (−1 o 0 en el put)</td></tr>
+      <tr><td class="m">Γ</td><td>Cerca del dinero</td><td>Se dispara cerca del dinero: el delta salta mucho con poco movimiento</td></tr>
+      <tr><td class="m">ν</td><td>Cerca del dinero</td><td>Cae: queda poco tiempo para que la volatilidad haga diferencia</td></tr>
+      <tr><td class="m">Θ</td><td>Cerca del dinero (la más negativa)</td><td>Se vuelve más negativa cerca del dinero: el valor tiempo se evapora al final</td></tr>
+    </tbody>
+  </table></div>
+  <div class="trap"><b>Trampa:</b> el theta de un put europeo muy adentro del dinero puede ser <b>positivo</b>: lo que vas a cobrar (K) se cobra recién al vencimiento, y a medida que pasa el tiempo su valor presente sube. Es la única opción comprada con theta positiva en Black-Scholes sin dividendos.</div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Signos por posición</h2>
+  <p>Comprar le da a la opción sus signos «naturales»; vender los invierte todos. La acción tiene delta 1 y el resto de las griegas en cero.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Posición</th><th>Δ</th><th>Γ</th><th>ν</th><th>Θ</th></tr></thead>
+    <tbody id="sgt"></tbody>
+  </table></div>
+  <div class="ok"><b>La regla que ordena todo:</b> Γ y Θ van con signo contrario. Quien está <b>comprado en gamma</b> (y en vega) gana con los movimientos grandes y la suba de volatilidad, y lo paga con theta: pierde un poco cada día que no pasa nada. Quien vende opciones cobra theta y queda <b>corto en gamma</b>: gana si el mercado está quieto y pierde con los saltos.</div>
+  <div class="exnote"><b>De dónde sale:</b> Black-Scholes cumple Θ + ½·σ²·S²·Γ + r·S·Δ = r·V. En una cartera con delta 0 queda Θ ≈ −½·σ²·S²·Γ (más un término chico de tasa). Con S = 100, σ = 20% y T = 1, el call ATM tiene Γ = 0,0188: ½ × 0,04 × 10.000 × 0,0188 = 3,75; Θ = −6,41 y r·(V − Δ·S) = 0,05 × (10,45 − 63,68) = −2,66. Cierra: −6,41 + 3,75 = −2,66.</div>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Estrategias: valor hoy contra al vencimiento</h2>
+  <p>La línea punteada es el resultado al vencimiento (lo que ya viste en Estrategias). La línea llena es el resultado si cerrás <b>hoy</b>, con 3 meses por delante: la diferencia entre las dos es el valor tiempo, y la forma de la llena explica las griegas. Mové S y mirá los números.</p>
+  <figure>
+    <div class="ctl">
+      <label>Estrategia<select id="g2s"></select></label>
+      <label>S hoy: <b id="g2sv">100</b><input type="range" id="g2x" min="70" max="130" step="1" value="100"></label>
+    </div>
+    <div class="keys"><span><i style="border-color:var(--accent)"></i>Resultado si cerrás hoy (3 meses antes)</span><span><i class="d" style="border-color:var(--muted)"></i>Resultado al vencimiento</span></div>
+    <div class="chart" id="g2"></div>
+    <figcaption>K y primas: S₀ = 100, r = 5%, σ = 25%, 3 meses; primas de Black-Scholes al armar la posición con S = 100. Griegas de la posición completa en el S elegido.</figcaption>
+    <p class="out" id="g2o"></p>
+  </figure>
+  <div class="trap"><b>Trampa del straddle:</b> con S = K el delta del straddle comprado <b>no</b> es exactamente 0: con tasa positiva N(d₁) &gt; 0,5, así que 2·N(d₁) − 1 es algo positivo. «Cercano a 0» es la respuesta del examen; si te dan los números, calculalo.</div>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Cubrir una cartera: delta neutral y gamma neutral</h2>
+  <p>Las griegas de una cartera se suman: Σ cantidad × griega × (+1 comprado; −1 vendido). Con la acción solo podés mover el delta (su gamma es 0). Para mover el gamma necesitás <b>otra opción</b>. Por eso el orden es:</p>
+  <ol class="steps">
+    <li><div><b>Primero el gamma, con opciones:</b> cantidad de la opción nueva = −Γ cartera / Γ opción. Comprar si da positivo, vender si da negativo.</div></li>
+    <li><div><b>Después el delta, con acciones:</b> esa compra cambió el delta (cantidad × Δ opción). Acciones a comprar = −(Δ cartera + cantidad × Δ opción).</div></li>
+  </ol>
+  <div class="exnote"><b>Ejemplo de Hull:</b> una cartera delta neutral tiene Γ = −3.000. Un call disponible tiene Δ = 0,62 y Γ = 1,50. Comprás 3.000/1,50 = <b>2.000 calls</b> y el gamma queda en 0, pero el delta pasa a 2.000 × 0,62 = 1.240. Vendés <b>1.240 acciones</b> y vuelve a 0.</div>
+  <div class="trap"><b>Si lo hacés al revés</b> (primero acciones, después opciones), las opciones que agregás te vuelven a mover el delta y el ajuste con acciones queda mal.</div>
+</section>
+
+<section>
+  <h2><span class="n">8</span>Practicá las griegas de un call y un put</h2>
+  <p>Como en el examen: te dan N(d₁), N(d₂) y n(d₁). Vega en <b>puntos</b> (÷ 100) y theta <b>por día</b> (÷ 365).</p>
+  <div class="lab" id="lab1"></div>
+</section>
+<section>
+  <h2><span class="n">9</span>Practicá los signos</h2>
+  <div class="lab" id="lab2"></div>
+</section>
+<section>
+  <h2><span class="n">10</span>Practicá la cartera y la cobertura</h2>
+  <div class="lab" id="lab3"></div>
+</section>
+<section>
+  <h2><span class="n">11</span>Practicá la cuenta del resultado</h2>
+  <div class="lab" id="lab4"></div>
+</section>
+</main>
+<script>
+
+const fmt=(x,d=2)=>Number(x).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace(/"/g,"'");
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const num=s=>{s=String(s).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/%$/,"");if(!s)return NaN;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");return Number(s.replace(",","."))};
+function erf(x){const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+const N=x=>0.5*(1+erf(x/Math.SQRT2)),npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+function bs(S,K,r,T,sg){const d1=(Math.log(S/K)+(r+sg*sg/2)*T)/(sg*Math.sqrt(T)),d2=d1-sg*Math.sqrt(T),pk=K*Math.exp(-r*T);return{d1,d2,pk,c:S*N(d1)-pk*N(d2),p:pk*N(-d2)-S*N(-d1)}}
+function makeLab(root,gen,extra){
+  root.innerHTML=`<div class="ctrl">${extra||""}<button class="pri" data-a="new">Nuevo ejercicio</button></div><p class="prob"></p><div class="viz"></div><div class="grid"></div><div class="ctrl"><button class="pri" data-a="chk">Comprobar</button><button data-a="show">Ver la solución</button><span class="score" aria-live="polite"></span></div><div class="sol" hidden></div>`;
+  const uid=Math.random().toString(36).slice(2,7);let cur;
+  const q=s=>root.querySelector(s);
+  const run=()=>{cur=gen(root);q(".prob").textContent=cur.prob;const g=q(".grid");g.textContent="";q(".viz").textContent="";
+    if(cur.before)cur.before(q(".viz"));
+    cur.fields.forEach(([k,lab,a,opts])=>{const d=document.createElement("div");d.className="cell";const id=`${uid}-${k}`;
+      d.innerHTML=opts?`<label for="${id}"></label><select id="${id}"><option value="">Elegí…</option>${opts.map((o,i)=>`<option value="${i}">${o}</option>`).join("")}</select><small></small>`:`<label for="${id}"></label><input id="${id}" inputmode="decimal" autocomplete="off"><small></small>`;
+      d.querySelector("label").textContent=lab;g.appendChild(d)});
+    q(".score").textContent="";q(".sol").hidden=true;q(".sol").textContent=""};
+  const check=()=>{let ok=0;cur.fields.forEach(([k,,a,opts])=>{const inp=document.getElementById(`${uid}-${k}`),cell=inp.parentElement,msg=cell.querySelector("small");cell.classList.remove("good","bad");
+      let good;if(opts){if(inp.value===""){msg.textContent="";return}good=Number(inp.value)===a}else{const x=num(inp.value);if(isNaN(x)){msg.textContent="";return}good=Math.abs(x-a)<=Math.max(Math.abs(a)*0.01,cur.tol??0.02)}
+      cell.classList.add(good?"good":"bad");msg.textContent=good?"Bien":"Revisá";if(good)ok++});
+    q(".score").textContent=`${ok} de ${cur.fields.length} bien`};
+  const show=()=>{const s=q(".sol");s.textContent="";cur.sol.forEach(t=>{const p=document.createElement("div");p.className="f";p.textContent=t;s.appendChild(p)});s.hidden=false;if(cur.after)cur.after(q(".viz"))};
+  root.addEventListener("click",e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==="new")run();if(a==="chk")check();if(a==="show")show()});
+  root.addEventListener("change",e=>{if(e.target.matches("[data-gen]"))run()});
+  root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input"))check()});
+  run();return{run}
+}
+
+/* ===== Griegas ===== */
+const r4=x=>Math.round(x*1e4)/1e4;
+/* Griegas por unidad de una pata: t "c" call, "p" put, "s" acción. ve por punto de σ, th por día, rh por punto de r */
+function gk(t,S,K,r,sg,T){
+  if(t==="s")return{v:S,d:1,g:0,ve:0,th:0,rh:0};
+  if(T<=1e-9){const pay=t==="c"?Math.max(S-K,0):Math.max(K-S,0);return{v:pay,d:t==="c"?(S>K?1:0):(S<K?-1:0),g:0,ve:0,th:0,rh:0}}
+  const sT=Math.sqrt(T),d1=(Math.log(S/K)+(r+sg*sg/2)*T)/(sg*sT),d2=d1-sg*sT,pk=K*Math.exp(-r*T),nd=npdf(d1);
+  const g=nd/(S*sg*sT),ve=S*nd*sT/100,a=-S*nd*sg/(2*sT);
+  return t==="c"?{v:S*N(d1)-pk*N(d2),d:N(d1),g,ve,th:(a-r*pk*N(d2))/365,rh:K*T*Math.exp(-r*T)*N(d2)/100,d1,d2}
+               :{v:pk*N(-d2)-S*N(-d1),d:N(d1)-1,g,ve,th:(a+r*pk*N(-d2))/365,rh:-K*T*Math.exp(-r*T)*N(-d2)/100,d1,d2};
+}
+/* Gráfico de líneas: series [{f, color, w, dash}], ejes con valores, marcas verticales y un punto opcional */
+function lines(el,series,lo,hi,opt={}){
+  const W=640,H=300,L=58,Rr=16,Tp=16,B=38,n=241,xs=[];for(let i=0;i<n;i++)xs.push(lo+(hi-lo)*i/(n-1));
+  const Ys=series.map(s=>xs.map(s.f));let all=[].concat(...Ys).filter(isFinite);if(opt.zero!==false)all.push(0);
+  let ymin=Math.min(...all),ymax=Math.max(...all);const pad=(ymax-ymin)*0.1||Math.abs(ymax)*0.1||1;ymin-=pad;ymax+=pad;
+  const X=x=>L+(x-lo)/(hi-lo)*(W-L-Rr),Y=y=>Tp+(ymax-y)/(ymax-ymin)*(H-Tp-B);
+  const mono=css("--f-mono"),mu=css("--muted"),ln=css("--line");
+  const raw=(ymax-ymin)/5,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p,step=(m<1.5?1:m<3.5?2:m<7.5?5:10)*p,dec=Math.max(0,-Math.floor(Math.log10(step)+1e-9));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.label||""}">`;
+  for(let v=Math.ceil(ymin/step)*step;v<=ymax+1e-12;v+=step){const y=Y(v);s+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="${ln}" stroke-width="${Math.abs(v)<step/1e6?1.6:0.8}"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-family="${mono}" font-size="11" fill="${mu}">${fmt(Math.abs(v)<step/1e6?0:v,dec)}</text>`}
+  for(let x=Math.ceil(lo/10)*10;x<=hi;x+=10)s+=`<text x="${X(x)}" y="${H-B+16}" text-anchor="middle" font-family="${mono}" font-size="11" fill="${mu}">${x}</text>`;
+  (opt.marks||[]).forEach(k=>{s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${Tp}" y2="${H-B}" stroke="${mu}" stroke-width="1" stroke-dasharray="3 4"/><text x="${X(k)+4}" y="${Tp+11}" font-family="${mono}" font-size="11" fill="${mu}">K ${k}</text>`});
+  series.forEach((sr,i)=>{const pts=xs.map((x,j)=>isFinite(Ys[i][j])?X(x).toFixed(1)+","+Y(Math.max(ymin,Math.min(ymax,Ys[i][j]))).toFixed(1):null).filter(Boolean).join(" ");
+    s+=`<polyline points="${pts}" fill="none" stroke="${sr.color}" stroke-width="${sr.w||2.4}" stroke-linejoin="round"${sr.dash?` stroke-dasharray="${sr.dash}"`:""}/>`});
+  if(opt.at!==undefined){const x=X(opt.at);s+=`<line x1="${x}" x2="${x}" y1="${Tp}" y2="${H-B}" stroke="${css("--ink")}" stroke-width="1.2"/>`;series.forEach(sr=>{if(sr.dot===false)return;const y=sr.f(opt.at);if(isFinite(y))s+=`<circle cx="${x}" cy="${Y(y)}" r="4.5" fill="${sr.color}" stroke="${css("--surface")}" stroke-width="1.5"/>`})}
+  s+=`<text x="${W-Rr}" y="${H-4}" text-anchor="end" font-family="${mono}" font-size="11" fill="${mu}">${opt.xlab||"S"}</text>`;
+  el.innerHTML=s+"</svg>";
+}
+/* Figura 1: una griega contra S para tres plazos */
+const G1N={v:"Precio",d:"Delta",g:"Gamma",ve:"Vega (por punto de σ)",th:"Theta (por día)",rh:"Rho (por punto de r)"};
+const G1C={v:"El precio se acerca al payoff a medida que se achica el plazo: la diferencia es el valor tiempo, máximo cerca de K.",
+ d:"Con mucho plazo el delta cambia suave; con 2 semanas es casi un escalón en K: muy afuera ≈ 0, muy adentro ≈ 1 (−1 en el put).",
+ g:"Gamma es la pendiente del delta. Con 2 semanas se dispara cerca de K: ahí el delta salta mucho con poco movimiento de S y la cobertura hay que rehacerla seguido.",
+ ve:"Vega es máxima cerca de K y crece con el plazo: a una opción larga la volatilidad le importa más.",
+ th:"Theta es más negativa cerca de K y empeora cerca del vencimiento. En el put muy adentro del dinero puede ser positiva (mirá el put con 1 año a la izquierda).",
+ rh:"Rho es positiva en el call y negativa en el put, y crece con el plazo y con lo adentro del dinero que esté la opción."};
+function drawG1(){const g=document.getElementById("g1g").value,t=document.getElementById("g1t").value,K=100,r=0.05,sg=0.25;
+  const Ts=[[1,"1 año",css("--accent")],[0.25,"3 meses",css("--ex")],[2/52,"2 semanas",css("--down")]];
+  const ser=Ts.map(([T,,c])=>({f:S=>gk(t,S,K,r,sg,T)[g],color:c}));
+  if(g==="v")ser.push({f:S=>gk(t,S,K,r,sg,0).v,color:css("--muted"),dash:"6 5",w:1.6});
+  lines(document.getElementById("g1"),ser,60,140,{marks:[K],label:G1N[g]+" contra S"});
+  document.getElementById("g1k").innerHTML=Ts.map(([,n,c])=>`<span><i style="border-color:${c}"></i>${n}</span>`).join("")+(g==="v"?`<span><i class="d" style="border-color:var(--muted)"></i>Al vencimiento</span>`:"");
+  document.getElementById("g1c").textContent=G1N[g]+" del "+(t==="c"?"call":"put")+" comprado. "+G1C[g]}
+["g1g","g1t"].forEach(id=>document.getElementById(id).addEventListener("change",drawG1));
+/* Tabla de signos */
+const SG=[["Acción comprada","+","0","0","0"],["Call comprado","+","+","+","−"],["Call vendido","−","−","−","+"],["Put comprado","−","+","+","− (casi siempre)"],["Put vendido","+","−","−","+ (casi siempre)"],
+ ["Straddle comprado (ATM)","≈ 0","+","+","−"],["Straddle vendido (ATM)","≈ 0","−","−","+"],["Call cubierto (acción + call vendido)","+","−","−","+"],["Put protectivo (acción + put comprado)","+","+","+","−"]];
+const sgc=v=>v.startsWith("+")?"sg-pos":v.startsWith("−")?"sg-neg":"sg-zero";
+document.getElementById("sgt").innerHTML=SG.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="c ${sgc(v)}">${v}</td>`).join("")}</tr>`).join("");
+/* Figura 2: estrategias hoy contra vencimiento */
+const ST2={straddle:{n:"Straddle comprado",legs:[["c",100,1],["p",100,1]]},sstraddle:{n:"Straddle vendido",legs:[["c",100,-1],["p",100,-1]]},
+ lc:{n:"Call comprado (K 100)",legs:[["c",100,1]]},sc:{n:"Call vendido (K 100)",legs:[["c",100,-1]]},lp:{n:"Put comprado (K 100)",legs:[["p",100,1]]},sp:{n:"Put vendido (K 100)",legs:[["p",100,-1]]},
+ cc:{n:"Call cubierto (acción + call 105 vendido)",legs:[["s",0,1],["c",105,-1]]},pp:{n:"Put protectivo (acción + put 95)",legs:[["s",0,1],["p",95,1]]},
+ bull:{n:"Bull spread con calls 95/105",legs:[["c",95,1],["c",105,-1]]},strg:{n:"Strangle comprado 90/110",legs:[["p",90,1],["c",110,1]]}};
+const sel2=document.getElementById("g2s");sel2.innerHTML=Object.entries(ST2).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join("");
+const R2=0.05,SG2=0.25,T2=0.25;
+function pos(legs,S,T){const o={v:0,d:0,g:0,ve:0,th:0};legs.forEach(([t,K,q])=>{const x=gk(t,S,K,R2,SG2,T);for(const k in o)o[k]+=q*x[k]});return o}
+const sgn=(x,eps)=>Math.abs(x)<eps?"≈ 0":x>0?"positivo":"negativo";
+function drawG2(){const st=ST2[sel2.value],S0=+document.getElementById("g2x").value,cost=pos(st.legs,100,T2).v;
+  document.getElementById("g2sv").textContent=S0;
+  lines(document.getElementById("g2"),[{f:S=>pos(st.legs,S,0).v-cost,color:css("--muted"),dash:"6 5",w:1.6,dot:false},{f:S=>pos(st.legs,S,T2).v-cost,color:css("--accent"),w:3}],70,130,{at:S0,marks:[...new Set(st.legs.filter(l=>l[0]!=="s").map(l=>l[1]))],label:st.n+": resultado hoy y al vencimiento"});
+  const g=pos(st.legs,S0,T2);
+  document.getElementById("g2o").innerHTML=`Con S = ${S0}: resultado si cerrás hoy <b>${fmt(g.v-cost)}</b> · Δ <b>${fmt(g.d,3)}</b> (${sgn(g.d,0.1)}) · Γ <b>${fmt(g.g,4)}</b> (${sgn(g.g,0.002)}) · vega <b>${fmt(g.ve,3)}</b> por punto (${sgn(g.ve,0.02)}) · theta <b>${fmt(g.th,4)}</b> por día (${sgn(g.th,0.002)}).`}
+sel2.addEventListener("change",drawG2);document.getElementById("g2x").addEventListener("input",drawG2);
+drawG1();drawG2();
+{const redraw=()=>{drawG1();drawG2()};matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",redraw);new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})}
+
+/* ===== Práctica ===== */
+/* 1. Griegas de un call y un put con los datos del examen */
+makeLab(document.getElementById("lab1"),()=>{
+  let S,K,r,sg,T,d1,d2,ok=false;
+  while(!ok){S=pick([40,50,60,80,100,120]);K=Math.round(S*pick([0.9,0.95,1,1.05,1.1]));r=pick([0.03,0.04,0.05,0.06,0.08,0.1]);sg=pick([0.2,0.25,0.3,0.35,0.4]);T=pick([0.25,0.5,0.75,1]);
+    d1=(Math.log(S/K)+(r+sg*sg/2)*T)/(sg*Math.sqrt(T));d2=d1-sg*Math.sqrt(T);ok=Math.abs(d1)<2}
+  const D1=r4(d1),Nd1=r4(N(d1)),Nd2=r4(N(d2)),nd1=r4(npdf(d1)),sT=Math.sqrt(T),pk=K*Math.exp(-r*T);
+  const g=nd1/(S*sg*sT),ve=S*nd1*sT/100,th=(-S*nd1*sg/(2*sT)-r*pk*Nd2)/365;
+  return{prob:`S = ${S}, K = ${K}, r = ${fmt(r*100,0)}% continua, σ = ${fmt(sg*100,0)}%, T = ${fmt(T,2)} años. Te dan d₁ = ${fmt(D1,4)}, N(d₁) = ${fmt(Nd1,4)}, N(d₂) = ${fmt(Nd2,4)} y n(d₁) = ${fmt(nd1,4)}.`,tol:0.0005,
+    fields:[["dc","Delta del call",Nd1],["dp","Delta del put",Nd1-1],["g","Gamma (call o put)",g],["ve","Vega por punto de σ",ve],["th","Theta del call por día",th]],
+    sol:[`Δ call = N(d₁) = ${fmt(Nd1,4)}; Δ put = N(d₁) − 1 = ${fmt(Nd1-1,4)}.`,
+         `Γ = n(d₁)/(S·σ·√T) = ${fmt(nd1,4)}/(${S} × ${fmt(sg,2)} × ${fmt(sT,4)}) = ${fmt(g,4)}.`,
+         `Vega = S·n(d₁)·√T = ${S} × ${fmt(nd1,4)} × ${fmt(sT,4)} = ${fmt(ve*100,3)} por 1,00 → ${fmt(ve,4)} por punto.`,
+         `K·e^(−rT) = ${fmt(pk,3)}. Θ call = −S·n(d₁)·σ/(2√T) − r·K·e^(−rT)·N(d₂) = ${fmt(-S*nd1*sg/(2*sT),3)} − ${fmt(r*pk*Nd2,3)} = ${fmt(th*365,3)} por año → ${fmt(th,4)} por día.`]}});
+
+/* 2. Signos */
+const POS=[["Call comprado",["+","+","+","−"]],["Call vendido",["−","−","−","+"]],["Put comprado",["−","+","+","−"]],["Put vendido",["+","−","−","+"]],
+ ["Straddle comprado ATM",["0","+","+","−"]],["Straddle vendido ATM",["0","−","−","+"]],["Call cubierto (acción comprada + call vendido)",["+","−","−","+"]],
+ ["Put protectivo (acción comprada + put comprado)",["+","+","+","−"]],["Acción comprada",["+","0","0","0"]],["Cash secured put (put vendido con el efectivo reservado)",["+","−","−","+"]]];
+const SO=["Positivo","Negativo","Cercano a 0"],six={"+":0,"−":1,"0":2};
+let lastPos=-1;
+makeLab(document.getElementById("lab2"),()=>{let i;do{i=Math.floor(Math.random()*POS.length)}while(i===lastPos);lastPos=i;const [n,s]=POS[i];
+  return{prob:`Posición: ${n}, con S cerca de K y vencimiento en unos meses. ¿Qué signo tiene cada griega de la posición?`,
+    fields:[["d","Delta",six[s[0]],SO],["g","Gamma",six[s[1]],SO],["v","Vega",six[s[2]],SO],["t","Theta",six[s[3]],SO]],
+    sol:[`${n}: Δ ${SO[six[s[0]]].toLowerCase()}, Γ ${SO[six[s[1]]].toLowerCase()}, vega ${SO[six[s[2]]].toLowerCase()}, theta ${SO[six[s[3]]].toLowerCase()}.`,
+      "Comprar opciones da Γ y vega positivas y theta negativa; venderlas invierte los tres. La acción solo aporta delta (+1).",
+      "Delta: pensá si la posición gana cuando S sube. El put vendido y el call cubierto ganan con la suba; el straddle ATM casi no tiene dirección."]}});
+
+/* 3. Cartera: griegas sumadas y cobertura gamma + delta */
+makeLab(document.getElementById("lab3"),()=>{
+  const sz=()=>pick([100,200,300,400,500,600,800,1000]);
+  const a={q:sz()*pick([1,-1]),d:r4(rnd(0.35,0.75)),g:r4(rnd(0.01,0.05))},b={q:sz()*pick([1,-1]),d:-r4(rnd(0.2,0.6)),g:r4(rnd(0.01,0.05))},sh=pick([0,100,-100,200,-200,500]);
+  const D=a.q*a.d+b.q*b.d+sh,Gm=a.q*a.g+b.q*b.g,h={d:r4(rnd(0.4,0.6)),g:r4(rnd(0.03,0.06))},nh=-Gm/h.g,ns=-(D+nh*h.d);
+  const L=(q,t,x)=>`${q>0?"comprás":"vendiste"} ${Math.abs(q)} ${t} (Δ = ${fmt(x.d,4)}, Γ = ${fmt(x.g,4)})`;
+  return{prob:`Tu cartera: ${L(a.q,"calls",a)}; ${L(b.q,"puts",b)}${sh?`; ${sh>0?"comprás":"vendiste"} ${Math.abs(sh)} acciones`:""}. Para cubrir tenés otro call con Δ = ${fmt(h.d,4)} y Γ = ${fmt(h.g,4)}. Cantidades con signo: + comprás, − vendés.`,tol:0.6,
+    fields:[["D","Delta de la cartera",D],["G","Gamma de la cartera",Gm],["nh","Calls de cobertura para Γ = 0",nh],["ns","Acciones después, para Δ = 0",ns]],
+    sol:[`Δ = ${a.q} × ${fmt(a.d,4)} + ${b.q} × (${fmt(b.d,4)})${sh?` + ${sh}`:""} = ${fmt(D,2)}.`,
+         `Γ = ${a.q} × ${fmt(a.g,4)} + ${b.q} × ${fmt(b.g,4)} = ${fmt(Gm,2)} (la acción no tiene gamma).`,
+         `Primero gamma: −(${fmt(Gm,2)})/${fmt(h.g,4)} = ${fmt(nh,1)} calls (${nh>0?"comprás":"vendés"}).`,
+         `Eso suma ${fmt(nh,1)} × ${fmt(h.d,4)} = ${fmt(nh*h.d,2)} de delta: nuevo Δ = ${fmt(D+nh*h.d,2)} → acciones = ${fmt(ns,1)} (${ns>0?"comprás":"vendés"}).`]}});
+
+/* 4. La cuenta del resultado: aproximación con las griegas */
+makeLab(document.getElementById("lab4"),()=>{
+  const C=r4(rnd(3,12)),d=r4(rnd(0.3,0.8)),g=r4(rnd(0.02,0.06)),ve=r4(rnd(0.08,0.25)),th=-r4(rnd(0.01,0.05)),dS=pick([-3,-2,-1.5,1.5,2,3]),dv=pick([-2,-1,0,1,2]),dd=pick([1,2,5,7]);
+  const pD=d*dS,pG=0.5*g*dS*dS,pV=ve*dv,pT=th*dd,tot=C+pD+pG+pV+pT;
+  return{prob:`Un call vale ${fmt(C)}. Griegas: Δ = ${fmt(d,4)}, Γ = ${fmt(g,4)}, vega = ${fmt(ve,4)} por punto, theta = ${fmt(th,4)} por día. Pasan ${dd} día${dd>1?"s":""}, S ${dS>0?"sube":"baja"} ${fmt(Math.abs(dS),1)} y la volatilidad implícita ${dv>0?"sube "+dv+(dv>1?" puntos":" punto"):dv<0?"baja "+(-dv)+(dv<-1?" puntos":" punto"):"no cambia"}.`,tol:0.01,
+    fields:[["pd","Aporte del delta",pD],["pg","Aporte del gamma",pG],["pv","Aporte de vega + theta",pV+pT],["tot","Nuevo precio estimado",tot]],
+    sol:[`Delta: ${fmt(d,4)} × ${fmt(dS,1)} = ${fmt(pD,3)}.`,`Gamma: ½ × ${fmt(g,4)} × ${fmt(dS,1)}² = ${fmt(pG,3)} (siempre suma si estás comprado, suba o baje S).`,
+         `Vega: ${fmt(ve,4)} × ${dv} = ${fmt(pV,3)}; theta: ${fmt(th,4)} × ${dd} = ${fmt(pT,3)}; juntos ${fmt(pV+pT,3)}.`,`Precio ≈ ${fmt(C)} + ${fmt(pD,3)} + ${fmt(pG,3)} + ${fmt(pV+pT,3)} = ${fmt(tot,3)}.`]}});
+</script>
+</body></html>
