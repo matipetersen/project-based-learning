@@ -1,0 +1,690 @@
+[
+ {
+  "id": "m1",
+  "clase": 0,
+  "n": 1,
+  "tipo": "practica",
+  "tema": "Tasa implícita",
+  "t": "ROFEX",
+  "q": "Comprás un futuro de dólar con una TNA implícita de 60% y 100 días al vencimiento. Usá interés simple y base 365. ¿Cuál de estos movimientos del dólar spot entre la compra y el vencimiento deja una ganancia en la posición?",
+  "opts": [
+   "Se mantiene igual.",
+   "Sube 18,5%.",
+   "Sube 16,3%.",
+   "Baja 5%."
+  ],
+  "a": 1,
+  "exp": "El futuro ya incorpora una suba de 0,60 × 100/365 = 16,44%: F = S × 1,1644. El comprado gana solo si el spot termina por encima de F, o sea si sube más de 16,44%. 18,5% gana; 16,3% queda apenas debajo y pierde. (Modelo del profe, pregunta 1: B.)"
+ },
+ {
+  "id": "m2",
+  "clase": 0,
+  "n": 2,
+  "tipo": "teorica",
+  "tema": "Tasa implícita",
+  "t": "ROFEX",
+  "q": "Para un mismo dólar spot, las TNA implícitas simples suben la misma cantidad de puntos básicos en todos los futuros de dólar. ¿Cómo cambian los precios de los futuros?",
+  "opts": [
+   "Todos aumentan el mismo importe.",
+   "Los cortos suben más que los largos.",
+   "Los largos suben más que los cortos.",
+   "Todos bajan el mismo importe."
+  ],
+  "a": 2,
+  "exp": "F = S × (1 + TNA × días/365). Un mismo aumento de TNA mueve F en S × ΔTNA × días/365: el efecto es proporcional al plazo, así que los futuros largos suben más. (Modelo del profe, pregunta 2: C.)"
+ },
+ {
+  "id": "m3",
+  "clase": 0,
+  "n": 3,
+  "tipo": "practica",
+  "tema": "Márgenes",
+  "t": "Futuros",
+  "q": "Vendés futuros por USD 1.000 a ARS 100 por dólar. Depositás ARS 20.000 de garantía inicial. El margen de mantenimiento es ARS 12 por dólar y todos los resultados diarios quedan en la cuenta. ¿A qué precio del futuro el saldo toca el margen de mantenimiento?",
+  "opts": [
+   "ARS 108",
+   "ARS 112",
+   "ARS 120",
+   "ARS 80"
+  ],
+  "a": 0,
+  "exp": "Mantenimiento = 12 × 1.000 = 12.000. Podés perder 20.000 − 12.000 = 8.000, o sea ARS 8 por dólar. Estás vendido: perdés si el futuro sube → 100 + 8 = 108. El 112 confunde el margen de mantenimiento con la variación permitida. (Modelo del profe, pregunta 3: A.)"
+ },
+ {
+  "id": "m4",
+  "clase": 0,
+  "n": 4,
+  "tipo": "practica",
+  "tema": "Márgenes",
+  "t": "Futuros",
+  "q": "Comprás futuros por USD 1.000 a ARS 100 por dólar. Depositás ARS 20.000 de garantía inicial. El margen de mantenimiento es ARS 12 por dólar y todos los resultados diarios quedan en la cuenta. ¿A qué precio del futuro el saldo toca el margen de mantenimiento?",
+  "opts": [
+   "ARS 108",
+   "ARS 112",
+   "ARS 120",
+   "ARS 92",
+   "ARS 80"
+  ],
+  "a": 3,
+  "exp": "Misma cuenta que con el vendido: margen disponible 8.000 = ARS 8 por dólar. Comprado pierde si baja → 100 − 8 = 92. Las opciones 108 y 112 son de la punta vendida. (Modelo del profe, pregunta 4: D.)"
+ },
+ {
+  "id": "m5",
+  "clase": 0,
+  "n": 5,
+  "tipo": "teorica",
+  "tema": "Sintéticos",
+  "t": "ROFEX",
+  "q": "Para replicar el índice Rofex20, armás una cartera reponderada con solo las ocho acciones más líquidas del índice y vendés el futuro. ¿Qué riesgo específico introduce usar una cartera parcial?",
+  "opts": [
+   "Riesgo de que el precio del subyacente baje.",
+   "Riesgo de que la tasa implícita baje.",
+   "Riesgo de desacople entre la cartera teórica y la cartera real.",
+   "Ninguna es correcta."
+  ],
+  "a": 2,
+  "exp": "La baja del subyacente la cubre el futuro vendido y la tasa queda fijada al armar el sintético. Lo que agrega la cartera parcial es tracking error: tus 8 acciones pueden no moverse igual que el índice completo sobre el que liquida el futuro. (Modelo del profe, pregunta 5: C.)"
+ },
+ {
+  "id": "m6",
+  "clase": 0,
+  "n": 6,
+  "tipo": "practica",
+  "tema": "Sintéticos",
+  "t": "ROFEX",
+  "q": "Comprás una cartera que replica el Rofex20 por ARS 72.710 y vendés el futuro a 30 días. El bid/offer es ARS 75.855/75.905. Ignorá costos y financiación de márgenes. ¿Cuál es la TNA simple del sintético en base 365?",
+  "opts": [
+   "52,63%",
+   "4,32%",
+   "57,67%",
+   "67,40%"
+  ],
+  "a": 0,
+  "exp": "Vendés el futuro al bid: 75.855. TNA = (75.855/72.710 − 1) × 365/30 = 4,325% × 12,167 = 52,63%. 4,32% es la tasa del período sin anualizar; usar el offer (75.905) da 53,4%. (Modelo del profe, pregunta 6: A.)"
+ },
+ {
+  "id": "m7",
+  "clase": 0,
+  "n": 7,
+  "tipo": "practica",
+  "tema": "Forward de commodity",
+  "t": "Forwards",
+  "q": "Sos un productor agropecuario y vas a cosechar dentro de 6 meses. El precio spot de la soja es USD 300 por tonelada. El costo de almacenamiento es 2% anual, la tasa libre de riesgo en dólares es 3% anual, el convenience yield es 0% y se usa capitalización continua. ¿Cuál es el precio forward al que podrías fijar hoy?",
+  "opts": [
+   "USD 305,00",
+   "USD 307,50",
+   "USD 315,38",
+   "USD 307,59"
+  ],
+  "a": 3,
+  "exp": "F = S·e^((r + c − y)T) = 300·e^(0,05 × 0,5) = 300 × 1,02532 = 307,59. 307,50 es la versión simple (300 × 1,025); 315,38 usa el año entero. (Modelo del profe, pregunta 7: D.)"
+ },
+ {
+  "id": "m8",
+  "clase": 0,
+  "n": 8,
+  "tipo": "teorica",
+  "tema": "Forwards",
+  "t": "Forwards",
+  "q": "Comprás un forward por 100 barriles de petróleo a precio de entrega F(0) y lo mantenés hasta el vencimiento T. El contrato tiene valor inicial cero. ¿Qué condición sobre el spot final S(T) da un resultado positivo?",
+  "opts": [
+   "S(T) es menor que F(0).",
+   "S(T) es mayor que F(0).",
+   "S(T) es igual a F(0).",
+   "El spot inicial es menor que F(0), cualquiera sea S(T)."
+  ],
+  "a": 1,
+  "exp": "Resultado del comprado al vencimiento = 100 × (S(T) − F(0)). Es positivo si S(T) > F(0). El spot inicial no importa. (Modelo del profe, pregunta 8: B.)"
+ },
+ {
+  "id": "m9",
+  "clase": 0,
+  "n": 9,
+  "tipo": "teorica",
+  "tema": "Contango y backwardation",
+  "t": "Futuros",
+  "q": "El petróleo cotiza hoy a USD 80 por barril al contado, USD 77 para entrega a tres meses y USD 74 para entrega a seis meses. ¿Cuál es la interpretación correcta de esta curva?",
+  "opts": [
+   "Está en contango para los plazos observados.",
+   "El spot será USD 74 dentro de seis meses.",
+   "Está en backwardation para los plazos observados.",
+   "El precio spot actual es inferior a los dos precios a plazo."
+  ],
+  "a": 2,
+  "exp": "Precios a plazo por debajo del spot y decrecientes con el plazo = backwardation (convenience yield mayor que r + c). El forward no es un pronóstico del spot futuro, así que la B no se sigue. (Modelo del profe, pregunta 9: C.)"
+ },
+ {
+  "id": "m10",
+  "clase": 0,
+  "n": 10,
+  "tipo": "practica",
+  "tema": "Paridad de tasas",
+  "t": "Forwards",
+  "q": "El dólar spot cotiza a ARS 100. Las tasas anuales constantes para ese plazo son 30% en pesos y 0% en dólares, ambas con capitalización continua. ¿Cuál es el precio forward de no arbitraje a dos años?",
+  "opts": [
+   "ARS 169,00",
+   "ARS 182,21",
+   "ARS 160,00",
+   "ARS 130,00"
+  ],
+  "a": 1,
+  "exp": "F = S·e^((r_ARS − r_USD)T) = 100·e^(0,30 × 2) = 100·e^0,6 = 182,21. 169 es la capitalización anual (1,3²); 160 es interés simple. (Modelo del profe, pregunta 10: B.)"
+ },
+ {
+  "id": "m11",
+  "clase": 0,
+  "n": 11,
+  "tipo": "practica",
+  "tema": "Paridad de tasas",
+  "t": "Forwards",
+  "q": "El dólar spot cotiza a ARS 100. Las tasas efectivas anuales para ese plazo son 30% en pesos y 0% en dólares. Con capitalización anual, ¿cuál es el precio forward de no arbitraje a dos años?",
+  "opts": [
+   "ARS 160",
+   "ARS 130",
+   "ARS 138",
+   "ARS 100",
+   "ARS 169"
+  ],
+  "a": 4,
+  "exp": "F = 100 × (1,30/1,00)² = 169. 160 es interés simple (100 × 1,6); 130 es a un año. (Modelo del profe, pregunta 11: E.)"
+ },
+ {
+  "id": "m12",
+  "clase": 0,
+  "n": 12,
+  "tipo": "practica",
+  "tema": "Paridad de tasas",
+  "t": "Forwards",
+  "q": "El precio forward del dólar a un año es ARS 130. Las tasas efectivas anuales son 30% en pesos y 0% en dólares. ¿Cuál es el spot de no arbitraje?",
+  "opts": [
+   "ARS 92,85",
+   "ARS 130,00",
+   "ARS 100,00",
+   "ARS 169,00",
+   "ARS 84,18"
+  ],
+  "a": 2,
+  "exp": "Despejás S = F × (1 + r_USD)/(1 + r_ARS) = 130/1,30 = 100. 169 es capitalizar en vez de descontar. (Modelo del profe, pregunta 12: C.)"
+ },
+ {
+  "id": "m13",
+  "clase": 0,
+  "n": 13,
+  "tipo": "practica",
+  "tema": "Precio futuro vs. esperado",
+  "t": "Futuros",
+  "q": "El futuro del dólar a un año cotiza a ARS 100. ¿En cuál de estos escenarios el valor esperado del spot al vencimiento es más cercano a ese precio?",
+  "opts": [
+   "Spot en 1 año en ARS 95 o ARS 110, con probabilidades 0,67 y 0,33 respectivamente.",
+   "Spot en 1 año en ARS 90 o ARS 120, con probabilidades 0,50 y 0,50 respectivamente.",
+   "Spot en 1 año en ARS 80 o ARS 120, con probabilidades 0,41 y 0,59 respectivamente.",
+   "Spot en 1 año en ARS 92 o ARS 105, con probabilidades 0,52 y 0,48 respectivamente.",
+   "Spot en 1 año en ARS 95 o ARS 105, con probabilidades 0,60 y 0,40 respectivamente."
+  ],
+  "a": 0,
+  "exp": "Valores esperados: A 95 × 0,67 + 110 × 0,33 = 99,95; B 105; C 103,6; D 98,24; E 99. El más cercano a 100 es A. (Modelo del profe, pregunta 13: A.)"
+ },
+ {
+  "id": "m14",
+  "clase": 0,
+  "n": 14,
+  "tipo": "practica",
+  "tema": "Precio futuro vs. esperado",
+  "t": "Futuros",
+  "q": "Suponé que el precio futuro a un año, ARS 160, es igual al valor esperado del spot. El spot final puede ser ARS 170 o ARS 135. ¿Qué probabilidad corresponde al escenario de ARS 170?",
+  "opts": [
+   "0,482",
+   "0,500",
+   "0,360",
+   "0,714",
+   "0,520"
+  ],
+  "a": 3,
+  "exp": "160 = 170p + 135(1 − p) → 25 = 35p → p = 0,714. (Modelo del profe, pregunta 14: D.)"
+ },
+ {
+  "id": "m15",
+  "clase": 0,
+  "n": 15,
+  "tipo": "practica",
+  "tema": "Cobertura con volumen incierto",
+  "t": "Futuros",
+  "q": "Un productor vende forward 1.100 toneladas de soja para dentro de seis meses. El spot inicial es USD 300 por tonelada y el costo de carry semestral total es 1,5% sobre ese precio. Al vencimiento cosecha 1.000 toneladas y el spot es USD 310. ¿Cuánto recibe en total por la venta física y el resultado del forward?",
+  "opts": [
+   "USD 296.050",
+   "USD 303.950",
+   "USD 313.500",
+   "USD 304.500"
+  ],
+  "a": 1,
+  "exp": "F = 300 × 1,015 = 304,50. Físico: 1.000 × 310 = 310.000. Forward vendido sobre 1.100 t: (304,50 − 310) × 1.100 = −6.050. Total 303.950. 304.500 supone que cubrió exactamente 1.000 t; 296.050 pone mal el signo del forward. (Modelo del profe, pregunta 15: B.)"
+ },
+ {
+  "id": "m16",
+  "clase": 0,
+  "n": 16,
+  "tipo": "teorica",
+  "tema": "Cobertura con volumen incierto",
+  "t": "Futuros",
+  "q": "Estás short 100 barriles de petróleo forward para la misma fecha en que vas a extraer petróleo físico. Tu producción física final resulta ser de 120 barriles. ¿Qué preferís?",
+  "opts": [
+   "Que el precio spot al vencimiento sea lo mayor posible.",
+   "Que el precio spot al vencimiento sea lo menor posible.",
+   "Que el precio spot al vencimiento sea igual al precio forward inicial.",
+   "Que el precio spot al vencimiento sea igual a tus costos."
+  ],
+  "a": 0,
+  "exp": "Tenés 120 y vendiste 100: quedás neto largo 20 barriles sin cubrir. Te conviene el precio más alto posible. (Modelo del profe, pregunta 16: A.)"
+ },
+ {
+  "id": "m17",
+  "clase": 0,
+  "n": 17,
+  "tipo": "teorica",
+  "tema": "Cobertura con volumen incierto",
+  "t": "Futuros",
+  "q": "Estás short 100 barriles de petróleo forward para la misma fecha en que vas a extraer petróleo físico. Tu producción física final resulta ser de 80 barriles. ¿Qué preferís?",
+  "opts": [
+   "Que el precio spot al vencimiento sea lo mayor posible.",
+   "Que el precio spot al vencimiento sea igual al precio forward inicial.",
+   "Que el precio spot al vencimiento sea igual a tus costos.",
+   "Te resulta indiferente el precio spot al vencimiento.",
+   "Que el precio spot al vencimiento sea lo menor posible."
+  ],
+  "a": 4,
+  "exp": "Vendiste 100 y tenés 80: quedás neto corto 20 barriles (tenés que comprarlos al spot para entregar). Te conviene el precio más bajo posible. (Modelo del profe, pregunta 17: E.)"
+ },
+ {
+  "id": "m18",
+  "clase": 0,
+  "n": 18,
+  "tipo": "practica",
+  "tema": "Cobertura cruzada",
+  "t": "Futuros",
+  "q": "En un año (T) vas a producir 1.000 toneladas de soja para vender en ese momento y vas a necesitar comprar 200 barriles de petróleo. Sabés que, por cada suba de USD 1 en el precio S(T) de la tonelada de soja, el precio del barril de petróleo X(T) sube USD 0,30. ¿Cuál de estas operaciones en forward con vencimiento en T cancela tu riesgo?",
+  "opts": [
+   "Comprar 940 toneladas de soja forward.",
+   "Vender 60 toneladas de soja forward.",
+   "Vender 940 toneladas de soja forward.",
+   "Comprar 60 toneladas de soja forward."
+  ],
+  "a": 2,
+  "exp": "Por cada USD 1 de suba de la soja ganás 1.000 en la venta y pagás 200 × 0,30 = 60 más de petróleo: exposición neta +940 por dólar de soja. Para anularla vendés 940 t forward. Los 60 son solo la parte del petróleo. (Modelo del profe, pregunta 18: C.)"
+ },
+ {
+  "id": "m19",
+  "clase": 0,
+  "n": 19,
+  "tipo": "teorica",
+  "tema": "Stack and roll",
+  "t": "Futuros",
+  "q": "Para cubrir una compra de petróleo dentro de cuatro años, comparás contratar hoy un forward a cuatro años con mantener una posición comprada renovando forwards de un año. ¿Qué riesgo adicional introduce la renovación?",
+  "opts": [
+   "La compra física deja de estar expuesta al precio del petróleo.",
+   "Los precios de los contratos siguientes de la secuencia quedan por determinar hasta cada renovación.",
+   "El precio fijo del primer forward se aplica automáticamente a las renovaciones.",
+   "La estrategia anual fija desde hoy el precio de todos los contratos."
+  ],
+  "a": 1,
+  "exp": "Con el forward a 4 años fijás hoy el precio. Renovando de a un año, cada contrato nuevo se pacta al forward vigente en ese momento: quedás expuesto al riesgo de rollover (riesgo de base entre plazos). (Modelo del profe, pregunta 19: B.)"
+ },
+ {
+  "id": "m20",
+  "clase": 0,
+  "n": 20,
+  "tipo": "teorica",
+  "tema": "Forwards vs. futuros",
+  "t": "Futuros",
+  "q": "Un futuro y un forward sobre el mismo activo se venden al mismo precio inicial y vencen el mismo día. El activo termina por debajo de ese precio. Se consideran los efectos de reinvertir ganancias diarias y financiar pérdidas del futuro. ¿Qué información adicional hace falta para saber cuál posición deja mayor valor al vencimiento?",
+  "opts": [
+   "Solo el precio spot al vencimiento.",
+   "Solo el nocional de cada operación.",
+   "Solo el signo del resultado final.",
+   "La trayectoria de los ajustes diarios y las tasas de reinversión o financiación."
+  ],
+  "a": 3,
+  "exp": "El resultado total sin intereses es el mismo. La diferencia viene de cuándo se cobran o pagan los ajustes diarios y a qué tasa se reinvierten o financian: depende de la trayectoria, no solo del punto final. (Modelo del profe, pregunta 20: D.)"
+ },
+ {
+  "id": "m21",
+  "clase": 0,
+  "n": 21,
+  "tipo": "teorica",
+  "tema": "Forwards vs. futuros",
+  "t": "Futuros",
+  "q": "Comprás un forward y un futuro sobre el mismo activo, con igual precio inicial y vencimiento. El futuro genera ganancias de liquidación todos los días y reinvertís cada cobro a una tasa positiva hasta el vencimiento. Comparando ambos resultados a la fecha de vencimiento, ¿qué posición genera más valor?",
+  "opts": [
+   "El forward genera más valor.",
+   "Las dos posiciones generan exactamente el mismo valor.",
+   "El futuro genera más valor.",
+   "Las dos posiciones se cancelan."
+  ],
+  "a": 2,
+  "exp": "Misma ganancia nominal, pero el futuro la cobra antes y la reinvierte a tasa positiva: al vencimiento tiene además los intereses. (Modelo del profe, pregunta 21: C.)"
+ },
+ {
+  "id": "m22",
+  "clase": 0,
+  "n": 22,
+  "tipo": "teorica",
+  "tema": "Futuros de tasa",
+  "t": "Tasas",
+  "q": "Un futuro de tasa se cotiza como 100 menos la tasa de referencia. Querés fijar hoy la tasa de una colocación que vas a hacer en el futuro. ¿Qué operación compensa una eventual baja de la tasa de colocación?",
+  "opts": [
+   "Comprar el futuro.",
+   "Vender el futuro.",
+   "Comprar y vender el mismo futuro por igual monto.",
+   "Comprar un futuro de dólar."
+  ],
+  "a": 0,
+  "exp": "Si la tasa baja, el precio (100 − tasa) sube: el comprado gana y compensa la menor tasa de tu colocación. Ir a colocar = prestar a fijo = futuro de tasa comprado. (Modelo del profe, pregunta 22: A.)"
+ },
+ {
+  "id": "m23",
+  "clase": 0,
+  "n": 23,
+  "tipo": "teorica",
+  "tema": "FRA",
+  "t": "Tasas",
+  "q": "En un FRA, comprar significa pagar fijo y cobrar flotante. Si la tasa de referencia al inicio del período cae por debajo de la tasa pactada, ¿qué posición en el FRA gana?",
+  "opts": [
+   "Comprar el FRA.",
+   "Ambas posiciones ganan.",
+   "Ambas posiciones pierden.",
+   "Vender el FRA."
+  ],
+  "a": 3,
+  "exp": "El vendido cobra fijo y paga flotante: si el flotante queda por debajo de lo pactado, cobra la diferencia. El comprado (tomador a fijo) gana con la suba. (Modelo del profe, pregunta 23: D.)"
+ },
+ {
+  "id": "m24",
+  "clase": 0,
+  "n": 24,
+  "tipo": "practica",
+  "tema": "Cobertura con FRA",
+  "t": "Tasas",
+  "q": "Una cartera tiene un millón de bonos a USD 0,99 por bono y duración modificada de 2 años. Querés cubrir una suba paralela de tasas con un FRA sobre un período de tres meses. Aproximá la sensibilidad del FRA como nocional × 0,25 y despreciá el descuento. ¿Qué posición y nocional necesitás?",
+  "opts": [
+   "Pagar fijo y cobrar flotante por USD 7.920.000.",
+   "Cobrar fijo y pagar flotante por USD 8.000.000.",
+   "Cobrar fijo y pagar flotante por USD 7.920.000.",
+   "Pagar fijo y cobrar flotante por USD 8.000.000."
+  ],
+  "a": 0,
+  "exp": "Valor de la cartera 990.000; sensibilidad D × P = 2 × 990.000. Igualás con N × 0,25: N = 1.980.000/0,25 = 7.920.000. Los bonos pierden si suben las tasas, así que necesitás algo que gane con la suba: pagar fijo y cobrar flotante (FRA comprado). 8.000.000 usa el nominal en vez del precio. (Modelo del profe, pregunta 24: A.)"
+ },
+ {
+  "id": "m25",
+  "clase": 0,
+  "n": 25,
+  "tipo": "teorica",
+  "tema": "Curva de tasas",
+  "t": "Tasas",
+  "q": "Hoy la curva de tasas de interés es plana. Un steepener es una estrategia de inversión que apuesta a que:",
+  "opts": [
+   "Las tasas de interés suben en paralelo.",
+   "Las tasas de interés bajan en paralelo.",
+   "La tasa corta se mantiene estable y la tasa larga baja.",
+   "Aumenta la volatilidad de las tasas de interés.",
+   "La diferencia entre la tasa de largo plazo y la tasa de corto plazo se hace positiva."
+  ],
+  "a": 4,
+  "exp": "Steepener = apuesta a que la curva gane pendiente: que la diferencia larga − corta aumente. Partiendo de una curva plana, que pase a ser positiva. Movimientos paralelos no cambian la pendiente; la C es un flattener (aplanamiento). (Modelo del profe, pregunta 25: E.)"
+ },
+ {
+  "id": "m26",
+  "clase": 0,
+  "n": 26,
+  "tipo": "practica",
+  "tema": "Volatilidad de tasas",
+  "t": "Tasas",
+  "q": "La desviación estándar diaria de las variaciones del rendimiento de un bono es de 5 puntos básicos. Suponé variaciones diarias no correlacionadas y 252 ruedas al año. ¿Cuál es la desviación estándar anualizada?",
+  "opts": [
+   "5 puntos básicos",
+   "79,4 puntos básicos",
+   "25,2 puntos básicos",
+   "1.260 puntos básicos"
+  ],
+  "a": 1,
+  "exp": "Con variaciones independientes las varianzas se suman: σ anual = σ diaria × √252 = 5 × 15,87 = 79,4 pb. 1.260 multiplica por 252 (eso escalaría la varianza, no el desvío). (Modelo del profe, pregunta 26: B.)"
+ },
+ {
+  "id": "m27",
+  "clase": 0,
+  "n": 27,
+  "tipo": "teorica",
+  "tema": "Curva de tasas",
+  "t": "Tasas",
+  "q": "El banco central sube su tasa de política y ese mismo día baja el rendimiento del bono soberano a diez años. ¿Qué explicación es compatible con ambos movimientos?",
+  "opts": [
+   "Una suba de la tasa de política obliga a subir todos los rendimientos en la misma magnitud.",
+   "El precio del bono a diez años cayó al bajar su rendimiento.",
+   "La tasa a diez años depende solo de la tasa de política de hoy.",
+   "El mercado redujo lo suficiente sus expectativas de tasas cortas futuras o la prima por plazo."
+  ],
+  "a": 3,
+  "exp": "La tasa larga refleja el promedio esperado de tasas cortas futuras más una prima por plazo. Una suba hoy que el mercado lee como más dura contra la inflación puede bajar las tasas esperadas futuras o la prima. La B está mal: si baja el rendimiento, el precio sube. (Modelo del profe, pregunta 27: D.)"
+ },
+ {
+  "id": "m28",
+  "clase": 0,
+  "n": 28,
+  "tipo": "teorica",
+  "tema": "Swaps de tasa",
+  "t": "Swaps",
+  "q": "Un swap de tasas a cinco años intercambia una pata fija por una tasa de referencia a tres meses. Ambas patas se liquidan trimestralmente. ¿Qué flujos intercambia el contrato?",
+  "opts": [
+   "Flotante a cinco años contra fija durante tres meses.",
+   "Flotante a tres meses contra fija, con un único pago en el primer trimestre.",
+   "Flotante a tres meses contra fija durante cinco años, con liquidación trimestral.",
+   "Dos patas flotantes durante cinco años."
+  ],
+  "a": 2,
+  "exp": "Cinco años es el plazo del contrato; tres meses es la tasa de referencia que se fija al inicio de cada trimestre. Hay 20 liquidaciones trimestrales de fija contra flotante a 3 meses. (Modelo del profe, pregunta 28: C.)"
+ },
+ {
+  "id": "m29",
+  "clase": 0,
+  "n": 29,
+  "tipo": "practica",
+  "tema": "Tasa swap",
+  "t": "Swaps",
+  "q": "Las tasas spot de 3, 6, 9 y 12 meses son 3%, 4%, 5% y 6% con capitalización continua. Para aproximar la tasa fija de un swap a un año con pagos trimestrales, usá las tasas forward continuas como tasas de cupón e ignorá el descuento de los pagos. ¿Qué tasa fija resulta?",
+  "opts": [
+   "4,5%",
+   "6%",
+   "9%",
+   "5%"
+  ],
+  "a": 1,
+  "exp": "Forwards: 3%; (4 × 0,5 − 3 × 0,25)/0,25 = 5%; (5 × 0,75 − 4 × 0,5)/0,25 = 7%; (6 − 5 × 0,75)/0,25 = 9%. Promedio simple = (3 + 5 + 7 + 9)/4 = 6%. 4,5% promedia las tasas spot; 9% es el último forward. (Modelo del profe, pregunta 29: B.)"
+ },
+ {
+  "id": "m30",
+  "clase": 0,
+  "n": 30,
+  "tipo": "practica",
+  "tema": "Tasa swap",
+  "t": "Swaps",
+  "q": "Las tasas forward anualizadas correspondientes a los cuatro trimestres del próximo año son 3%, 4%, 5% y 8%. Si las cuatro liquidaciones tienen igual peso y se ignora el descuento, ¿cuál es la tasa fija aproximada del swap a un año?",
+  "opts": [
+   "4,5%",
+   "9%",
+   "20%",
+   "5%"
+  ],
+  "a": 3,
+  "exp": "Con igual peso, la tasa fija es el promedio de los forwards: (3 + 4 + 5 + 8)/4 = 5%. 20% es la suma; 4,5% es la mediana. (Modelo del profe, pregunta 30: D.)"
+ },
+ {
+  "id": "m31",
+  "clase": 0,
+  "n": 31,
+  "tipo": "teorica",
+  "tema": "Swaps de tasa",
+  "t": "Swaps",
+  "q": "Una empresa tiene emitida deuda a tasa flotante Badlar. El gerente financiero quiere administrar el riesgo ante un eventual movimiento de tasas. ¿Cuál es el riesgo de la empresa? ¿Debería ser pagador de tasa variable o de tasa fija?",
+  "opts": [
+   "Riesgo de baja de tasa. Debe pagar tasa fija.",
+   "Riesgo de suba de tasa. Debe pagar tasa fija.",
+   "Riesgo de suba de tasa. Debe pagar tasa variable.",
+   "Riesgo de baja de tasa. Debe pagar tasa variable."
+  ],
+  "a": 1,
+  "exp": "Con deuda flotante, si sube Badlar paga más intereses. Entra a un swap pagando fijo y cobrando Badlar: lo que cobra compensa la deuda y le queda una tasa fija. (Modelo del profe, pregunta 31: B.)"
+ },
+ {
+  "id": "m32",
+  "clase": 0,
+  "n": 32,
+  "tipo": "practica",
+  "tema": "Swap spread",
+  "t": "Swaps",
+  "q": "La tasa fija de un swap en USD a diez años sube de 4,20% a 4,35%. El rendimiento del Treasury de igual plazo sube de 4,00% a 4,10%. Si el spread se define como tasa de swap menos rendimiento del Treasury, ¿cómo cambió?",
+  "opts": [
+   "Se comprimió 5 puntos básicos.",
+   "Se amplió 15 puntos básicos.",
+   "Se amplió 5 puntos básicos.",
+   "Se mantuvo en 20 puntos básicos."
+  ],
+  "a": 2,
+  "exp": "Antes 4,20 − 4,00 = 20 pb; después 4,35 − 4,10 = 25 pb. Se amplió 5 pb. 15 pb es solo la suba del swap. (Modelo del profe, pregunta 32: C.)"
+ },
+ {
+  "id": "m33",
+  "clase": 0,
+  "n": 33,
+  "tipo": "practica",
+  "tema": "Probabilidad de default",
+  "t": "CDS",
+  "q": "Un deudor tiene una probabilidad condicional de default de 10% por año, dado que sobrevivió hasta el inicio de ese año. ¿Cuál es la probabilidad, medida hoy, de que entre en default durante el tercer año?",
+  "opts": [
+   "0,001",
+   "0,100",
+   "0,0109",
+   "0,081"
+  ],
+  "a": 3,
+  "exp": "Tiene que sobrevivir dos años y después caer: 0,9 × 0,9 × 0,10 = 0,081. 0,100 es la condicional, no la medida hoy. (Modelo del profe, pregunta 33: D.)"
+ },
+ {
+  "id": "m34",
+  "clase": 0,
+  "n": 34,
+  "tipo": "practica",
+  "tema": "Probabilidad de supervivencia",
+  "t": "CDS",
+  "q": "Un deudor tiene una probabilidad condicional de default de 12% por año, dado que sobrevivió hasta el inicio de ese año. ¿Cuál es la probabilidad de sobrevivir hasta el final del tercer año?",
+  "opts": [
+   "0,88",
+   "0,68",
+   "0,77",
+   "0,64",
+   "1,00"
+  ],
+  "a": 1,
+  "exp": "Supervivencia = 0,88³ = 0,681. 0,64 resta 3 × 12% de manera lineal; 0,77 son dos años. (Modelo del profe, pregunta 34: B.)"
+ },
+ {
+  "id": "m35",
+  "clase": 0,
+  "n": 35,
+  "tipo": "practica",
+  "tema": "Probabilidad implícita en spreads",
+  "t": "CDS",
+  "q": "Dos bonos sin cupón a un año pagan EUR 100 al vencimiento. El bono de referencia libre de riesgo cuesta EUR 98 y el bono con riesgo de crédito cuesta EUR 92. Suponé un recupero de 40%. Calculá el spread de rendimientos simples y usá la aproximación de un período spread ≈ probabilidad de default × pérdida en caso de default. ¿Cuál es la probabilidad implícita aproximada?",
+  "opts": [
+   "11,1%",
+   "14,5%",
+   "3,4%",
+   "4,0%"
+  ],
+  "a": 0,
+  "exp": "Rendimientos: 100/98 − 1 = 2,04%; 100/92 − 1 = 8,70%. Spread = 6,66%. PD ≈ 6,66%/(1 − 0,40) = 11,1%. 14,5% divide el rendimiento del bono riesgoso, no el spread. (Modelo del profe, pregunta 35: A.)"
+ },
+ {
+  "id": "m36",
+  "clase": 0,
+  "n": 36,
+  "tipo": "teorica",
+  "tema": "CDS",
+  "t": "CDS",
+  "q": "¿Por qué la probabilidad de default implícita en el precio de un CDS puede superar la frecuencia histórica de default?",
+  "opts": [
+   "El precio del CDS se calcula usando solo la frecuencia histórica.",
+   "La frecuencia histórica ya incluye la prima de riesgo de mercado.",
+   "El precio de la protección puede incorporar una prima por riesgo de crédito.",
+   "La probabilidad implícita siempre coincide con la histórica para un mismo emisor."
+  ],
+  "a": 2,
+  "exp": "La implícita es neutral al riesgo: incluye lo que el mercado cobra por cargar riesgo de crédito (y liquidez). Por eso en Hull las implícitas son varias veces las históricas. (Modelo del profe, pregunta 36: C.)"
+ },
+ {
+  "id": "m37",
+  "clase": 0,
+  "n": 37,
+  "tipo": "practica",
+  "tema": "Prima del CDS",
+  "t": "CDS",
+  "q": "Un CDS a un año tiene una probabilidad neutral al riesgo de default de 10% y un recupero de 35%. Al final del año, el comprador paga la prima solo si el emisor sobrevive. Si hay default, recibe la pérdida sobre el nocional en esa misma fecha. ¿Qué prima sobre nocional iguala el valor esperado de las dos patas?",
+  "opts": [
+   "6,50%",
+   "7,22%",
+   "10,00%",
+   "35,00%"
+  ],
+  "a": 1,
+  "exp": "Pata de primas: s × 0,90. Pata de protección: 0,10 × (1 − 0,35) = 0,065. s = 0,065/0,90 = 7,22%. Es la fórmula s = λ(1 − R)/(1 − λ). 6,50% olvida que la prima solo se paga si sobrevive. (Modelo del profe, pregunta 37: B.)"
+ },
+ {
+  "id": "m38",
+  "clase": 0,
+  "n": 38,
+  "tipo": "teorica",
+  "tema": "Cobertura",
+  "t": "Futuros",
+  "q": "Un productor acaba de sembrar maíz. Planea cosechar y vender a precio spot dentro de seis meses. Todavía no contrató ninguna cobertura. ¿Qué riesgos afectan directamente sus ingresos?",
+  "opts": [
+   "Solo el precio del maíz.",
+   "Solo el clima.",
+   "Solo la diferencia entre el spot y el futuro usado en la cobertura.",
+   "El precio del maíz y la cantidad cosechada, que también depende del clima."
+  ],
+  "a": 3,
+  "exp": "Ingreso = precio × cantidad: los dos son inciertos. El riesgo de base solo aparece si ya tuviera una cobertura con futuros. (Modelo del profe, pregunta 38: D.)"
+ },
+ {
+  "id": "m39",
+  "clase": 0,
+  "n": 39,
+  "tipo": "teorica",
+  "tema": "Cobertura de mínima varianza",
+  "t": "Futuros",
+  "q": "Querés cubrir los cambios de valor del activo X con una posición lineal en un derivado sobre Y. Podés comprar o vender el derivado. En el modelo de cobertura de mínima varianza, ¿cuándo puede eliminarse la variabilidad de X con ese derivado?",
+  "opts": [
+   "Si la correlación es +1 o −1.",
+   "Solo si la correlación es +1.",
+   "Solo si la correlación es cero.",
+   "Para cualquier correlación, con un nocional que iguale el valor de X."
+  ],
+  "a": 0,
+  "exp": "La varianza remanente es σ_X² × (1 − ρ²). Se anula si ρ² = 1: con ρ = +1 vendés el derivado, con ρ = −1 lo comprás. Con ρ = 0 el derivado no sirve para cubrir. (Modelo del profe, pregunta 39: A.)"
+ },
+ {
+  "id": "m40",
+  "clase": 0,
+  "n": 40,
+  "tipo": "teorica",
+  "tema": "Cobertura",
+  "t": "Futuros",
+  "q": "Una empresa cobra en pesos, debe pagar una factura en dólares, tiene deuda a tasa flotante y comprará combustible en seis meses. Si los contratos calzan con sus exposiciones, ¿qué combinación reduce esos tres riesgos?",
+  "opts": [
+   "Vender dólares forward, pagar fijo en el swap y comprar futuros de combustible.",
+   "Comprar dólares forward, pagar flotante en el swap y vender futuros de combustible.",
+   "Comprar dólares forward, pagar fijo y cobrar flotante en el swap, y comprar futuros de combustible.",
+   "Vender dólares forward, pagar fijo en el swap y vender futuros de combustible."
+  ],
+  "a": 2,
+  "exp": "Debe dólares → los compra forward. Deuda flotante → swap pagando fijo y cobrando flotante. Compra combustible → futuros comprados. Cada cobertura va en el sentido contrario de lo que lo perjudica. (Modelo del profe, pregunta 40: C.)"
+ }
+]

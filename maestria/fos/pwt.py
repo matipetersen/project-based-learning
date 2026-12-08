@@ -23,11 +23,11 @@ STRESS=r"""()=>{const bad=[];const F=(...a)=>{if(bad.length<30)bad.push(a.join('
  for(let i=0;i<200;i++){const X=buildFinal();if(X.length!==30)F('final len',X.length);if(X.filter(q=>q.kind==='p').length!==15)F('final 15p');X.forEach(one)}
  GQ.forEach(q=>one(mcGQ(q)));
  // Banco de clases (80 preguntas): 4 opciones, 1 correcta, sin duplicados, tema válido; simulacro del banco
- if(BANK.length!==80)F('BANK 80',BANK.length);if(new Set(BANK.map(q=>q.id)).size!==80)F('BANK ids');
- BANK.forEach(q=>{one({...bkMC(q),title:q.id});if(q.opts.length!==4)F('bk 4',q.id);if(!TOPX.includes(q.t))F('bk tema',q.id,q.t)});
+ if(BANK.length!==120)F('BANK 120',BANK.length);if(new Set(BANK.map(q=>q.id)).size!==120)F('BANK ids');if(BANK.filter(q=>!q.clase).length!==40)F('modelo 40');{const K='BCADCADBCBECADBAECBDCADAEBDCBDBCDBACBDAC';BANK.filter(q=>!q.clase).forEach((q,i)=>{if('ABCDE'[q.opts.findIndex(o=>o.err===null)]!==K[i])F('clave modelo',i+1)})}
+ BANK.forEach(q=>{one({...bkMC(q),title:q.id});if(q.opts.length<4||q.opts.length>5)F('bk 4-5',q.id);if(!TOPX.includes(q.t))F('bk tema',q.id,q.t)});
  for(let i=0;i<200;i++){const X=buildBank30();if(X.length!==30||X.filter(q=>q.kind==='p').length!==15)F('bank30');if(new Set(X.map(q=>q.q)).size!==30)F('bank30 dup');X.forEach(one)}
- {const X=buildFinal();if(X.filter(q=>/^Clase \d/.test(q.title)).length!==8)F('final sin 8 del banco')}
- {const X=buildOpc(15);if(X.filter(q=>/^Clase \d/.test(q.title)).length!==5)F('opc sin 5 del banco')}
+ {const X=buildFinal();if(X.filter(q=>/^(Clase \d|Modelo del profe)/.test(q.title)).length!==8)F('final sin 8 del banco')}
+ {const X=buildOpc(15);if(X.filter(q=>/^(Clase \d|Modelo del profe)/.test(q.title)).length!==5)F('opc sin 5 del banco')}
  // Guía de Opciones: banco fijo, teoría y generadores nuevos (con recálculo independiente)
  [...OPG,...OPT].forEach(q=>{if(q.opts.length!==4)F('guía opts',q.title);if(q.opts.filter(o=>o.err===null).length!==1)F('guía una correcta',q.title);if(new Set(q.opts.map(o=>o.s)).size!==4)F('guía dup',q.title)});
  if(OPG.length!==13)F('OPG 13',OPG.length);
@@ -167,9 +167,9 @@ with sync_playwright() as p:
         # Banco de clases: secuencial, registra kind bank, la fallada entra al repaso
         pg.click("#tab-play");pg.click('.mode[data-m="bank"]');pg.wait_for_timeout(120)
         nt=pg.inner_text("#pool-note")
-        if "de 80" not in nt:errs.append(f"{w} nota del banco: {nt}")
+        if "de 120" not in nt:errs.append(f"{w} nota del banco: {nt}")
         id0=pg.evaluate("cur.id")
-        if id0!="bk:f1t1" and not HIST:errs.append(f"{w} el banco no arranca por la primera: {id0}")
+        if id0!="bk:m1" and not HIST:errs.append(f"{w} el banco no arranca por la primera: {id0}")
         pg.locator("#card .conf button").first.click()
         k=pg.evaluate("[...document.querySelectorAll('#card .exo')].findIndex(b=>cur.opts.find(o=>o.err===null).s===b.textContent.slice(3))")
         pg.locator("#card .exo").nth(k).click();pg.wait_for_timeout(80)
@@ -187,6 +187,12 @@ with sync_playwright() as p:
         if w==390:pg.screenshot(path="bk390.png",full_page=False)
         pg.click('.mode[data-m="exam"]');pg.wait_for_timeout(80);pg.click("#card button:has-text('Banco de clases')");pg.wait_for_timeout(80)
         if pg.evaluate("window.__exq.length")!=30:errs.append(f"{w} simulacro banco")
+        # Modelo del profe: 40 en orden, todas bien → 40/40 y nota 10
+        pg.click('.mode[data-m="exam"]');pg.wait_for_timeout(80);pg.click("#card button:has-text('Modelo de examen del profe')");pg.wait_for_timeout(80)
+        if pg.evaluate("window.__exq.length")!=40 or pg.evaluate("window.__exq[0].q.slice(0,30)")!="Comprás un futuro de dólar con":errs.append(f"{w} modelo orden")
+        for i in range(40):
+            k=pg.evaluate(f"window.__exq[{i}].opts.findIndex(o=>o.err===null)");pg.locator("#card .exo").nth(k).click();pg.click("#card button:has-text('Responder · Seguro')");pg.wait_for_timeout(15)
+        if "40 de 40" not in pg.inner_text("#card") or pg.evaluate("log.filter(r=>r.kind==='exam').slice(-1)[0].title")!="Modelo del profe (40)":errs.append(f"{w} modelo resultado "+pg.inner_text("#card")[:120])
         ctx.close()
     b.close()
 print("ERRS",errs)
