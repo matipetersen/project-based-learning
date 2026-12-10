@@ -1,0 +1,425 @@
+[
+ {
+  "id": "f1",
+  "clase": 0,
+  "n": 1,
+  "tipo": "teorica",
+  "tema": "DCF vs. mercado",
+  "t": "Múltiplos y equity",
+  "q": "Un analista estima mediante DCF que el valor intrínseco de una acción es de USD 120, mientras que su precio de mercado es de USD 90. No identifica errores técnicos en su modelo de valuación. ¿Cuál de las siguientes conclusiones es la más apropiada?",
+  "opts": [
+   "La acción está necesariamente subvaluada, dado que el DCF determina su valor económico independientemente de las expectativas del mercado",
+   "La diferencia puede deberse tanto a una oportunidad de inversión como a diferencias en las expectativas sobre los fundamentos del negocio; corresponde analizar qué supuestos justificarían el precio de mercado",
+   "El analista debería ajustar la tasa de descuento hasta obtener un valor de USD 90, dado que el precio de mercado es la mejor estimación observable del valor intrínseco",
+   "Si el mercado es eficiente, la diferencia solo puede explicarse por una subestimación del riesgo en el modelo de valuación"
+  ],
+  "a": 1,
+  "exp": "El DCF da un valor condicional a tus supuestos; el precio refleja los supuestos del mercado. Sin errores técnicos, la brecha es una oportunidad o una diferencia de expectativas: lo correcto es hacer «reverse DCF» y ver qué crecimiento, margen o riesgo implica USD 90. (a) «necesariamente» es falso; (c) forzar la tasa para llegar al precio vacía el DCF; (d) el riesgo es solo una de las explicaciones posibles. Respuesta b."
+ },
+ {
+  "id": "f2",
+  "clase": 0,
+  "n": 2,
+  "tipo": "teorica",
+  "tema": "Perpetuidad y tasa",
+  "t": "Valor terminal",
+  "q": "Para una empresa que genera un FCFF positivo y constante a perpetuidad, manteniendo inalterado dicho flujo, reducir la tasa de descuento de 6% a 4% aumenta el valor en mayor proporción que reducirla de 10% a 8%. (En el examen se pide justificar.)",
+  "opts": [
+   "Verdadero",
+   "Falso"
+  ],
+  "a": 0,
+  "exp": "V = FCFF/r. De 6% a 4%: V pasa de 16,67·F a 25·F, +50%. De 10% a 8%: de 10·F a 12,5·F, +25%. La variación es r₀/r₁ − 1: 6/4 = 1,5 > 10/8 = 1,25. La convexidad del valor respecto de la tasa hace que la misma baja de 2 pp pese más con tasas bajas. También en monto (+8,33·F vs +2,5·F). Justificación para el examen: «V = F/r ⇒ ΔV/V = r₀/r₁ − 1: 50% contra 25%». Respuesta a."
+ },
+ {
+  "id": "f3",
+  "clase": 0,
+  "n": 3,
+  "tipo": "teorica",
+  "tema": "CAPM y riesgo específico",
+  "t": "Costo de capital",
+  "q": "Una empresa de un portfolio muy diversificado pierde un cliente importante. El hecho aumenta la incertidumbre sobre sus resultados, pero no modifica su exposición al riesgo de mercado. ¿Qué efecto cabe esperar sobre su retorno requerido, según el CAPM?",
+  "opts": [
+   "El retorno requerido de la acción aumenta necesariamente en la misma proporción que su volatilidad",
+   "El riesgo adicional debe incorporarse íntegramente a la prima de mercado exigida a esa empresa",
+   "El riesgo específico adicional no exige por sí solo una mayor prima de riesgo sistemático, aunque puede afectar los flujos de fondos esperados",
+   "La diversificación impide que disminuya el valor esperado de los flujos de fondos de la empresa, porque el inversor posee muchas otras acciones"
+  ],
+  "a": 2,
+  "exp": "En el CAPM solo se paga el riesgo sistemático (β). Si β no cambia, k_e no cambia. El riesgo idiosincrático se diversifica, pero la pérdida del cliente sí baja los flujos esperados: se refleja en el numerador, no en la tasa. (d) confunde: diversificar elimina varianza, no la caída del valor esperado. Respuesta c."
+ },
+ {
+  "id": "f4",
+  "clase": 0,
+  "n": 4,
+  "tipo": "teorica",
+  "tema": "CAL y separación",
+  "t": "Costo de capital",
+  "q": "Dos inversores tienen idénticas expectativas sobre retornos, volatilidades y correlaciones de los activos, y acceso a la misma tasa libre de riesgo. Uno tiene mayor aversión al riesgo. En el modelo de la CAL, ¿qué diferencia habrá entre sus decisiones?",
+  "opts": [
+   "Elegirán distintos portfolios riesgosos óptimos aunque compartan la misma CAL",
+   "El inversor más averso al riesgo tendrá una frontera eficiente diferente",
+   "Ambos invertirán la misma proporción de su riqueza en el portfolio riesgoso",
+   "Combinarán el mismo portfolio riesgoso óptimo con distintas proporciones del activo libre de riesgo"
+  ],
+  "a": 3,
+  "exp": "Teorema de separación de Tobin: con las mismas expectativas, la frontera y el portfolio tangente son los mismos para todos. La aversión al riesgo solo decide la mezcla y* = (E[r_P] − r_f)/(A·σ²_P) entre ese portfolio y el libre de riesgo. El más averso pone más en r_f. Respuesta d."
+ },
+ {
+  "id": "f5",
+  "clase": 0,
+  "n": 5,
+  "tipo": "teorica",
+  "tema": "Beta por regresión",
+  "t": "Costo de capital",
+  "q": "Para una empresa cotizante se estima una beta de 1,35 con retornos mensuales de cinco años. La regresión tiene R² de 0,02 y un p-value de 0,28 para la pendiente. ¿Qué decisión sería más razonable para estimar su costo de capital?",
+  "opts": [
+   "Revisar la especificación y contrastar la beta con una estimación bottom-up, antes de adoptarla",
+   "Fijar la beta en cero, porque la regresión no permite rechazar una pendiente nula al 5%",
+   "Adoptar la beta estimada porque su magnitud es económicamente plausible y se utilizaron cinco años de información histórica",
+   "Utilizar retornos diarios sin más comprobaciones, porque una muestra mayor elimina el error de estimación"
+  ],
+  "a": 0,
+  "exp": "p = 0,28 y R² = 0,02: la pendiente no es significativa y el error estándar es enorme (el intervalo de confianza abarca casi cualquier β). No se adopta 1,35 a ciegas (c), ni se concluye β = 0 (b: no rechazar ≠ aceptar). Los datos diarios agregan ruido y sesgo por iliquidez (d). La salida de clase: beta bottom-up de comparables. Respuesta a."
+ },
+ {
+  "id": "f6",
+  "clase": 0,
+  "n": 6,
+  "tipo": "teorica",
+  "tema": "CAPM: β y σ",
+  "t": "Costo de capital",
+  "q": "Dos acciones: A con volatilidad anual 40% y beta 0,80; B con volatilidad 25% y beta 1,20. Según CAPM, siendo la prima de mercado positiva, ¿qué relación existe entre las primas de riesgo requeridas por encima de la tasa libre de riesgo?",
+  "opts": [
+   "La de A es 60% mayor que la de B, porque su volatilidad es mayor",
+   "La de B es 50% mayor que la de A, aunque B tiene menor volatilidad total",
+   "Son iguales, porque el riesgo específico puede diversificarse",
+   "La de B es menor que la de A, porque presenta menor desvío estándar"
+  ],
+  "a": 1,
+  "exp": "Prima = β·(r_m − r_f). B/A = 1,20/0,80 = 1,5 ⇒ la de B es 50% mayor. La volatilidad total incluye riesgo diversificable, que el CAPM no remunera. (a) usa 40/25 = 1,6, el error típico. Respuesta b."
+ },
+ {
+  "id": "f7",
+  "clase": 0,
+  "n": 7,
+  "tipo": "teorica",
+  "tema": "Costo de la deuda",
+  "t": "Costo de capital",
+  "q": "Para valuar en USD una compañía se dispone de un bono propio en USD, líquido y representativo de su riesgo crediticio actual, con cupón anual de 8% y yield to maturity efectivo anual de 6%. El plazo del bono es adecuado. La empresa también tiene un préstamo antiguo a tasa fija de 9%. ¿Qué costo de deuda antes de impuestos corresponde utilizar?",
+  "opts": [
+   "8%, porque determina los intereses contractuales del bono",
+   "9%, porque es la tasa que paga por su préstamo bancario",
+   "6%, porque refleja el costo de oportunidad actual de la deuda",
+   "7%, porque el cupón y el yield deben ponderarse por igual"
+  ],
+  "a": 2,
+  "exp": "k_d es un costo de oportunidad de mercado: lo que hoy exigiría un acreedor. Eso es la YTM de un bono líquido y representativo (6%). El cupón (8%) y la tasa del préstamo viejo (9%) son históricos/contractuales. Respuesta c."
+ },
+ {
+  "id": "f8",
+  "clase": 0,
+  "n": 8,
+  "tipo": "teorica",
+  "tema": "Moneda constante y WACC",
+  "t": "Moneda y país",
+  "q": "Una empresa proyecta sus flujos operativos en pesos constantes. Durante los próximos cinco años espera reducir progresivamente su D/E de mercado, aunque mantendrá deuda financiera. ¿Cuál es el procedimiento más apropiado para estimar la tasa de descuento?",
+  "opts": [
+   "Utilizar el WACC nominal en pesos de hoy durante todo el horizonte, porque los flujos ya están expresados en moneda de poder adquisitivo constante",
+   "Estimar un WACC real consistente para cada año, contemplando la evolución de la estructura de capital y sus costos",
+   "Usar el costo de equity real como única tasa, porque la deuda irá disminuyendo",
+   "Mantener el WACC real inicial durante todo el horizonte, porque la inflación ya fue eliminada de los flujos y no requiere ajustes adicionales"
+  ],
+  "a": 1,
+  "exp": "Dos consistencias: moneda (flujos reales ⇒ tasa real; descarta a) y estructura de capital (si D/E cambia, cambian β apalancado, k_e y ponderaciones ⇒ WACC distinto cada año; descarta d). (c) ignora la deuda que sigue existiendo. Respuesta b."
+ },
+ {
+  "id": "f9",
+  "clase": 0,
+  "n": 9,
+  "tipo": "teorica",
+  "tema": "Estructura óptima",
+  "t": "APV y deuda",
+  "q": "Una compañía puede emitir deuda adicional, pero ya utiliza casi toda su base imponible para deducir intereses. Además, un mayor apalancamiento encarecería el financiamiento y elevaría el riesgo de insolvencia. ¿Qué implica esto para su estructura óptima de capital?",
+  "opts": [
+   "Conviene seguir aumentando la deuda mientras su tasa sea menor que el costo de equity, ya que esto reduce necesariamente el costo de capital promedio",
+   "La deducibilidad de intereses garantiza que cada nueva emisión crea valor, independientemente del importe de los intereses que pueda deducir en cada ejercicio",
+   "El valor de la empresa no depende del endeudamiento aun en presencia de impuestos y costos de insolvencia",
+   "Puede convenir detener el endeudamiento si el escudo fiscal marginal no compensa los costos adicionales de dificultades financieras"
+  ],
+  "a": 3,
+  "exp": "Trade-off: se endeuda mientras el beneficio marginal (escudo fiscal, que es ~0 si no hay base imponible) supere el costo marginal esperado de insolvencia. (a) olvida que k_e sube con D/E; (b) el escudo solo existe si hay ganancia para deducir; (c) es MM sin impuestos. Respuesta d."
+ },
+ {
+  "id": "f10",
+  "clase": 0,
+  "n": 10,
+  "tipo": "teorica",
+  "tema": "Regresiones de ventas",
+  "t": "Flujo de fondos",
+  "q": "Un analista proyecta ventas sectoriales con una regresión de facturación nominal en pesos contra PBI a precios constantes. Obtiene un R² de 0,92 durante un período de alta inflación. ¿Cuál es el control más importante antes de utilizar la regresión?",
+  "opts": [
+   "Homogeneizar las variables en términos reales y verificar que la relación tenga sentido económico y estadístico",
+   "Aceptar el modelo porque un R² superior a 0,90 demuestra causalidad",
+   "Proyectar la facturación nominal con el crecimiento del PBI real sin ajustes adicionales, porque la inflación ya está excluida del PBI",
+   "Reemplazar el PBI por el año calendario, porque ello elimina automáticamente la inflación y permite extrapolar la demanda en términos reales"
+  ],
+  "a": 0,
+  "exp": "Nominal contra real con alta inflación: dos series con tendencia ⇒ R² alto espurio (la inflación hace crecer la facturación aunque no haya relación). Primero deflactar para que ambas estén en términos reales, después mirar coeficiente, residuos y sentido económico. R² ≠ causalidad. Respuesta a."
+ },
+ {
+  "id": "f11",
+  "clase": 0,
+  "n": 11,
+  "tipo": "teorica",
+  "tema": "Normalización del EBIT",
+  "t": "Flujo de fondos",
+  "q": "Al normalizar el EBIT se identifican un gasto extraordinario y no recurrente de mudanza, mantenimiento ordinario y remuneraciones recurrentes en acciones (stock-based compensation). El sueldo del gerente general, que continuará en el cargo, supera significativamente el de mercado. ¿Qué ajustes son apropiados?",
+  "opts": [
+   "Eliminar la mudanza y la remuneración en acciones, porque son gastos que no se repetirán o no generan un desembolso de caja, y conservar los demás gastos",
+   "Mantener todos los gastos incluidos en el resultado contable, dado que cualquier normalización que se realice introduciría subjetividad en la valuación",
+   "Eliminar tanto la mudanza como el mantenimiento ordinario, porque no constituyen costos directamente asociados a ventas; reducir el sueldo a valores de mercado",
+   "Excluir el gasto excepcional de mudanza, conservar el mantenimiento y la remuneración recurrente en acciones, y ajustar el sueldo del gerente a valores de mercado"
+  ],
+  "a": 3,
+  "exp": "Se saca solo lo no recurrente (mudanza). El mantenimiento es operativo y recurrente. La SBC es un costo económico real aunque no sea caja (diluye al accionista): sumarla de vuelta infla el valor (error de a). El sueldo excesivo del dueño-gerente se lleva a mercado porque un comprador pagaría eso. Respuesta d."
+ },
+ {
+  "id": "f12",
+  "clase": 0,
+  "n": 12,
+  "tipo": "teorica",
+  "tema": "Capex y capacidad",
+  "t": "Flujo de fondos",
+  "q": "Una fábrica utiliza el 90% de su capacidad instalada y estima que sus volúmenes aumentarán 30% durante los próximos tres años. En el pasado, el ratio Capex/ventas fue relativamente estable. ¿Cómo conviene proyectar las inversiones en activo fijo?",
+  "opts": [
+   "Mantener el ratio histórico Capex/ventas, dado que refleja la intensidad de inversión observada y no requiere analizar la capacidad física disponible",
+   "Estimar la expansión de capacidad necesaria y su costo, además del Capex de mantenimiento y renovación",
+   "Igualar el Capex a las depreciaciones proyectadas, porque conservar el valor contable de los activos permite mantener la capacidad productiva necesaria",
+   "Proyectar solo Capex de mantenimiento hasta alcanzar el 100% de utilización de la planta"
+  ],
+  "a": 1,
+  "exp": "90% × 1,30 = 117% de la capacidad actual: hace falta ampliar la planta. El ratio histórico Capex/ventas no captura ese salto discreto. Capex = mantenimiento/renovación + expansión según capacidad física. Respuesta b."
+ },
+ {
+  "id": "f13",
+  "clase": 0,
+  "n": 13,
+  "tipo": "teorica",
+  "tema": "Depreciación acelerada",
+  "t": "Flujo de fondos",
+  "q": "Una empresa rentable puede acelerar sus depreciaciones contables e impositivas en el próximo ejercicio. Se mantienen constantes el EBITDA, el Capex y las restantes variables operativas. Tiene base imponible suficiente y alícuota positiva. ¿Qué ocurrirá con su FCFF del ejercicio?",
+  "opts": [
+   "Aumentará por el menor impuesto a pagar derivado de la mayor depreciación fiscal, aunque disminuya el resultado operativo contable (EBIT)",
+   "Disminuirá en el importe de las depreciaciones adicionales, porque representan un mayor consumo económico de los activos productivos",
+   "No cambiará porque la depreciación se resta del EBIT y luego se suma al cash flow",
+   "Aumentará en el importe total de la depreciación adicional, dado que esta se suma nuevamente al calcular el flujo, sin importar la tasa de impuesto"
+  ],
+  "a": 0,
+  "exp": "FCFF = EBITDA·(1 − t) + t·Dep − Capex − ΔCT. Más depreciación fiscal ⇒ FCFF sube en t·ΔDep (escudo fiscal), no en ΔDep. (c) olvida el efecto impositivo; (d) olvida que solo el ahorro de impuestos es caja. Respuesta a."
+ },
+ {
+  "id": "f14",
+  "clase": 0,
+  "n": 14,
+  "tipo": "teorica",
+  "tema": "Quebrantos",
+  "t": "Flujo de fondos",
+  "q": "Una empresa vuelve a tener ganancias imponibles luego de varios años de pérdidas. Posee quebrantos originados en distintos ejercicios, con vencimientos diferentes, y no todos podrán utilizarse antes de vencer. ¿Cómo deberían incorporarse al cálculo de impuestos futuros en su DCF?",
+  "opts": [
+   "Aplicar la alícuota marginal a todas las ganancias imponibles futuras, sin considerar quebrantos, porque estos corresponden a períodos anteriores a la valuación",
+   "Reconocer inmediatamente como ingreso de caja el ahorro fiscal potencial de todos los quebrantos, sin esperar a que exista base imponible positiva",
+   "Proyectar el consumo de cada cosecha de quebrantos dentro de su plazo de vigencia y según la base imponible disponible",
+   "Compensar todas las ganancias futuras hasta agotar las pérdidas acumuladas, aunque haya quebrantos vencidos"
+  ],
+  "a": 2,
+  "exp": "Los quebrantos valen como ahorro de impuestos futuro, pero solo cuando hay base imponible y antes de que venzan. Se modela cada cosecha (año de origen y vencimiento) y se consume FIFO contra la ganancia proyectada; lo que vence sin usarse se pierde. Respuesta c."
+ },
+ {
+  "id": "f15",
+  "clase": 0,
+  "n": 15,
+  "tipo": "teorica",
+  "tema": "Leases (ASC 842)",
+  "t": "Leases",
+  "q": "Una empresa comercial contabiliza alquileres como operating leases bajo ASC 842: pagos futuros sin descontar 180, intereses imputados 30, pasivo por leases (VP) 150, activo por derecho de uso 142 (USD millones). El analista proyecta los pagos de alquiler completos como gasto operativo en el FCFF y usa un WACC consistente con ese tratamiento. ¿Cómo debería tratar esos contratos al pasar del EV al equity value? (En el examen se pide justificar.)",
+  "opts": [
+   "Restar USD 150 millones como deuda financiera adicional, porque el pasivo está reconocido en el balance",
+   "No restar ese pasivo por leases, porque los alquileres ya están contemplados en los flujos operativos",
+   "Restar USD 180 millones como deuda adicional, porque representa el total de los pagos futuros comprometidos en los contratos de alquiler",
+   "Sumar USD 142 millones por el activo por derecho de uso, porque es un activo adicional que debe valorarse independientemente de los flujos proyectados"
+  ],
+  "a": 1,
+  "exp": "Consistencia: si el alquiler completo ya se restó en el FCFF (y el WACC no incluye leases como deuda), el EV ya está neto de esos pagos. Restar además el pasivo de 150 los cuenta dos veces. Si se tratara como deuda, habría que sacar el alquiler del FCFF (sumar la parte de intereses) e incluir 150 en D del WACC y restarlo. 180 es sin descontar; el ROU no es un activo separado de los flujos. Justificación: «el pago ya está en el flujo; restar el pasivo duplica». Respuesta b."
+ },
+ {
+  "id": "f16",
+  "clase": 0,
+  "n": 16,
+  "tipo": "teorica",
+  "tema": "Pentágono",
+  "t": "Múltiplos y equity",
+  "q": "En el modelo del pentágono, una empresa ya ha incorporado todas las mejoras operativas internas viables. Un comprador estratégico identifica ahorros adicionales, pero también costos de integración. ¿Cómo se determina el valor potencial con mejoras externas?",
+  "opts": [
+   "Sumando al valor con mejoras internas todos los ahorros brutos identificados por el comprador, sin considerar los costos adicionales de integrar ambos negocios",
+   "Sumando al valor actual de mercado de la empresa el precio ofrecido por el comprador estratégico, porque este precio incorpora las mejoras externas",
+   "Agregando exclusivamente el valor del escudo fiscal de la deuda al valor interno actual",
+   "Agregando al valor con mejoras internas el valor presente de las sinergias netas de costos de integración"
+  ],
+  "a": 3,
+  "exp": "Pentágono: actual de mercado → actual interno → con mejoras internas → con mejoras externas (+ VP de sinergias − anergias/costos de integración) → óptimo reestructurado (ingeniería financiera). La ingeniería financiera (c) es la etapa siguiente. Respuesta d."
+ },
+ {
+  "id": "f17",
+  "clase": 0,
+  "n": 17,
+  "tipo": "teorica",
+  "tema": "Múltiplos",
+  "t": "Múltiplos y equity",
+  "q": "Para valuar una empresa local se observan compañías extranjeras de la misma industria, con distinta rentabilidad, riesgo, perspectivas de crecimiento y criterios de contabilización de alquileres. Se cuenta con múltiplos EV/EBITDA y P/E. ¿Qué procedimiento es metodológicamente más sólido?",
+  "opts": [
+   "Aplicar el P/E al resultado neto de la empresa local y restar la deuda financiera, dado que es necesario pasar del valor operativo al equity value",
+   "Aplicar directamente EV/EBITDA, porque el EBITDA elimina las diferencias de riesgo, crecimiento y criterios contables entre compañías",
+   "Homogeneizar los criterios contables y ajustar por las diferencias económicas relevantes; utilizar EV/EBITDA para estimar el EV y P/E para el equity value",
+   "Promediar ambos múltiplos sin ajustes y aplicar el resultado a la empresa local, porque las compañías pertenecen a la misma industria"
+  ],
+  "a": 2,
+  "exp": "Igual que el Mini-test 4 (7): ajustar riesgo, crecimiento y contabilidad (leases cambian el EBITDA), y respetar numerador/denominador: EV/EBITDA da EV; P/E da equity directamente. (a) resta deuda a algo que ya es equity. Respuesta c."
+ },
+ {
+  "id": "f18",
+  "clase": 0,
+  "n": 18,
+  "tipo": "teorica",
+  "tema": "Crecimiento del FCFF",
+  "t": "Valor terminal",
+  "q": "Una empresa madura proyecta un crecimiento nominal de ventas del 3% anual a perpetuidad, con margen de EBITDA constante. Para calcular el valor terminal, el analista propone utilizar ese mismo crecimiento para el FCFF. ¿Cuál es la conclusión más apropiada?",
+  "opts": [
+   "El crecimiento del FCFF a perpetuidad puede coincidir o no con el de las ventas; para utilizar ese supuesto, es necesario verificar la consistencia de depreciaciones, Capex, capital de trabajo e impuestos",
+   "El crecimiento del FCFF necesariamente coincide con el de las ventas si el margen de EBITDA permanece constante",
+   "El crecimiento del FCFF debe ser inferior al de las ventas siempre que la empresa realice inversiones en activos fijos",
+   "El crecimiento de las ventas es suficiente para calcular el valor terminal si es inferior al WACC nominal"
+  ],
+  "a": 0,
+  "exp": "FCFF = EBITDA − impuestos − Capex − ΔCT. Margen EBITDA constante no alcanza: si Capex/ventas, ΔCT/ventas o la tasa efectiva cambian, el FCFF crece distinto. Hay que chequear que la reinversión sea consistente con g (g = tasa de reinversión × ROIC) y que el año base esté normalizado. Respuesta a."
+ },
+ {
+  "id": "f19",
+  "clase": 0,
+  "n": 19,
+  "tipo": "teorica",
+  "tema": "Riesgo país",
+  "t": "Moneda y país",
+  "q": "Dos empresas del mismo sector cotizan en la misma bolsa de un país emergente. Una genera prácticamente todos sus flujos en ese país; la otra tiene sus operaciones y clientes mayoritariamente en mercados desarrollados. ¿Cuál es el criterio más apropiado al analizar el riesgo país?",
+  "opts": [
+   "Aplicar el mismo ajuste a ambas necesariamente, porque cotizan en la misma bolsa",
+   "No incorporar riesgo país a ninguna de las dos porque ambas están listadas públicamente",
+   "Analizar la exposición económica de los flujos de cada empresa a los riesgos de los países en los que opera, además de su riesgo de negocio",
+   "Aplicar el ajuste exclusivamente al costo de la deuda, porque el riesgo soberano no afecta el retorno requerido del equity"
+  ],
+  "a": 2,
+  "exp": "El riesgo país sigue a las operaciones, no al lugar de cotización (enfoque λ de Damodaran: exposición según de dónde vienen ingresos y activos). Respuesta c."
+ },
+ {
+  "id": "f20",
+  "clase": 0,
+  "n": 20,
+  "tipo": "teorica",
+  "tema": "Startups",
+  "t": "Valor terminal",
+  "q": "Una startup desarrolla una tecnología nueva y todavía no alcanzó EBITDA positivo. Su DCF proyecta flujos negativos durante los primeros cinco años, al final de los cuales la empresa seguiría sin alcanzar su escala de régimen. ¿Qué criterio resulta más apropiado?",
+  "opts": [
+   "Mantener cinco años de proyección y aplicar una perpetuidad al último FCFF aunque siga siendo negativo",
+   "Ampliar el horizonte hasta alcanzar un régimen económico sostenible, sustentar la adopción del producto y contrastar rentabilidad, reinversión y valor terminal con comparables",
+   "Aplicar el múltiplo de EBITDA de una compañía madura al EBITDA negativo actual",
+   "Eliminar los flujos negativos de los primeros años porque representan desembolsos extraordinarios de lanzamiento"
+  ],
+  "a": 1,
+  "exp": "El valor terminal solo se calcula en estado estacionario. Si a 5 años sigue sin escala, el horizonte explícito se alarga hasta el régimen (márgenes y ROIC maduros) y se chequea contra comparables. Una perpetuidad de un flujo negativo da valor terminal negativo sin sentido. Respuesta b."
+ },
+ {
+  "id": "f21",
+  "clase": 0,
+  "n": 21,
+  "tipo": "practica",
+  "tema": "Beta bottom-up y WACC",
+  "t": "Costo de capital",
+  "q": "Una empresa privada usa dos comparables para estimar su beta (D/E a valores de mercado, beta de deuda nula). A: β levered 1,04, D/E 40%, t 25%. B: β levered 1,60, D/E 80%, t 25%. La empresa mantendrá un D/E de 50%; su tasa efectiva es 25%, r_f 4%, prima de mercado 6% y costo de deuda antes de impuestos 8%. Aprovecha plenamente el escudo fiscal. Usando el promedio simple de las betas desapalancadas, ¿cuál es su WACC?",
+  "opts": [
+   "9,62%",
+   "10,28%",
+   "8,27%",
+   "11,93%"
+  ],
+  "a": 0,
+  "exp": "β_U,A = 1,04/(1 + 0,75 × 0,40) = 1,04/1,30 = 0,80. β_U,B = 1,60/(1 + 0,75 × 0,80) = 1,60/1,60 = 1,00. Promedio 0,90. β_L = 0,90 × (1 + 0,75 × 0,50) = 1,2375. k_e = 4% + 1,2375 × 6% = 11,425%. D/E = 50% ⇒ D/V = 1/3, E/V = 2/3. WACC = 2/3 × 11,425% + 1/3 × 8% × 0,75 = 7,617% + 2,000% = 9,62%. 10,28% sale de olvidar el (1 − t) en k_d (2/3 × 11,425 + 1/3 × 8). Respuesta a."
+ },
+ {
+  "id": "f22",
+  "clase": 0,
+  "n": 22,
+  "tipo": "practica",
+  "tema": "Capital de trabajo en días",
+  "t": "Capital de trabajo",
+  "q": "Ventas 365, costo de ventas 219 (USD millones). Días de cobro 32 → 47; días de inventario 30 → 35; días de pago 30 → 40. 365 días; cuentas por cobrar sobre ventas; inventarios y cuentas por pagar sobre costo de ventas. Las demás variables no cambian. ¿Impacto incremental sobre el FCFF del próximo año (USD millones)?",
+  "opts": [
+   "−24",
+   "−18",
+   "+12",
+   "−12"
+  ],
+  "a": 3,
+  "exp": "Ventas diarias 365/365 = 1; CMV diario 219/365 = 0,6. ΔCxC = 15 × 1 = +15; ΔInventario = 5 × 0,6 = +3; ΔCxP = 10 × 0,6 = +6. ΔCT = 15 + 3 − 6 = +12 ⇒ FCFF −12. −24 suma las cuentas por pagar en vez de restarlas; −18 las ignora; +12 es el signo invertido. Respuesta d."
+ },
+ {
+  "id": "f23",
+  "clase": 0,
+  "n": 23,
+  "tipo": "practica",
+  "tema": "APV",
+  "t": "APV y deuda",
+  "q": "Negocio sin crecimiento a perpetuidad. Flujo operativo anual de USD 110 millones, después del impuesto calculado incluyendo intereses deducibles, pero antes de pagar dichos intereses y de cualquier movimiento de deuda. Deuda perpetua 40; k_d 10%; t 25%; costo de capital desapalancado 20%. El escudo fiscal se aprovecha íntegramente, se descuenta a k_d y no hay costos de insolvencia. ¿Enterprise Value según APV (USD millones)?",
+  "opts": [
+   "560",
+   "550",
+   "555",
+   "545"
+  ],
+  "a": 2,
+  "exp": "La trampa: los 110 ya incluyen el ahorro de impuestos por intereses (es un capital cash flow). Escudo anual = 40 × 10% × 25% = 1. FCFF desapalancado = 110 − 1 = 109. V_U = 109/0,20 = 545. VP del escudo = 1/0,10 = 10 (= t·D). APV = 545 + 10 = 555. 560 = 110/0,20 + 10 cuenta el escudo dos veces; 550 = 110/0,20; 545 es solo V_U. Respuesta c."
+ },
+ {
+  "id": "f24",
+  "clase": 0,
+  "n": 24,
+  "tipo": "practica",
+  "tema": "Crecimiento implícito en el múltiplo",
+  "t": "Valor terminal",
+  "q": "En el último año de proyección explícita, la compañía espera EBITDA de USD 100 millones y FCFF de USD 60 millones, ambos nominales. Se adopta un múltiplo terminal EV/EBITDA de 8x sobre el EBITDA de ese mismo año, WACC nominal constante 12% e inflación anual esperada en USD de 2%. ¿Cuál es aproximadamente la tasa de crecimiento REAL anual del FCFF implícita a perpetuidad en ese valor terminal, suponiendo crecimiento nominal constante a partir del año siguiente?",
+  "opts": [
+   "4,19%",
+   "2,14%",
+   "2,45%",
+   "−2,40%"
+  ],
+  "a": 1,
+  "exp": "VT = 8 × 100 = 800 = 60 × (1 + g)/(0,12 − g) ⇒ 96 − 800g = 60 + 60g ⇒ g = 36/860 = 4,186% nominal. Real (Fisher): 1,04186/1,02 − 1 = 2,14%. 4,19% es el nominal (la trampa); restar 2 pp daría 2,19%, no está. Respuesta b."
+ },
+ {
+  "id": "f25",
+  "clase": 0,
+  "n": 25,
+  "tipo": "practica",
+  "tema": "Damodaran: volatilidad relativa",
+  "t": "Moneda y país",
+  "q": "Retorno esperado del equity en USD nominales de una empresa argentina, método de ajuste por volatilidad de Damodaran (versión de clase). r_f 4%; retorno esperado S&P 500 9%; β unlevered de comparables de EE.UU. 0,80; D/E objetivo 50%; t 25%; σ S&P 500 4%; σ Merval 10%; EMBI+ 600 pb. Desvíos en USD, misma frecuencia y período; β de deuda nula. ¿Costo del equity?",
+  "opts": [
+   "17,75%",
+   "23,75%",
+   "14,00%",
+   "18,25%"
+  ],
+  "a": 0,
+  "exp": "β_L = 0,80 × (1 + 0,75 × 0,50) = 1,10. ERP EE.UU. = 9% − 4% = 5%. Factor de volatilidad relativa = 10%/4% = 2,5. k_e = 4% + 1,10 × 2,5 × 5% = 4% + 13,75% = 17,75%. En esta versión el riesgo país ya está en el factor σ Merval/σ S&P: sumar el EMBI (600 pb) lo cuenta dos veces ⇒ 23,75%. 14,00% usa la β desapalancada (4 + 0,8 × 12,5). Respuesta a."
+ }
+]

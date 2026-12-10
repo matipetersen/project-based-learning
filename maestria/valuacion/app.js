@@ -230,22 +230,24 @@ function rExam(m){head(m,"Simulacro","Examen de opción múltiple");
  peekBtn(m,g,q.opts,"s","err",q.exp,"",()=>{X.pk=(X.pk||0)+1;X.i++;render()})}
 
 /* ===== Final: 30 preguntas, 100 pts ===== */
-function rFinal(m){head(m,"Final","Examen final: 20 de cálculo × 4 + 10 conceptuales × 2 = 100 pts");
+const fp=x=>String(Math.round(x*100)/100).replace(".",",");
+function rFinal(m){head(m,"Final",cur&&cur.real?"Final real del 09/12/2026: 20 teóricas × 2,75 + 5 prácticas × 9 = 100 pts":"Examen final: 20 de cálculo × 4 + 10 conceptuales × 2 = 100 pts");
  if(!cur){m.appendChild(box("ctx","Réplica del formato del final del 11/12/2020: 20 preguntas de cálculo (respuesta numérica, 4 pts) y 10 conceptuales (opción múltiple, 2 pts). Números nuevos en cada intento. Duración de referencia: 2 horas. Al terminar ves puntaje, calibración y errores por tipo."));
   m.appendChild(nextBtn("Empezar (respuesta numérica)",()=>{cur={fin:true,qs:buildFinal(),i:0,pts:0,ok:0,errs:{},cal:{sOk:0,sN:0,dOk:0,dN:0},t0:Date.now()};render()}));
   m.appendChild(nextBtn("Empezar con opciones «≈» (como los mini-tests)",()=>{cur={fin:true,ax:true,qs:buildFinal(true),i:0,pts:0,ok:0,errs:{},cal:{sOk:0,sN:0,dOk:0,dN:0},t0:Date.now()};render()}));
+  m.appendChild(nextBtn("Final real del 09/12/2026 (25 preguntas, tal cual)",()=>{cur={fin:true,real:F0912.n,qs:F0912.qs.map(q=>Object.assign({},q)),i:0,pts:0,ok:0,errs:{},cal:{sOk:0,sN:0,dOk:0,dN:0},t0:Date.now()};render()}));
   m.appendChild(box("meta","Las 16 de cálculo cambian de números en cada intento; 4 de cálculo y 4 conceptuales salen del Banco de clases (prioriza las que no hiciste o fallaste). Con «≈», cada cálculo tiene 4 opciones redondeadas a unas 3 cifras: elegí la más cercana a tu resultado."));return}
  const X=cur;
- if(X.i>=X.qs.length){const pts=X.pts,xp=award({kind:"final",topic:"Múltiplos y equity",title:"Final 30",correct:pts>=60,firstTry:pts>=80,answer:pts+"/100",base:60,errs:X.errs,miss:X.qs.length-X.ok,cal:X.cal,score:pts,seq:Math.round((Date.now()-X.t0)/1000)});
+ if(X.i>=X.qs.length){const pts=Math.round(X.pts*100)/100,xp=award({kind:"final",topic:"Múltiplos y equity",title:X.real||"Final 30",correct:pts>=60,firstTry:pts>=80,answer:pts+"/100",base:60,errs:X.errs,miss:X.qs.length-X.ok,cal:X.cal,score:pts,seq:Math.round((Date.now()-X.t0)/1000)});
   const c=X.cal,mn=Math.round((Date.now()-X.t0)/60000);
-  m.appendChild(box(pts>=60?"good":"bad",`<b>${pts}/100</b> (${X.ok}/30 correctas) · ${mn} min (${xp>=0?"+":""}${xp} XP).<br>Seguro: ${c.sOk}/${c.sN} · Dudo: ${c.dOk}/${c.dN}.<br>Errores: ${esc(Object.entries(X.errs).map(([k,v])=>(ERRN[k]||k)+" "+v).join(", ")||"ninguno")}.`));
+  m.appendChild(box(pts>=60?"good":"bad",`<b>${fp(pts)}/100</b> (${X.ok}/${X.qs.length} correctas) · ${mn} min (${xp>=0?"+":""}${xp} XP).<br>Seguro: ${c.sOk}/${c.sN} · Dudo: ${c.dOk}/${c.dN}.<br>Errores: ${esc(Object.entries(X.errs).map(([k,v])=>(ERRN[k]||k)+" "+v).join(", ")||"ninguno")}.`));
   m.appendChild(nextBtn("Nuevo final",()=>{cur=null;render()}));return}
  const q=X.qs[X.i],el=Math.floor((Date.now()-X.t0)/60000);
- m.appendChild(box("meta",`${X.i+1}/30 · ${q.pts} pts · ${esc(q.t)} · ${el} min de 120 · puntaje ${X.pts}`));
+ m.appendChild(box("meta",`${X.real?esc(X.real)+" · ":""}${X.i+1}/${X.qs.length} · ${fp(q.pts)} pts · ${esc(q.t)} · ${el} min de 120 · puntaje ${fp(X.pts)}`));
  let cf=null;const cb=confBar();cb.addEventListener("click",e=>{const c=e.target.dataset&&e.target.dataset.c;if(c)cf=cf===c?null:c});
  const done=(ok,err,txt)=>{if(ok){X.ok++;X.pts+=q.pts}else X.errs[err]=(X.errs[err]||0)+1;
   if(cf==="s"){X.cal.sN++;if(ok)X.cal.sOk++}else if(cf==="d"){X.cal.dN++;if(ok)X.cal.dOk++}
-  m.appendChild(box(ok?"good":"bad",`${ok?"Correcto: +"+q.pts+" pts":"Incorrecto: 0 pts"}. ${txt}`));m.appendChild(nextBtn("Seguir",()=>{X.i++;render()}))};
+  m.appendChild(box(ok?"good":"bad",`${ok?"Correcto: +"+fp(q.pts)+" pts":"Incorrecto: 0 pts"}. ${txt}`));m.appendChild(nextBtn("Seguir",()=>{X.i++;render()}))};
  if(q.kind==="num"){const I=q.I,s=I.steps[q.fin];m.appendChild(box("ctx",esc(I.ctx)+"\n"+esc(I.q)));m.appendChild(cb);
   const r=document.createElement("div");r.className="row";r.innerHTML='<input class="ans" inputmode="decimal" placeholder="Respuesta'+(s.u?" ("+s.u+")":"")+'" autocomplete="off"><button class="btn pri chk">Responder</button><button class="btn pst">Pegar de la calc.</button>';m.appendChild(r);
   const inp=r.querySelector(".ans");inp.focus();r.querySelector(".pst").onclick=()=>{inp.value=window._ans!==undefined?String(window._ans).replace(".",","):inp.value};
@@ -262,10 +264,10 @@ let bkF={c:"",t:"",e:""};const bkSkip=new Set();
 function bkList(){return BANKV.filter(q=>(!bkF.c||String(q.clase)===bkF.c)&&(!bkF.t||q.tipo===bkF.t))}
 function bkNextV(){const last=bkLast(),L=bkList().filter(q=>!bkSkip.has(q.id)),nw=L.filter(q=>!last[q.id]),bad=L.filter(q=>last[q.id]&&!last[q.id].correct);
  if(bkF.e==="bad")return bad[0]||null;if(bkF.e==="new")return nw[0]||null;return nw[0]||bad[0]||(L.length?L[Math.floor(Math.random()*L.length)]:null)}
-function rBank(m){head(m,"Banco de clases",`Preguntas de examen de las clases 1 a 5 (${BANKV.length})`);
+function rBank(m){head(m,"Banco de clases",`Final real del 09/12 y preguntas de examen de las clases 1 a 5 (${BANKV.length})`);
  const fl=document.createElement("div");fl.className="row";
  const sel=(k,opts,lab)=>{const s=document.createElement("select");s.setAttribute("aria-label",lab);s.innerHTML=opts.map(([v,l])=>`<option value="${v}"${bkF[k]===v?" selected":""}>${esc(l)}</option>`).join("");s.onchange=()=>{bkF[k]=s.value;bkSkip.clear();cur=null;render()};fl.appendChild(s)};
- sel("c",[["","Todas las clases"],["1","Clase 1"],["2","Clase 2"],["3","Clase 3"],["4","Clase 4"],["5","Clase 5"]],"Clase");
+ sel("c",[["","Todas las clases"],["0","Final 09/12/2026"],["1","Clase 1"],["2","Clase 2"],["3","Clase 3"],["4","Clase 4"],["5","Clase 5"]],"Clase");
  sel("t",[["","Teóricas y prácticas"],["teorica","Solo teóricas"],["practica","Solo prácticas"]],"Tipo");
  sel("e",[["","En orden: nuevas, después falladas"],["new","Solo las que no hice"],["bad","Solo las que fallé"]],"Cuáles");m.appendChild(fl);
  const last=bkLast(),L=bkList(),dn=L.filter(q=>last[q.id]),first={};logs.forEach(r=>{if(r.kind==="bank"&&r.qid&&(!first[r.qid]||r.at<first[r.qid].at))first[r.qid]=r});
@@ -273,13 +275,13 @@ function rBank(m){head(m,"Banco de clases",`Preguntas de examen de las clases 1 
  if(!cur){const q=bkNextV();if(!q){m.appendChild(box("good",bkF.e==="bad"?"<b>No te queda ninguna fallada</b> con este filtro.":"<b>Hiciste todas</b> las de este filtro."));if(bkSkip.size)m.appendChild(nextBtn("Volver a las que salteaste",()=>{bkSkip.clear();render()}));return}
   cur={bq:q,ord:shuffle(q.opts.map((o,j)=>j))}}
  const C=cur,q=C.bq;
- m.appendChild(box("meta",`Clase ${q.clase} · ${q.tipo==="practica"?"Práctica":"Teórica"} · ${esc(q.tema)}${q.tema!==q.t?" · "+esc(q.t):""}`));m.appendChild(box("ctx",esc(q.q)));
+ m.appendChild(box("meta",`${q.clase?"Clase "+q.clase:"Final 09/12/2026 · pregunta "+q.id.slice(1)} · ${q.tipo==="practica"?"Práctica":"Teórica"} · ${esc(q.tema)}${q.tema!==q.t?" · "+esc(q.t):""}`));m.appendChild(box("ctx",esc(q.q)));
  const cb=confBar();m.appendChild(cb);
  const g=document.createElement("div"),kc=C.ord.findIndex(j=>q.opts[j].err===null);g.className="opts";
  const fin=(html,cls)=>{[...g.children].forEach(x=>x.disabled=true);g.children[kc].classList.add("okk");m.appendChild(box(cls,html));m.appendChild(nextBtn("Siguiente",()=>{cur=null;render()}))};
  C.ord.forEach((j,k)=>{const o=q.opts[j],b=document.createElement("button");b.className="opt";b.textContent=`${"abcd"[k]}) ${o.s}`;
   b.onclick=()=>{if(C.done)return;C.done=1;pk.remove();const ok=o.err===null;if(!ok)b.classList.add("nok");
-   const xp=award({kind:"bank",topic:q.t,title:`Clase ${q.clase} · ${q.tema}`,correct:ok,firstTry:ok,answer:b.textContent,base:q.tipo==="practica"?10:8,errs:ok?{}:{concepto:1},qid:q.id});
+   const xp=award({kind:"bank",topic:q.t,title:`${q.clase?"Clase "+q.clase:"Final 09/12"} · ${q.tema}`,correct:ok,firstTry:ok,answer:b.textContent,base:q.tipo==="practica"?10:8,errs:ok?{}:{concepto:1},qid:q.id});
    fin(`${ok?"<b>Correcto</b>":"<b>Incorrecto.</b> Era "+esc(g.children[kc].textContent)+"."} (${xp>=0?"+":""}${xp} XP)<br>${esc(q.exp)}`,ok?"good":"bad")};g.appendChild(b)});m.appendChild(g);
  const pk=document.createElement("button");pk.className="btn";pk.textContent="Ver respuesta (sin puntos; vuelve más tarde)";pk.onclick=()=>{if(C.done)return;C.done=1;pk.remove();bkSkip.add(q.id);fin(`<b>Respuesta: ${esc(g.children[kc].textContent)}</b><br>${esc(q.exp)}`,"meta")};m.appendChild(pk)}
 
