@@ -1,0 +1,512 @@
+[
+ {
+  "id": "x1",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Cotas de opciones",
+  "t": "Paridad",
+  "q": "Una acción se vende hoy en $100. Un call europeo at-the-money sobre esta acción, con vencimiento en un mes, vale hoy $1.5. La tasa de interés (compuesta continuamente) es 2%. ¿Cuál de las siguientes afirmaciones es verdadera?",
+  "opts": [
+   "No hay suficiente información para responder esta pregunta",
+   "Hay una oportunidad de arbitraje, y para aprovecharla el inversor tiene que shortear el call, comprar la acción y pedir prestado el valor presente del strike por un mes.",
+   "Hay una oportunidad de arbitraje, y para aprovecharla el inversor tiene que comprar el call, shortear la acción y prestar el valor presente del strike por un mes.",
+   "No hay una oportunidad de arbitraje."
+  ],
+  "a": 3,
+  "exp": "Cotas del call europeo sin dividendos: S − K·e^(−rT) ≤ c ≤ S. Cota inferior: 100 − 100·e^(−0,02/12) = 0,17. Como 0,17 ≤ 1,5 ≤ 100, no hay arbitraje. (En la guía, con call a $4, 6 meses y 10%, la cota era 4,88 > 4 y sí había arbitraje: comprar el call, shortear la acción y prestar.) Que no haya datos de volatilidad no impide chequear las cotas."
+ },
+ {
+  "id": "x2",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Tasa implícita",
+  "t": "ROFEX",
+  "q": "Suponiendo que las tasas implícitas de los futuros de dólar aumentan en todos los tramos en igual magnitud, es decir, los mismos bps para todos los contratos, ¿cuál será el efecto en los precios de los contratos?",
+  "opts": [
+   "Los precios se moverán de manera diferencial, los más cortos más sensibles que los largos",
+   "Los precios aumentarán nominalmente en la misma magnitud (ejemplo: todos un peso).",
+   "Los precios se moverán de manera diferencial, los más cortos menos sensibles que los largos",
+   "Los precios bajarán nominalmente en la misma magnitud (ejemplo: todos un peso)"
+  ],
+  "a": 2,
+  "exp": "F = S·(1 + TNA·d/365) ⇒ ∂F/∂TNA = S·d/365: la sensibilidad crece con el plazo. La misma suba de bps mueve más a los contratos largos. (Guía, pregunta 22.)"
+ },
+ {
+  "id": "x3",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Griegas",
+  "t": "Black-Scholes",
+  "q": "Considere una cartera formada por un call comprado y un put vendido, ambos europeos, sobre el mismo subyacente, con el mismo strike y la misma fecha de vencimiento. ¿Cuál de las siguientes afirmaciones es verdadera?",
+  "opts": [
+   "La delta de la cartera es igual a uno y la gamma de la cartera es negativa.",
+   "La delta de la cartera es cercana a cero y la gamma de la cartera es igual a uno.",
+   "La delta de la cartera es cercana a cero y la gamma de la cartera es indefinida.",
+   "La delta de la cartera es igual a uno y la gamma de la cartera es igual a cero."
+  ],
+  "a": 3,
+  "exp": "Call comprado − put vendido = forward largo sintético (paridad: c − p = S − K·e^(−rT)). Δ = Δc − Δp = Δc − (Δc − 1) = 1; Γ = Γc − Γp = 0 porque call y put con mismo K y T tienen la misma gamma. (La guía, pregunta 15, pregunta la cartera inversa: Δ = −1, Γ = 0.)"
+ },
+ {
+  "id": "x4",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Futuro de tasa",
+  "t": "Tasas",
+  "q": "Estar comprado un Futuro de Tasa equivale a",
+  "opts": [
+   "Ninguna es correcta.",
+   "Fijar la tasa de un préstamo.",
+   "Fijar la tasa de un plazo fijo.",
+   "Fijar la tasa implícita de una opción de compra."
+  ],
+  "a": 2,
+  "exp": "El futuro de tasa cotiza como 100 − tasa: el comprado gana si la tasa baja, como quien ya fijó la tasa de una colocación (plazo fijo). El que fija la tasa de un préstamo es el vendido. (Guía, pregunta 29.)"
+ },
+ {
+  "id": "x5",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Paridad",
+  "t": "Paridad",
+  "q": "Un call cubierto es equivalente a:",
+  "opts": [
+   "Entrar en un contrato forward long (sobre el mismo subyacente que el call, con precio forward igual al strike y con la misma fecha de vencimiento).",
+   "Entrar en un contrato forward short (sobre el mismo subyacente que el call, con precio forward igual al strike y con la misma fecha de vencimiento).",
+   "Vender un put (sobre el mismo subyacente que el call, con el mismo strike y con la misma fecha de vencimiento) y depositar el valor presente del strike.",
+   "Shortear el activo subyacente."
+  ],
+  "a": 2,
+  "exp": "Call cubierto = S − c. Por paridad, S − c = K·e^(−rT) − p: depositar el VP del strike y vender un put. (Guía, pregunta 7.)"
+ },
+ {
+  "id": "x6",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Riesgos del productor",
+  "t": "Futuros",
+  "q": "Un productor está sembrando maíz y empieza a planificar la cosecha a 6 meses. ¿A qué riesgos se expone al momento de la cosecha si todavía no tomó ninguna acción más que sembrar?",
+  "opts": [
+   "Solo riesgo precio y riesgo clima",
+   "Riesgo precio, riesgo clima, riesgo cantidad pero no basis risk",
+   "Basis risk, riesgo precio, riesgo clima, riesgo cantidad",
+   "Basis risk, riesgo clima, riesgo cantidad pero no riesgo precio"
+  ],
+  "a": 1,
+  "exp": "Sin cobertura tiene riesgo precio (no fijó nada), clima y cantidad (no sabe cuánto cosecha). El basis risk (diferencia spot − futuro) aparece solo cuando se cubre con un futuro: si no tomó posición, no lo tiene. (Guía, pregunta 17.)"
+ },
+ {
+  "id": "x7",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Paridad: forward",
+  "t": "Paridad",
+  "q": "Considere un call y un put europeos at the money, sobre el mismo subyacente (que no paga dividendos) y con la misma fecha de vencimiento (seis meses). Hoy S = $100, el call vale $5.12 y el put vale $3.63. El precio forward para un contrato que empieza hoy y que madura en seis meses, sobre ese mismo subyacente, es:",
+  "opts": [
+   "99.63",
+   "101.51",
+   "100",
+   "100.32"
+  ],
+  "a": 1,
+  "exp": "Paridad: c − p = S − K·B ⇒ K·B = 100 − 5,12 + 3,63 = 98,51, o sea B = 0,9851 (factor de descuento a 6 meses). Forward F = S/B = 100/0,9851 = 101,51. Atajo: con K = F el call y el put valen lo mismo; si c > p, el forward está por encima de 100."
+ },
+ {
+  "id": "x8",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Posición en opciones",
+  "t": "Opciones",
+  "q": "Un inversor ha vendido un call sobre IBM. Este inversor es:",
+  "opts": [
+   "Bullish en la dirección y bearish en la volatilidad del precio de IBM",
+   "Bullish en la dirección y bullish en la volatilidad del precio de IBM",
+   "Bearish en la dirección y bearish en la volatilidad del precio de IBM",
+   "Bearish en la dirección y bullish en la volatilidad del precio de IBM"
+  ],
+  "a": 2,
+  "exp": "El call vendido pierde si el precio sube (Δ negativa: bearish en dirección) y pierde si sube la volatilidad (vega negativa: bearish en volatilidad). Cobró la prima y quiere que nada se mueva."
+ },
+ {
+  "id": "x9",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Paridad: préstamo sintético",
+  "t": "Paridad",
+  "q": "Considere un put y un call europeos sobre una misma acción, con el mismo strike y la misma fecha de vencimiento. Prestar el valor presente del strike es equivalente a:",
+  "opts": [
+   "Comprar el put, shortear el call, comprar el subyacente.",
+   "Shortear el put, comprar el call, shortear el subyacente.",
+   "Shortear el put, comprar el call, comprar el subyacente.",
+   "Comprar el put, shortear el call, shortear el subyacente."
+  ],
+  "a": 0,
+  "exp": "Paridad: c − p = S − K·B ⇒ K·B = S + p − c. Prestar el VP del strike = comprar la acción, comprar el put y vender el call (al vencimiento paga K en cualquier escenario)."
+ },
+ {
+  "id": "x10",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Tasa swap",
+  "t": "Swaps",
+  "q": "Curva de tasas forward trimestrales con capitalización continua: 3 meses 3%; 6 meses 4%; 9 meses 5%; 12 meses 8%. Asumiendo que los pagos fijos y flotantes suceden cada 3 meses y desestimando el efecto tiempo, ¿cuál es la tasa swap para un swap a 1 año?",
+  "opts": [
+   "9%",
+   "4.5%",
+   "5%",
+   "20%"
+  ],
+  "a": 2,
+  "exp": "Sin efecto tiempo (sin descontar), la tasa swap es el promedio de las forwards: (3 + 4 + 5 + 8)/4 = 5%. 20% es la suma; 4,5% es la mediana. (Guía, pregunta 2.)"
+ },
+ {
+  "id": "x11",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Forward vs. futuro",
+  "t": "Futuros",
+  "q": "Un inversor se encuentra vendido una posición a vencimiento en un derivado. En esta circunstancia preferiría estar vendido un:",
+  "opts": [
+   "Prefiere un futuro si el precio baja o un forward si el precio sube.",
+   "Futuro si el precio sube.",
+   "Indistinto entre forward o futuro.",
+   "Forward si el precio baja."
+  ],
+  "a": 0,
+  "exp": "Con el futuro hay ajuste diario: si el precio baja, el vendido cobra márgenes antes y los puede reinvertir; si sube, paga antes. Con el forward todo se liquida al final. Por eso: futuro si baja, forward si sube. (Guía, pregunta 11.)"
+ },
+ {
+  "id": "x12",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Retorno con calls",
+  "t": "Opciones",
+  "q": "Un inversor decide invertir $1000 en un call at the money sobre la acción de XYZ con vencimiento en tres meses, y cuyo precio hoy es $5 por call. El precio por acción es $100. El inversor espera que el precio de la acción llegue a $110 en dos meses, y liquidar entonces la posición. Suponga que no hay costos de transacción. Dadas estas expectativas, el retorno que el inversor espera obtener es",
+  "opts": [
+   "Justo el 100%",
+   "Mayor al 100%",
+   "Menor al 100%",
+   "No se puede decir si no sabemos el precio de la opción dentro de dos meses"
+  ],
+  "a": 1,
+  "exp": "Compra 1000/5 = 200 calls. A los dos meses, con S = 110 y un mes por delante, cada call vale al menos su valor intrínseco 10 más valor tiempo positivo (c ≥ S − K·e^(−rT) > 10). Valor > 2.000 ⇒ retorno > 100%. No hace falta el precio exacto: alcanza la cota. (Guía, pregunta 18, con otros números.)"
+ },
+ {
+  "id": "x13",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Swap de tasas",
+  "t": "Swaps",
+  "q": "Una empresa tiene emitida deuda a tasa flotante BADLAR. El gerente financiero quiere administrar el riesgo ante un eventual movimiento de tasas. ¿Cuál es el riesgo de la empresa? ¿Debería ser pagador de tasa variable o de tasa fija?",
+  "opts": [
+   "Riesgo de suba de tasa. Debe pagar tasa fija.",
+   "Riesgo de suba de tasa. Debe pagar tasa variable.",
+   "Riesgo de baja de tasa. Debe pagar tasa variable.",
+   "Riesgo de baja de tasa. Debe pagar tasa fija."
+  ],
+  "a": 0,
+  "exp": "Paga BADLAR: le duele una suba. Entra a un swap pagando fija y recibiendo BADLAR: lo que recibe compensa lo que paga en su deuda y queda pagando fija. (Guía, pregunta 21.)"
+ },
+ {
+  "id": "x14",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Griegas",
+  "t": "Black-Scholes",
+  "q": "Si un call está deep out of the money",
+  "opts": [
+   "Su delta se acerca a uno y su gamma se acerca a uno.",
+   "Delta está indefinida.",
+   "Su delta se acerca a cero y su gamma se acerca a cero.",
+   "Su gamma adquiere el máximo valor."
+  ],
+  "a": 2,
+  "exp": "Deep OTM: N(d1) → 0, así que Δ → 0, y casi no cambia ante movimientos chicos del precio, así que Γ → 0. La gamma es máxima cerca del dinero. (Guía, pregunta 12.)"
+ },
+ {
+  "id": "x15",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Paridad",
+  "t": "Paridad",
+  "q": "Un put protectivo es equivalente a:",
+  "opts": [
+   "Comprar un call (sobre el mismo subyacente que el put, con el mismo strike y con la misma fecha de vencimiento) y prestar el valor presente del strike.",
+   "Comprar un call (sobre el mismo subyacente que el put, con el mismo strike y con la misma fecha de vencimiento) y endeudarse en el valor presente del strike.",
+   "Entrar en un contrato forward long (sobre el mismo subyacente que el call, con precio forward igual al strike y con la misma fecha de vencimiento).",
+   "Entrar en un contrato forward short (sobre el mismo subyacente que el call, con precio forward igual al strike y con la misma fecha de vencimiento)."
+  ],
+  "a": 0,
+  "exp": "Put protectivo = S + p. Por paridad, S + p = c + K·e^(−rT): comprar el call y prestar el VP del strike. (Guía, pregunta 24.)"
+ },
+ {
+  "id": "x16",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Prima de CDS",
+  "t": "CDS",
+  "q": "¿Cuánto vale la prima de un CDS con probabilidad de default de 10% y recupero estimado de 35%?",
+  "opts": [
+   "22.5%",
+   "35%",
+   "7.22%",
+   "2.0000 bps"
+  ],
+  "a": 2,
+  "exp": "Pérdida esperada = p·(1 − R) = 10% × 65% = 6,5%. La prima se paga solo si no hay default (probabilidad 90%): s·(1 − p) = p·(1 − R) ⇒ s = 6,5%/0,9 = 7,22%. (Guía, pregunta 6.)"
+ },
+ {
+  "id": "x17",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Bull spread con puts",
+  "t": "Estrategias",
+  "q": "Para armar un bull spread con puts un inversor vende cien puts (un lote) con strike K1 = 200, cobrando $1200 ($12 por put), y compra cien puts con strike K2 = 180, pagando $1000 ($10 por put). Puts europeos, mismo subyacente y vencimiento, sin costos de transacción. ¿Cuál es la ganancia máxima que puede obtener este inversor con el put spread?",
+  "opts": [
+   "$2000",
+   "$1200",
+   "$1000",
+   "$200"
+  ],
+  "a": 3,
+  "exp": "Cobra 1.200 y paga 1.000: crédito neto 200. Si S_T ≥ 200 ambos puts vencen sin valor y se queda con los 200: es la ganancia máxima. La pérdida máxima es (200 − 180) × 100 − 200 = 1.800. $2.000 es el ancho del spread, no la ganancia."
+ },
+ {
+  "id": "x18",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Binomial: deltas",
+  "t": "Binomial",
+  "q": "Modelo binomial de dos períodos. Acción hoy $100; puede subir 7% o bajar 5% por período; no paga dividendos; tasa efectiva 3% por período. ¿Cuál describe mejor los deltas de la cartera que replica dinámicamente un put europeo con strike $102 y vencimiento en dos períodos?",
+  "opts": [
+   "Δ0 = −1.000, Δu = 0.000, Δd = −0.3951",
+   "Δ0 = −0.3263, Δu = −0.0273, Δd = −1.0000",
+   "Δ0 = −0.5946, Δu = −1, Δd = 0",
+   "Δ0 = −0.3263, Δu = −0.0000, Δd = −1.0000"
+  ],
+  "a": 1,
+  "exp": "q = (1,03 − 0,95)/(1,07 − 0,95) = 2/3. Nodos finales: 114,49 (put 0), 101,65 (put 0,35), 90,25 (put 11,75). Δu = (0 − 0,35)/(114,49 − 101,65) = −0,0273; Δd = (0,35 − 11,75)/(101,65 − 90,25) = −1. Pu = (1/3 × 0,35)/1,03 = 0,1133; Pd = (2/3 × 0,35 + 1/3 × 11,75)/1,03 = 4,0291. Δ0 = (0,1133 − 4,0291)/(107 − 95) = −0,3263. La e pone Δu = 0: olvida que el nodo ud (101,65) termina apenas ITM."
+ },
+ {
+  "id": "x19",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Sintético Rofex20",
+  "t": "ROFEX",
+  "q": "¿Cuánto rinde (TNA, 365 días) un sintético de Rofex20 si el armado de la cartera cuesta ARS 107.521 y el futuro con vencimiento a 30 días tiene bid/offer de ARS 111.780 / 112.000?",
+  "opts": [
+   "58.47%",
+   "3.96%",
+   "48.20%",
+   "50.68%"
+  ],
+  "a": 2,
+  "exp": "Sintético = comprar la cartera y vender el futuro: se vende al bid (111.780). Rendimiento = 111.780/107.521 − 1 = 3,96% en 30 días; TNA = 3,96% × 365/30 = 48,20%. 50,68% usa el offer (la punta equivocada); 3,96% es la tasa del período sin anualizar. (Guía, pregunta 26.)"
+ },
+ {
+  "id": "x20",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Ejercicio anticipado",
+  "t": "Opciones",
+  "q": "El tenedor de un put americano sobre una acción que no paga dividendos puede decidir ejercerlo antes del vencimiento porque",
+  "opts": [
+   "El valor extrínseco de la opción es positivo y vale más ejercer la opción que venderla",
+   "La opción está at-the-money y el inversor cree que el precio de la acción está en mínimos y que a partir de ese momento va a empezar a subir.",
+   "La volatilidad de la acción es muy alta.",
+   "El valor extrínseco de la opción es negativo y vale más ejercer la opción que venderla"
+  ],
+  "a": 3,
+  "exp": "Un put deep ITM: ejercer ahora da K hoy, que se puede invertir; esperar pierde ese interés. Cuando el valor del put europeo cae por debajo del intrínseco (valor extrínseco negativo), conviene ejercer. Alta volatilidad hace lo contrario: aumenta el valor de esperar. ATM nunca conviene ejercer (intrínseco cero). (Guía, pregunta 3.)"
+ },
+ {
+  "id": "x21",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Inmunización con FRA",
+  "t": "Tasas",
+  "q": "Tenemos una posición de 1 millón de bonos cuyo precio es USD 0.99 y la duration del mismo es 2 años. Deseamos inmunizar la posición utilizando FRA que vence en una semana, sobre la tasa forward para el período de 3 meses que comienza en una semana. Las tasas de todo horizonte se mueven en paralelo. ¿Debo comprar o vender el FRA? ¿Cuál debe ser el tamaño de la posición?",
+  "opts": [
+   "Vender FRA; Exposición por USD 7.920.000",
+   "Vender FRA; Exposición por USD 8.000.000",
+   "Comprar FRA; Exposición por USD 999.999",
+   "Comprar FRA; Exposición por USD 7.920.000"
+  ],
+  "a": 3,
+  "exp": "Valor del bono = 1.000.000 × 0,99 = 990.000; sensibilidad ∝ 990.000 × 2. El FRA de 3 meses tiene duration 0,25: nocional = 990.000 × 2/0,25 = 7.920.000. Al bono lo daña una suba de tasas; con la convención del curso, el comprado de FRA (paga fija, recibe flotante) gana si sube la tasa ⇒ comprar FRA. 8.000.000 usa el nominal en vez del valor de mercado. (Guía, pregunta 10.)"
+ },
+ {
+  "id": "x22",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Tasa implícita",
+  "t": "ROFEX",
+  "q": "Compro un futuro de dólar en el mercado a término con una tasa implícita de TNA 60% con vencimiento en 100 días. Estaré ganador en la posición al vencimiento siempre y cuando el precio del subyacente, desde la compra del derivado al vencimiento del mismo:",
+  "opts": [
+   "Se mantenga igual.",
+   "Baje 5%.",
+   "Suba 16.3%.",
+   "Suba 17.4%."
+  ],
+  "a": 3,
+  "exp": "El futuro ya incorpora una suba de 60% × 100/365 = 16,44%. El comprado gana solo si el spot sube más que eso: 17,4% sí, 16,3% no (queda apenas debajo). (Guía, pregunta 8, y Modelo del profe.)"
+ },
+ {
+  "id": "x23",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Cobertura con forward",
+  "t": "Futuros",
+  "q": "Un productor desea cubrir su cosecha y estima que será de 1.100 toneladas dentro de 6 meses. Spot de la soja 300 USD/t. Tasa en dólares 2% anual y costo de almacenamiento 1% anual, ambos con capitalización semestral. Si vendo esa cantidad forward y luego produzco 1.000 toneladas, ¿cuál será mi ingreso total final (negocio físico y financiero) si el spot en seis meses es 310 dólares?",
+  "opts": [
+   "USD 303.950",
+   "USD 313.500",
+   "USD 296.050",
+   "USD 324.500"
+  ],
+  "a": 0,
+  "exp": "F = 300 × (1 + 3%/2) = 304,50. Forward vendido sobre 1.100 t: 1.100 × (304,50 − 310) = −6.050. Físico: 1.000 × 310 = 310.000. Total = 303.950. Equivale a vender 1.000 t a 304,50 (304.500) y perder 100 × (310 − 304,50) = 550 por la sobrecobertura. (Guía, pregunta 16.)"
+ },
+ {
+  "id": "x24",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Probabilidad de default",
+  "t": "CDS",
+  "q": "Bono de Alemania a 1 año, sin cupón, paga 100 al vencimiento, precio 98, yield 2,041%. Bono de Italia a 1 año sin cupón, con riesgo de default, precio 92, yield 8,696%. Capitalización simple anual. Tasa libre de riesgo igual en toda Europa. Con recupero del 40%, ¿cuál es la probabilidad de default de Italia en el próximo año según la aproximación de spread para un período?",
+  "opts": [
+   "0.145",
+   "0.040",
+   "0.111",
+   "0.034"
+  ],
+  "a": 2,
+  "exp": "Aproximación: spread ≈ p × (1 − R) ⇒ p = (8,696% − 2,041%)/(1 − 0,40) = 6,655%/0,60 = 0,111. 0,145 divide la yield de Italia entera (8,696%/0,6) en vez del spread; 0,040 multiplica el spread por 0,6 en vez de dividir. (Guía, pregunta 19.)"
+ },
+ {
+  "id": "x25",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "FRA",
+  "t": "Tasas",
+  "q": "Para generar una ganancia ante una baja de tasas de interés debería",
+  "opts": [
+   "Comprar un FRA",
+   "Short un futuro de tasa",
+   "Shortear un FRA",
+   "Combinar un long FRA con un short futuro de tasa"
+  ],
+  "a": 2,
+  "exp": "El comprado de FRA gana si la tasa sube; el vendido (short FRA) gana si baja. El futuro de tasa (100 − tasa) se compra para ganar con la baja: venderlo es la posición opuesta. (Guía, pregunta 14.)"
+ },
+ {
+  "id": "x26",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Binomial: cash",
+  "t": "Binomial",
+  "q": "Mismo árbol (S = 100, +7% / −5%, tasa efectiva 3% por período, put europeo K = 102 a dos períodos). ¿Cuál describe mejor la posición en cash a lo largo del árbol de la cartera que replica dinámicamente el put?",
+  "opts": [
+   "B0 = 35.5236, Bu = 93.3024, Bd = 0",
+   "B0 = 39.5556, Bu = 0.000, Bd = 92.5451",
+   "B0 = 34.0094, Bu = 3.0299, Bd = 99.0291",
+   "B0 = 35.5236, Bu = 0.3024, Bd = 100"
+  ],
+  "a": 2,
+  "exp": "B = P − Δ·S en cada nodo. Bd = 4,0291 − (−1)(95) = 99,0291; Bu = 0,1133 − (−0,0273)(107) = 3,0299; B0 = 1,3772 − (−0,3263)(100) = 34,0094. Para replicar un put se shortea acción y se presta (B > 0). Control en d: el put está deep ITM y vale K/R − S (99,03 − 95)."
+ },
+ {
+  "id": "x27",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Put vendido",
+  "t": "Opciones",
+  "q": "Un put vendido",
+  "opts": [
+   "obliga al vendedor del put a comprar el activo subyacente, si el comprador del put decide venderlo.",
+   "es lo mismo que un contrato forward short.",
+   "es lo mismo que un call comprado.",
+   "obliga al vendedor del put a vender el activo subyacente, si el comprador del put decide comprarlo."
+  ],
+  "a": 0,
+  "exp": "El comprador del put tiene el derecho a vender a K; el vendedor tiene la obligación de comprar a K si se ejerce. No es un forward (no tiene payoff simétrico) ni un call comprado. La d describe un call vendido."
+ },
+ {
+  "id": "x28",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Forward de commodity",
+  "t": "Futuros",
+  "q": "Productor agropecuario; cosecha en 6 meses. Soja spot 320 USD/t. Costo de almacenamiento 2% anual, tasa libre de riesgo en dólares 2%, convenience yield 0%, capitalización continua. ¿Precio forward que podría fijar hoy?",
+  "opts": [
+   "333.05",
+   "328.1",
+   "307.59",
+   "326.46"
+  ],
+  "a": 3,
+  "exp": "F = S·e^((r + u − y)·T) = 320 × e^((2% + 2%) × 0,5) = 320 × e^0,02 = 326,46. 333,05 usa un año completo; 307,59 resta el costo. (Guía, pregunta 9.)"
+ },
+ {
+  "id": "x29",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "teorica",
+  "tema": "Sintético Rofex20",
+  "t": "ROFEX",
+  "q": "¿Cuáles son los riesgos de armar un sintético con Rofex20 con una cartera reponderada que solo utilice las 8 acciones más líquidas del índice?",
+  "opts": [
+   "Riesgo de que el precio del subyacente baje.",
+   "Ninguna es correcta.",
+   "Riesgo de desacople de la cartera teórica vs la cartera real.",
+   "Riesgo de que la tasa implícita baje."
+  ],
+  "a": 2,
+  "exp": "El sintético (cartera comprada + futuro vendido) está cubierto contra el precio y fija la tasa al armarlo. Lo que queda es tracking error: la cartera de 8 acciones no replica exactamente el índice sobre el que liquida el futuro. (Guía, pregunta 4.)"
+ },
+ {
+  "id": "x30",
+  "clase": 0,
+  "src": "EJ",
+  "tipo": "practica",
+  "tema": "Cobertura delta",
+  "t": "Opciones",
+  "q": "Un trader acaba de vender una opción put europea sobre un subyacente cuyo precio hoy es $120. El costo de replicación de la opción es $6. La delta del put es −0.50. ¿Cuánta plata tuvo que prestar (+), o pedir prestada (−), el trader para empezar la cobertura?",
+  "opts": [
+   "+$66",
+   "+$60",
+   "−$66",
+   "−$60"
+  ],
+  "a": 0,
+  "exp": "Cartera que replica el put: Δ·S + B = 6 ⇒ −0,5 × 120 + B = 6 ⇒ B = +66 (prestar). Para cubrir el put vendido, el trader arma esa cartera: shortea 0,5 acciones (recibe 60), suma la prima cobrada (6) y presta 66. ±60 olvida la prima; −66 invierte el signo."
+ }
+]

@@ -32,7 +32,7 @@ def tval(q):
 def build(app,fn,const):
     Q=json.load(open(os.path.join(H,app,"banco","clases.json"),encoding="utf-8"));out=[]
     # modelos y finales reales del profe: van primero, con su tema ya asignado (src identifica el examen)
-    for nm in ("final2025.json","modelo.json"):
+    for nm in ("final2025.json","ejecutiva.json","modelo.json"):
         mp=os.path.join(H,app,"banco",nm)
         if os.path.exists(mp):Q=json.load(open(mp,encoding="utf-8"))+Q
     for q in Q:
