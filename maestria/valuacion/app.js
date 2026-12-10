@@ -524,3 +524,9 @@ refreshHead();nav();render();
   col.onSnapshot(s=>{const seen=new Set(logs.map(r=>r.cid));(s.docs||[]).forEach(d=>{const r=typeof d.data==="function"?d.data():d;if(r&&r.cid&&!seen.has(r.cid)){logs.push(r);seen.add(r.cid)}else if(r&&r.kind==="cfg"){const i=logs.findIndex(x=>x.cid===r.cid);if(i>=0&&(logs[i].at||0)<=(r.at||0))logs[i]=r}});logs.sort((a,b)=>a.at-b.at);_ds=null;loaded=true;quiet=true;refreshHead();checkMissions();if(!cur&&(tab==="prog"||tab==="learn"))render()},()=>{})}}catch(e){}
  try{sampleFn=await claude.use("sample")}catch(e){}if(!col)loaded=true;quiet=false;refreshHead()})();
 $("#day").onclick=()=>{tab="prog";cur=null;nav();render()};
+
+/* Pantalla táctil: el primer toque marca la opción y el segundo la confirma, para que un toque accidental (dedo o lápiz) no cuente como respuesta. */
+(function(){if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))return;let armed=null;
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".opt");if(!b||b.disabled||b.hasAttribute("aria-pressed"))return;
+  if(armed===b){b.classList.remove("arm");armed=null;return}
+  e.stopPropagation();e.preventDefault();if(armed)armed.classList.remove("arm");armed=b;b.classList.add("arm")},true)})();

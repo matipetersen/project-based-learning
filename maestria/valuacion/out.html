@@ -11,7 +11,7 @@ header{position:sticky;top:0;background:var(--cd);border-bottom:1px solid var(--
 main{max-width:760px;margin:0 auto;padding:14px}.tag{color:var(--ac);font-size:12px;text-transform:uppercase;letter-spacing:.05em}h2{margin:2px 0 10px}h3{margin:4px 0}
 .rb{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:8px 0}.rb.good{background:var(--okb);border-color:var(--ok)}.rb.bad{background:var(--nob);border-color:var(--no)}.rb.meta{color:var(--mu);font-size:13px}
 .btn,.opt,.stp{border:1px solid var(--bd);background:var(--cd);color:var(--fg);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;margin:3px 3px 3px 0}.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}.btn:disabled,.opt:disabled,.stp:disabled{opacity:.9;cursor:default}.btn.on,.conf-bar button.on{background:var(--ac);color:#fff}
-.opt,.stp{display:block;width:100%;text-align:left}.okk{background:var(--okb)!important;border-color:var(--ok)!important}.nok{background:var(--nob)!important;border-color:var(--no)!important}
+.opt,.stp{display:block;width:100%;text-align:left}.opt.arm{outline:2px solid var(--ac);outline-offset:1px}.opt.arm::after{content:" · tocá otra vez para confirmar";font-size:12px;font-weight:600;color:var(--ac)}.okk{background:var(--okb)!important;border-color:var(--ok)!important}.nok{background:var(--nob)!important;border-color:var(--no)!important}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}input.ans,textarea,select{font:inherit;color:var(--fg);background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:8px}input.ans{flex:1;min-width:140px}textarea{width:100%}
 .fb{min-height:20px;margin:4px 0}.ok{color:var(--ok);font-weight:600}.no{color:var(--no);font-weight:600}.sl{font-weight:600;margin-bottom:6px}
 .conf-bar{display:flex;gap:6px;align-items:center;margin:6px 0;color:var(--mu);font-size:13px}.conf-bar button{border:1px solid var(--bd);background:var(--cd);color:var(--fg);border-radius:14px;padding:3px 10px;cursor:pointer}
@@ -1543,5 +1543,11 @@ refreshHead();nav();render();
   col.onSnapshot(s=>{const seen=new Set(logs.map(r=>r.cid));(s.docs||[]).forEach(d=>{const r=typeof d.data==="function"?d.data():d;if(r&&r.cid&&!seen.has(r.cid)){logs.push(r);seen.add(r.cid)}else if(r&&r.kind==="cfg"){const i=logs.findIndex(x=>x.cid===r.cid);if(i>=0&&(logs[i].at||0)<=(r.at||0))logs[i]=r}});logs.sort((a,b)=>a.at-b.at);_ds=null;loaded=true;quiet=true;refreshHead();checkMissions();if(!cur&&(tab==="prog"||tab==="learn"))render()},()=>{})}}catch(e){}
  try{sampleFn=await claude.use("sample")}catch(e){}if(!col)loaded=true;quiet=false;refreshHead()})();
 $("#day").onclick=()=>{tab="prog";cur=null;nav();render()};
+
+/* Pantalla táctil: el primer toque marca la opción y el segundo la confirma, para que un toque accidental (dedo o lápiz) no cuente como respuesta. */
+(function(){if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))return;let armed=null;
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".opt");if(!b||b.disabled||b.hasAttribute("aria-pressed"))return;
+  if(armed===b){b.classList.remove("arm");armed=null;return}
+  e.stopPropagation();e.preventDefault();if(armed)armed.classList.remove("arm");armed=b;b.classList.add("arm")},true)})();
 
 </script></body></html>

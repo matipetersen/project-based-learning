@@ -227,7 +227,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .flows code{font-family:var(--mono);white-space:nowrap}
 .flows .tot{border-top:1px solid var(--line);padding-top:4px;font-weight:700}
 .exq{font-size:16px;line-height:1.5;margin:0;min-height:3em}
-.exopts{display:flex;flex-direction:column;gap:7px}
+.exopts{display:flex;flex-direction:column;gap:7px}.exo.arm{outline:2px solid var(--accent);outline-offset:1px}.exo.arm::after{content:" · tocá otra vez para confirmar";font-size:12px;font-weight:600;color:var(--accent)}
 .exo{font:inherit;font-size:15px;text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer;font-variant-numeric:tabular-nums}
 .exo[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
 .exres{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:8px}
@@ -2007,4 +2007,9 @@ renderBoard();revLabel();noteFor();renderLearn();let t0="learn";try{t0=localStor
     log=[...remote,...log.filter(r=>!keys.has(r.cid+"|"+r.at))];if(quiet){streak=curStreak(season());prevLvl=null;prevAch=null}renderBoard();revLabel();noteFor();if(!$("play").hidden&&!cur&&mode!=="rapid"&&mode!=="exam")show(pick());if(!$("learn").hidden&&lview==="map")renderLearn();quiet=false;
   },()=>{clearTimeout(timer);setSync("No se pudo conectar al guardado del progreso.",true)});
 })();
+/* Pantalla táctil: el primer toque marca la opción y el segundo la confirma, para que un toque accidental (dedo o lápiz) no cuente como respuesta. */
+(function(){if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))return;let armed=null;
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".exo");if(!b||b.disabled||b.hasAttribute("aria-pressed"))return;
+  if(armed===b){b.classList.remove("arm");armed=null;return}
+  e.stopPropagation();e.preventDefault();if(armed)armed.classList.remove("arm");armed=b;b.classList.add("arm")},true)})();
 </script>

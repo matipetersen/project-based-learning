@@ -246,7 +246,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .flows code{font-family:var(--mono);white-space:nowrap}
 .flows .tot{border-top:1px solid var(--line);padding-top:4px;font-weight:700}
 .exq{font-size:16px;line-height:1.5;margin:0;min-height:3em}
-.exopts{display:flex;flex-direction:column;gap:7px}
+.exopts{display:flex;flex-direction:column;gap:7px}.exo.arm{outline:2px solid var(--accent);outline-offset:1px}.exo.arm::after{content:" · tocá otra vez para confirmar";font-size:12px;font-weight:600;color:var(--accent)}
 .exo{font:inherit;font-size:15px;text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer;font-variant-numeric:tabular-nums}
 .exo[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
 .exres{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:8px}
@@ -2026,5 +2026,10 @@ renderBoard();revLabel();noteFor();renderLearn();let t0="learn";try{t0=localStor
     log=[...remote,...log.filter(r=>!keys.has(r.cid+"|"+r.at))];if(quiet){streak=curStreak(season());prevLvl=null;prevAch=null}renderBoard();revLabel();noteFor();if(!$("play").hidden&&!cur&&mode!=="rapid"&&mode!=="exam")show(pick());if(!$("learn").hidden&&lview==="map")renderLearn();quiet=false;
   },()=>{clearTimeout(timer);setSync("No se pudo conectar al guardado del progreso.",true)});
 })();
+/* Pantalla táctil: el primer toque marca la opción y el segundo la confirma, para que un toque accidental (dedo o lápiz) no cuente como respuesta. */
+(function(){if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))return;let armed=null;
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".exo");if(!b||b.disabled||b.hasAttribute("aria-pressed"))return;
+  if(armed===b){b.classList.remove("arm");armed=null;return}
+  e.stopPropagation();e.preventDefault();if(armed)armed.classList.remove("arm");armed=b;b.classList.add("arm")},true)})();
 </script>
 <a href="index.html" class="mfin-back" aria-label="Volver a las materias">‹ Materias</a><style>:root{--mfin-sab:env(safe-area-inset-bottom,0px)}.mfin-back{position:fixed;z-index:50;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + var(--mfin-sab));display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:#16191d;color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .15s}.mfin-back:focus-visible{outline:3px solid #6b9bff;outline-offset:2px}.mfin-back.mfin-hide{opacity:0;visibility:hidden;pointer-events:none}@media (prefers-reduced-motion:reduce){.mfin-back{transition:none}}</style><script>(function(){var b=document.querySelector(".mfin-back");if(!b)return;var q=0;function cover(){var r=b.getBoundingClientRect(),m=6,L=r.left-m,R=r.right+m,T=r.top-m,B=r.bottom+m;var els=document.querySelectorAll("button,a[href],input,select,textarea,summary,[role=button],[tabindex]");for(var i=0;i<els.length;i++){var e=els[i];if(e===b||b.contains(e))continue;var x=e.getBoundingClientRect();if(!x.width||!x.height||x.bottom<T||x.top>B||x.right<L||x.left>R)continue;var s=getComputedStyle(e);if(s.visibility==="hidden"||s.display==="none")continue;return true}return false}function upd(){q=0;b.classList.toggle("mfin-hide",cover())}function ask(){if(!q)q=requestAnimationFrame(upd)}addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);new MutationObserver(ask).observe(document.body,{subtree:true,childList:true,attributes:true});ask()})();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script></body></html>
