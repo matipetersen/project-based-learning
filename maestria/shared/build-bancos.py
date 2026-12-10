@@ -31,13 +31,15 @@ def tval(q):
     return "Flujo de fondos"
 def build(app,fn,const):
     Q=json.load(open(os.path.join(H,app,"banco","clases.json"),encoding="utf-8"));out=[]
-    mp=os.path.join(H,app,"banco","modelo.json")  # modelo/final real del profe: va primero, con su tema ya asignado
-    if os.path.exists(mp):Q=json.load(open(mp,encoding="utf-8"))+Q
+    # modelos y finales reales del profe: van primero, con su tema ya asignado (src identifica el examen)
+    for nm in ("final2025.json","modelo.json"):
+        mp=os.path.join(H,app,"banco",nm)
+        if os.path.exists(mp):Q=json.load(open(mp,encoding="utf-8"))+Q
     for q in Q:
         assert len(q["opts"]) in (2,4,5) and 0<=q["a"]<len(q["opts"]),q["id"]
         # En el banco original «≈» marca los valores no redondos y a veces aparece solo en la correcta: si no está en las 4, se saca de todas para que no la delate.
         if any("≈" in o for o in q["opts"]) and not all("≈" in o for o in q["opts"]):q=dict(q,opts=[o.replace("≈ ","").replace("≈","") for o in q["opts"]])
-        out.append({"id":q["id"],"clase":q["clase"],"tipo":q["tipo"],"tema":q["tema"],"t":q.get("t") or fn(q),"q":q["q"],"opts":[{"s":s,"err":None if i==q["a"] else "concepto"} for i,s in enumerate(q["opts"])],"exp":q["exp"]})
+        out.append({"id":q["id"],"clase":q["clase"],"tipo":q["tipo"],"tema":q["tema"],"t":q.get("t") or fn(q),**({"src":q["src"]} if q.get("src") else {}),"q":q["q"],"opts":[{"s":s,"err":None if i==q["a"] else "concepto"} for i,s in enumerate(q["opts"])],"exp":q["exp"]})
     js=f"/* Generado por shared/build-bancos.py a partir de {app}/banco/clases.json: no editar a mano. */\nconst {const}="+json.dumps(out,ensure_ascii=False).replace("<","\\u003c")+";\n"
     open(os.path.join(H,app,"banco-clases.js"),"w",encoding="utf-8").write(js);return out
 f=build("fos",tfos,"BANK");v=build("valuacion",tval,"BANKV")

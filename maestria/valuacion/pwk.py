@@ -9,7 +9,7 @@ with sync_playwright() as p:
         pg.goto("file://"+os.path.abspath("out.html"));pg.wait_for_timeout(500)
         pg.click('#tabs button[data-t="bank"]');pg.wait_for_timeout(80)
         if pg.evaluate("cur.bq.id")!="f1":errs.append(f"{w} no arranca por la primera: "+pg.evaluate("cur.bq.id"))
-        if "Hechas 0 de 111" not in pg.inner_text("#main"):errs.append(f"{w} contador inicial")
+        if "Hechas 0 de 121" not in pg.inner_text("#main"):errs.append(f"{w} contador inicial")
         # acierto
         k=pg.evaluate("cur.ord.findIndex(j=>cur.bq.opts[j].err===null)");pg.locator(".opt").nth(k).click();pg.wait_for_timeout(60)
         r=pg.evaluate("logs.filter(x=>x.kind==='bank').slice(-1)[0]")
@@ -21,7 +21,7 @@ with sync_playwright() as p:
         k=pg.evaluate("cur.ord.findIndex(j=>cur.bq.opts[j].err!==null)");pg.locator(".opt").nth(k).click();pg.wait_for_timeout(60)
         if "Incorrecto" not in pg.inner_text("#main"):errs.append(f"{w} sin incorrecto")
         pg.get_by_role("button",name="Siguiente",exact=True).click();pg.wait_for_timeout(60)
-        if "Hechas 2 de 111 · bien la primera vez 1 · falladas en el último intento 1" not in pg.inner_text("#main"):errs.append(f"{w} contador: "+pg.inner_text("#main")[:300])
+        if "Hechas 2 de 121 · bien la primera vez 1 · falladas en el último intento 1" not in pg.inner_text("#main"):errs.append(f"{w} contador: "+pg.inner_text("#main")[:300])
         # filtro falladas
         pg.locator("#main select").nth(2).select_option("bad");pg.wait_for_timeout(60)
         if pg.evaluate("cur.bq.id")!=q2:errs.append(f"{w} filtro falladas")
@@ -57,6 +57,17 @@ with sync_playwright() as p:
         t=pg.inner_text("#main")
         if "88,25/100" not in t or "23/25" not in t:errs.append(f"{w} real puntaje: "+t[:200])
         if pg.evaluate("logs.filter(r=>r.kind==='final').slice(-1)[0].title")!="Final 09/12/2026":errs.append(f"{w} real registro")
+        # Final 2025: 10 × 10, fallando el 5
+        pg.click("text=Nuevo final");pg.click("text=Final 2025 resuelto")
+        for i in range(10):
+            idx=pg.evaluate("cur.qs[cur.i].opts.findIndex(o=>o.err===null)")
+            if i==4:idx=1
+            pg.locator(".opt").nth(idx).click();pg.wait_for_timeout(30);pg.get_by_role("button",name="Seguir",exact=True).click()
+        t=pg.inner_text("#main")
+        if "90/100" not in t or "9/10" not in t:errs.append(f"{w} 2025 puntaje: "+t[:200])
+        if pg.evaluate("logs.filter(r=>r.kind==='final').slice(-1)[0].title")!="Final 2025":errs.append(f"{w} 2025 registro")
+        pg.click('#tabs button[data-t="bank"]');pg.locator("#main select").nth(0).select_option("E2025");pg.wait_for_timeout(60)
+        if pg.evaluate("cur.bq.src")!="E2025" or "Final 2025 · ejercicio" not in pg.inner_text("#main"):errs.append(f"{w} filtro 2025")
         if pg.evaluate("document.documentElement.scrollWidth")>w:errs.append(f"{w} scroll horizontal")
         pg.close()
     print("ERRS",errs)

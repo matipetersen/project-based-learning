@@ -14,7 +14,8 @@
    "Si el mercado es eficiente, la diferencia solo puede explicarse por una subestimación del riesgo en el modelo de valuación"
   ],
   "a": 1,
-  "exp": "El DCF da un valor condicional a tus supuestos; el precio refleja los supuestos del mercado. Sin errores técnicos, la brecha es una oportunidad o una diferencia de expectativas: lo correcto es hacer «reverse DCF» y ver qué crecimiento, margen o riesgo implica USD 90. (a) «necesariamente» es falso; (c) forzar la tasa para llegar al precio vacía el DCF; (d) el riesgo es solo una de las explicaciones posibles. Respuesta b."
+  "exp": "El DCF da un valor condicional a tus supuestos; el precio refleja los supuestos del mercado. Sin errores técnicos, la brecha es una oportunidad o una diferencia de expectativas: lo correcto es hacer «reverse DCF» y ver qué crecimiento, margen o riesgo implica USD 90. (a) «necesariamente» es falso; (c) forzar la tasa para llegar al precio vacía el DCF; (d) el riesgo es solo una de las explicaciones posibles. Respuesta b.",
+  "src": "F0912"
  },
  {
   "id": "f2",
@@ -29,7 +30,8 @@
    "Falso"
   ],
   "a": 0,
-  "exp": "V = FCFF/r. De 6% a 4%: V pasa de 16,67·F a 25·F, +50%. De 10% a 8%: de 10·F a 12,5·F, +25%. La variación es r₀/r₁ − 1: 6/4 = 1,5 > 10/8 = 1,25. La convexidad del valor respecto de la tasa hace que la misma baja de 2 pp pese más con tasas bajas. También en monto (+8,33·F vs +2,5·F). Justificación para el examen: «V = F/r ⇒ ΔV/V = r₀/r₁ − 1: 50% contra 25%». Respuesta a."
+  "exp": "V = FCFF/r. De 6% a 4%: V pasa de 16,67·F a 25·F, +50%. De 10% a 8%: de 10·F a 12,5·F, +25%. La variación es r₀/r₁ − 1: 6/4 = 1,5 > 10/8 = 1,25. La convexidad del valor respecto de la tasa hace que la misma baja de 2 pp pese más con tasas bajas. También en monto (+8,33·F vs +2,5·F). Justificación para el examen: «V = F/r ⇒ ΔV/V = r₀/r₁ − 1: 50% contra 25%». Respuesta a.",
+  "src": "F0912"
  },
  {
   "id": "f3",
@@ -46,7 +48,8 @@
    "La diversificación impide que disminuya el valor esperado de los flujos de fondos de la empresa, porque el inversor posee muchas otras acciones"
   ],
   "a": 2,
-  "exp": "En el CAPM solo se paga el riesgo sistemático (β). Si β no cambia, k_e no cambia. El riesgo idiosincrático se diversifica, pero la pérdida del cliente sí baja los flujos esperados: se refleja en el numerador, no en la tasa. (d) confunde: diversificar elimina varianza, no la caída del valor esperado. Respuesta c."
+  "exp": "En el CAPM solo se paga el riesgo sistemático (β). Si β no cambia, k_e no cambia. El riesgo idiosincrático se diversifica, pero la pérdida del cliente sí baja los flujos esperados: se refleja en el numerador, no en la tasa. (d) confunde: diversificar elimina varianza, no la caída del valor esperado. Respuesta c.",
+  "src": "F0912"
  },
  {
   "id": "f4",
@@ -63,7 +66,8 @@
    "Combinarán el mismo portfolio riesgoso óptimo con distintas proporciones del activo libre de riesgo"
   ],
   "a": 3,
-  "exp": "Teorema de separación de Tobin: con las mismas expectativas, la frontera y el portfolio tangente son los mismos para todos. La aversión al riesgo solo decide la mezcla y* = (E[r_P] − r_f)/(A·σ²_P) entre ese portfolio y el libre de riesgo. El más averso pone más en r_f. Respuesta d."
+  "exp": "Teorema de separación de Tobin: con las mismas expectativas, la frontera y el portfolio tangente son los mismos para todos. La aversión al riesgo solo decide la mezcla y* = (E[r_P] − r_f)/(A·σ²_P) entre ese portfolio y el libre de riesgo. El más averso pone más en r_f. Respuesta d.",
+  "src": "F0912"
  },
  {
   "id": "f5",
@@ -80,7 +84,8 @@
    "Utilizar retornos diarios sin más comprobaciones, porque una muestra mayor elimina el error de estimación"
   ],
   "a": 0,
-  "exp": "p = 0,28 y R² = 0,02: la pendiente no es significativa y el error estándar es enorme (el intervalo de confianza abarca casi cualquier β). No se adopta 1,35 a ciegas (c), ni se concluye β = 0 (b: no rechazar ≠ aceptar). Los datos diarios agregan ruido y sesgo por iliquidez (d). La salida de clase: beta bottom-up de comparables. Respuesta a."
+  "exp": "p = 0,28 y R² = 0,02: la pendiente no es significativa y el error estándar es enorme (el intervalo de confianza abarca casi cualquier β). No se adopta 1,35 a ciegas (c), ni se concluye β = 0 (b: no rechazar ≠ aceptar). Los datos diarios agregan ruido y sesgo por iliquidez (d). La salida de clase: beta bottom-up de comparables. Respuesta a.",
+  "src": "F0912"
  },
  {
   "id": "f6",
@@ -97,7 +102,8 @@
    "La de B es menor que la de A, porque presenta menor desvío estándar"
   ],
   "a": 1,
-  "exp": "Prima = β·(r_m − r_f). B/A = 1,20/0,80 = 1,5 ⇒ la de B es 50% mayor. La volatilidad total incluye riesgo diversificable, que el CAPM no remunera. (a) usa 40/25 = 1,6, el error típico. Respuesta b."
+  "exp": "Prima = β·(r_m − r_f). B/A = 1,20/0,80 = 1,5 ⇒ la de B es 50% mayor. La volatilidad total incluye riesgo diversificable, que el CAPM no remunera. (a) usa 40/25 = 1,6, el error típico. Respuesta b.",
+  "src": "F0912"
  },
  {
   "id": "f7",
@@ -114,7 +120,8 @@
    "7%, porque el cupón y el yield deben ponderarse por igual"
   ],
   "a": 2,
-  "exp": "k_d es un costo de oportunidad de mercado: lo que hoy exigiría un acreedor. Eso es la YTM de un bono líquido y representativo (6%). El cupón (8%) y la tasa del préstamo viejo (9%) son históricos/contractuales. Respuesta c."
+  "exp": "k_d es un costo de oportunidad de mercado: lo que hoy exigiría un acreedor. Eso es la YTM de un bono líquido y representativo (6%). El cupón (8%) y la tasa del préstamo viejo (9%) son históricos/contractuales. Respuesta c.",
+  "src": "F0912"
  },
  {
   "id": "f8",
@@ -131,7 +138,8 @@
    "Mantener el WACC real inicial durante todo el horizonte, porque la inflación ya fue eliminada de los flujos y no requiere ajustes adicionales"
   ],
   "a": 1,
-  "exp": "Dos consistencias: moneda (flujos reales ⇒ tasa real; descarta a) y estructura de capital (si D/E cambia, cambian β apalancado, k_e y ponderaciones ⇒ WACC distinto cada año; descarta d). (c) ignora la deuda que sigue existiendo. Respuesta b."
+  "exp": "Dos consistencias: moneda (flujos reales ⇒ tasa real; descarta a) y estructura de capital (si D/E cambia, cambian β apalancado, k_e y ponderaciones ⇒ WACC distinto cada año; descarta d). (c) ignora la deuda que sigue existiendo. Respuesta b.",
+  "src": "F0912"
  },
  {
   "id": "f9",
@@ -148,7 +156,8 @@
    "Puede convenir detener el endeudamiento si el escudo fiscal marginal no compensa los costos adicionales de dificultades financieras"
   ],
   "a": 3,
-  "exp": "Trade-off: se endeuda mientras el beneficio marginal (escudo fiscal, que es ~0 si no hay base imponible) supere el costo marginal esperado de insolvencia. (a) olvida que k_e sube con D/E; (b) el escudo solo existe si hay ganancia para deducir; (c) es MM sin impuestos. Respuesta d."
+  "exp": "Trade-off: se endeuda mientras el beneficio marginal (escudo fiscal, que es ~0 si no hay base imponible) supere el costo marginal esperado de insolvencia. (a) olvida que k_e sube con D/E; (b) el escudo solo existe si hay ganancia para deducir; (c) es MM sin impuestos. Respuesta d.",
+  "src": "F0912"
  },
  {
   "id": "f10",
@@ -165,7 +174,8 @@
    "Reemplazar el PBI por el año calendario, porque ello elimina automáticamente la inflación y permite extrapolar la demanda en términos reales"
   ],
   "a": 0,
-  "exp": "Nominal contra real con alta inflación: dos series con tendencia ⇒ R² alto espurio (la inflación hace crecer la facturación aunque no haya relación). Primero deflactar para que ambas estén en términos reales, después mirar coeficiente, residuos y sentido económico. R² ≠ causalidad. Respuesta a."
+  "exp": "Nominal contra real con alta inflación: dos series con tendencia ⇒ R² alto espurio (la inflación hace crecer la facturación aunque no haya relación). Primero deflactar para que ambas estén en términos reales, después mirar coeficiente, residuos y sentido económico. R² ≠ causalidad. Respuesta a.",
+  "src": "F0912"
  },
  {
   "id": "f11",
@@ -182,7 +192,8 @@
    "Excluir el gasto excepcional de mudanza, conservar el mantenimiento y la remuneración recurrente en acciones, y ajustar el sueldo del gerente a valores de mercado"
   ],
   "a": 3,
-  "exp": "Se saca solo lo no recurrente (mudanza). El mantenimiento es operativo y recurrente. La SBC es un costo económico real aunque no sea caja (diluye al accionista): sumarla de vuelta infla el valor (error de a). El sueldo excesivo del dueño-gerente se lleva a mercado porque un comprador pagaría eso. Respuesta d."
+  "exp": "Se saca solo lo no recurrente (mudanza). El mantenimiento es operativo y recurrente. La SBC es un costo económico real aunque no sea caja (diluye al accionista): sumarla de vuelta infla el valor (error de a). El sueldo excesivo del dueño-gerente se lleva a mercado porque un comprador pagaría eso. Respuesta d.",
+  "src": "F0912"
  },
  {
   "id": "f12",
@@ -199,7 +210,8 @@
    "Proyectar solo Capex de mantenimiento hasta alcanzar el 100% de utilización de la planta"
   ],
   "a": 1,
-  "exp": "90% × 1,30 = 117% de la capacidad actual: hace falta ampliar la planta. El ratio histórico Capex/ventas no captura ese salto discreto. Capex = mantenimiento/renovación + expansión según capacidad física. Respuesta b."
+  "exp": "90% × 1,30 = 117% de la capacidad actual: hace falta ampliar la planta. El ratio histórico Capex/ventas no captura ese salto discreto. Capex = mantenimiento/renovación + expansión según capacidad física. Respuesta b.",
+  "src": "F0912"
  },
  {
   "id": "f13",
@@ -216,7 +228,8 @@
    "Aumentará en el importe total de la depreciación adicional, dado que esta se suma nuevamente al calcular el flujo, sin importar la tasa de impuesto"
   ],
   "a": 0,
-  "exp": "FCFF = EBITDA·(1 − t) + t·Dep − Capex − ΔCT. Más depreciación fiscal ⇒ FCFF sube en t·ΔDep (escudo fiscal), no en ΔDep. (c) olvida el efecto impositivo; (d) olvida que solo el ahorro de impuestos es caja. Respuesta a."
+  "exp": "FCFF = EBITDA·(1 − t) + t·Dep − Capex − ΔCT. Más depreciación fiscal ⇒ FCFF sube en t·ΔDep (escudo fiscal), no en ΔDep. (c) olvida el efecto impositivo; (d) olvida que solo el ahorro de impuestos es caja. Respuesta a.",
+  "src": "F0912"
  },
  {
   "id": "f14",
@@ -233,7 +246,8 @@
    "Compensar todas las ganancias futuras hasta agotar las pérdidas acumuladas, aunque haya quebrantos vencidos"
   ],
   "a": 2,
-  "exp": "Los quebrantos valen como ahorro de impuestos futuro, pero solo cuando hay base imponible y antes de que venzan. Se modela cada cosecha (año de origen y vencimiento) y se consume FIFO contra la ganancia proyectada; lo que vence sin usarse se pierde. Respuesta c."
+  "exp": "Los quebrantos valen como ahorro de impuestos futuro, pero solo cuando hay base imponible y antes de que venzan. Se modela cada cosecha (año de origen y vencimiento) y se consume FIFO contra la ganancia proyectada; lo que vence sin usarse se pierde. Respuesta c.",
+  "src": "F0912"
  },
  {
   "id": "f15",
@@ -250,7 +264,8 @@
    "Sumar USD 142 millones por el activo por derecho de uso, porque es un activo adicional que debe valorarse independientemente de los flujos proyectados"
   ],
   "a": 1,
-  "exp": "Consistencia: si el alquiler completo ya se restó en el FCFF (y el WACC no incluye leases como deuda), el EV ya está neto de esos pagos. Restar además el pasivo de 150 los cuenta dos veces. Si se tratara como deuda, habría que sacar el alquiler del FCFF (sumar la parte de intereses) e incluir 150 en D del WACC y restarlo. 180 es sin descontar; el ROU no es un activo separado de los flujos. Justificación: «el pago ya está en el flujo; restar el pasivo duplica». Respuesta b."
+  "exp": "Consistencia: si el alquiler completo ya se restó en el FCFF (y el WACC no incluye leases como deuda), el EV ya está neto de esos pagos. Restar además el pasivo de 150 los cuenta dos veces. Si se tratara como deuda, habría que sacar el alquiler del FCFF (sumar la parte de intereses) e incluir 150 en D del WACC y restarlo. 180 es sin descontar; el ROU no es un activo separado de los flujos. Justificación: «el pago ya está en el flujo; restar el pasivo duplica». Respuesta b.",
+  "src": "F0912"
  },
  {
   "id": "f16",
@@ -267,7 +282,8 @@
    "Agregando al valor con mejoras internas el valor presente de las sinergias netas de costos de integración"
   ],
   "a": 3,
-  "exp": "Pentágono: actual de mercado → actual interno → con mejoras internas → con mejoras externas (+ VP de sinergias − anergias/costos de integración) → óptimo reestructurado (ingeniería financiera). La ingeniería financiera (c) es la etapa siguiente. Respuesta d."
+  "exp": "Pentágono: actual de mercado → actual interno → con mejoras internas → con mejoras externas (+ VP de sinergias − anergias/costos de integración) → óptimo reestructurado (ingeniería financiera). La ingeniería financiera (c) es la etapa siguiente. Respuesta d.",
+  "src": "F0912"
  },
  {
   "id": "f17",
@@ -284,7 +300,8 @@
    "Promediar ambos múltiplos sin ajustes y aplicar el resultado a la empresa local, porque las compañías pertenecen a la misma industria"
   ],
   "a": 2,
-  "exp": "Igual que el Mini-test 4 (7): ajustar riesgo, crecimiento y contabilidad (leases cambian el EBITDA), y respetar numerador/denominador: EV/EBITDA da EV; P/E da equity directamente. (a) resta deuda a algo que ya es equity. Respuesta c."
+  "exp": "Igual que el Mini-test 4 (7): ajustar riesgo, crecimiento y contabilidad (leases cambian el EBITDA), y respetar numerador/denominador: EV/EBITDA da EV; P/E da equity directamente. (a) resta deuda a algo que ya es equity. Respuesta c.",
+  "src": "F0912"
  },
  {
   "id": "f18",
@@ -301,7 +318,8 @@
    "El crecimiento de las ventas es suficiente para calcular el valor terminal si es inferior al WACC nominal"
   ],
   "a": 0,
-  "exp": "FCFF = EBITDA − impuestos − Capex − ΔCT. Margen EBITDA constante no alcanza: si Capex/ventas, ΔCT/ventas o la tasa efectiva cambian, el FCFF crece distinto. Hay que chequear que la reinversión sea consistente con g (g = tasa de reinversión × ROIC) y que el año base esté normalizado. Respuesta a."
+  "exp": "FCFF = EBITDA − impuestos − Capex − ΔCT. Margen EBITDA constante no alcanza: si Capex/ventas, ΔCT/ventas o la tasa efectiva cambian, el FCFF crece distinto. Hay que chequear que la reinversión sea consistente con g (g = tasa de reinversión × ROIC) y que el año base esté normalizado. Respuesta a.",
+  "src": "F0912"
  },
  {
   "id": "f19",
@@ -318,7 +336,8 @@
    "Aplicar el ajuste exclusivamente al costo de la deuda, porque el riesgo soberano no afecta el retorno requerido del equity"
   ],
   "a": 2,
-  "exp": "El riesgo país sigue a las operaciones, no al lugar de cotización (enfoque λ de Damodaran: exposición según de dónde vienen ingresos y activos). Respuesta c."
+  "exp": "El riesgo país sigue a las operaciones, no al lugar de cotización (enfoque λ de Damodaran: exposición según de dónde vienen ingresos y activos). Respuesta c.",
+  "src": "F0912"
  },
  {
   "id": "f20",
@@ -335,7 +354,8 @@
    "Eliminar los flujos negativos de los primeros años porque representan desembolsos extraordinarios de lanzamiento"
   ],
   "a": 1,
-  "exp": "El valor terminal solo se calcula en estado estacionario. Si a 5 años sigue sin escala, el horizonte explícito se alarga hasta el régimen (márgenes y ROIC maduros) y se chequea contra comparables. Una perpetuidad de un flujo negativo da valor terminal negativo sin sentido. Respuesta b."
+  "exp": "El valor terminal solo se calcula en estado estacionario. Si a 5 años sigue sin escala, el horizonte explícito se alarga hasta el régimen (márgenes y ROIC maduros) y se chequea contra comparables. Una perpetuidad de un flujo negativo da valor terminal negativo sin sentido. Respuesta b.",
+  "src": "F0912"
  },
  {
   "id": "f21",
@@ -352,7 +372,8 @@
    "11,93%"
   ],
   "a": 0,
-  "exp": "β_U,A = 1,04/(1 + 0,75 × 0,40) = 1,04/1,30 = 0,80. β_U,B = 1,60/(1 + 0,75 × 0,80) = 1,60/1,60 = 1,00. Promedio 0,90. β_L = 0,90 × (1 + 0,75 × 0,50) = 1,2375. k_e = 4% + 1,2375 × 6% = 11,425%. D/E = 50% ⇒ D/V = 1/3, E/V = 2/3. WACC = 2/3 × 11,425% + 1/3 × 8% × 0,75 = 7,617% + 2,000% = 9,62%. 10,28% sale de olvidar el (1 − t) en k_d (2/3 × 11,425 + 1/3 × 8). Respuesta a."
+  "exp": "β_U,A = 1,04/(1 + 0,75 × 0,40) = 1,04/1,30 = 0,80. β_U,B = 1,60/(1 + 0,75 × 0,80) = 1,60/1,60 = 1,00. Promedio 0,90. β_L = 0,90 × (1 + 0,75 × 0,50) = 1,2375. k_e = 4% + 1,2375 × 6% = 11,425%. D/E = 50% ⇒ D/V = 1/3, E/V = 2/3. WACC = 2/3 × 11,425% + 1/3 × 8% × 0,75 = 7,617% + 2,000% = 9,62%. 10,28% sale de olvidar el (1 − t) en k_d (2/3 × 11,425 + 1/3 × 8). Respuesta a.",
+  "src": "F0912"
  },
  {
   "id": "f22",
@@ -369,7 +390,8 @@
    "−12"
   ],
   "a": 3,
-  "exp": "Ventas diarias 365/365 = 1; CMV diario 219/365 = 0,6. ΔCxC = 15 × 1 = +15; ΔInventario = 5 × 0,6 = +3; ΔCxP = 10 × 0,6 = +6. ΔCT = 15 + 3 − 6 = +12 ⇒ FCFF −12. −24 suma las cuentas por pagar en vez de restarlas; −18 las ignora; +12 es el signo invertido. Respuesta d."
+  "exp": "Ventas diarias 365/365 = 1; CMV diario 219/365 = 0,6. ΔCxC = 15 × 1 = +15; ΔInventario = 5 × 0,6 = +3; ΔCxP = 10 × 0,6 = +6. ΔCT = 15 + 3 − 6 = +12 ⇒ FCFF −12. −24 suma las cuentas por pagar en vez de restarlas; −18 las ignora; +12 es el signo invertido. Respuesta d.",
+  "src": "F0912"
  },
  {
   "id": "f23",
@@ -386,7 +408,8 @@
    "545"
   ],
   "a": 2,
-  "exp": "La trampa: los 110 ya incluyen el ahorro de impuestos por intereses (es un capital cash flow). Escudo anual = 40 × 10% × 25% = 1. FCFF desapalancado = 110 − 1 = 109. V_U = 109/0,20 = 545. VP del escudo = 1/0,10 = 10 (= t·D). APV = 545 + 10 = 555. 560 = 110/0,20 + 10 cuenta el escudo dos veces; 550 = 110/0,20; 545 es solo V_U. Respuesta c."
+  "exp": "La trampa: los 110 ya incluyen el ahorro de impuestos por intereses (es un capital cash flow). Escudo anual = 40 × 10% × 25% = 1. FCFF desapalancado = 110 − 1 = 109. V_U = 109/0,20 = 545. VP del escudo = 1/0,10 = 10 (= t·D). APV = 545 + 10 = 555. 560 = 110/0,20 + 10 cuenta el escudo dos veces; 550 = 110/0,20; 545 es solo V_U. Respuesta c.",
+  "src": "F0912"
  },
  {
   "id": "f24",
@@ -403,7 +426,8 @@
    "−2,40%"
   ],
   "a": 1,
-  "exp": "VT = 8 × 100 = 800 = 60 × (1 + g)/(0,12 − g) ⇒ 96 − 800g = 60 + 60g ⇒ g = 36/860 = 4,186% nominal. Real (Fisher): 1,04186/1,02 − 1 = 2,14%. 4,19% es el nominal (la trampa); restar 2 pp daría 2,19%, no está. Respuesta b."
+  "exp": "VT = 8 × 100 = 800 = 60 × (1 + g)/(0,12 − g) ⇒ 96 − 800g = 60 + 60g ⇒ g = 36/860 = 4,186% nominal. Real (Fisher): 1,04186/1,02 − 1 = 2,14%. 4,19% es el nominal (la trampa); restar 2 pp daría 2,19%, no está. Respuesta b.",
+  "src": "F0912"
  },
  {
   "id": "f25",
@@ -420,6 +444,7 @@
    "18,25%"
   ],
   "a": 0,
-  "exp": "β_L = 0,80 × (1 + 0,75 × 0,50) = 1,10. ERP EE.UU. = 9% − 4% = 5%. Factor de volatilidad relativa = 10%/4% = 2,5. k_e = 4% + 1,10 × 2,5 × 5% = 4% + 13,75% = 17,75%. En esta versión el riesgo país ya está en el factor σ Merval/σ S&P: sumar el EMBI (600 pb) lo cuenta dos veces ⇒ 23,75%. 14,00% usa la β desapalancada (4 + 0,8 × 12,5). Respuesta a."
+  "exp": "β_L = 0,80 × (1 + 0,75 × 0,50) = 1,10. ERP EE.UU. = 9% − 4% = 5%. Factor de volatilidad relativa = 10%/4% = 2,5. k_e = 4% + 1,10 × 2,5 × 5% = 4% + 13,75% = 17,75%. En esta versión el riesgo país ya está en el factor σ Merval/σ S&P: sumar el EMBI (600 pb) lo cuenta dos veces ⇒ 23,75%. 14,00% usa la β desapalancada (4 + 0,8 × 12,5). Respuesta a.",
+  "src": "F0912"
  }
 ]

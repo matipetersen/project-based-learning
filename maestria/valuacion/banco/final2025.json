@@ -1,0 +1,175 @@
+[
+ {
+  "id": "e1",
+  "clase": 0,
+  "src": "E2025",
+  "tipo": "practica",
+  "tema": "Excess return (bancos)",
+  "t": "Bancos y dividendos",
+  "q": "Banco del Sur SA. Patrimonio neto contable al inicio: USD 200. ROE 18%, constante en el tiempo. Costo del equity (CAPM) 12% anual. Crecimiento estable de largo plazo g = 4%, consistente con la política de reinversión del banco. El retorno corresponde al año 1, por lo que la perpetuidad es F₁/(k − g). No hay cambios en la estructura de capital ni emisiones de acciones. ¿Equity value con el modelo de excess return (USD)?",
+  "opts": [
+   "350",
+   "300",
+   "150",
+   "650"
+  ],
+  "a": 0,
+  "exp": "Exceso del año 1 = (ROE − k_e) × BV₀ = (18% − 12%) × 200 = 12. Perpetuidad creciente: 12/(12% − 4%) = 150. Equity = BV₀ + 150 = 350. Control con P/BV justificado: (18% − 4%)/(12% − 4%) = 1,75x; 1,75 × 200 = 350. Trampas: 150 olvida sumar el patrimonio; 300 descuenta el exceso sin crecimiento (12/12% = 100); 650 usa ROE × BV = 36 como exceso (36/8% + 200). En un banco la tasa es k_e, no el WACC. Respuesta a."
+ },
+ {
+  "id": "e2",
+  "clase": 0,
+  "src": "E2025",
+  "tipo": "practica",
+  "tema": "FCFF y FCFE",
+  "t": "Flujo de fondos",
+  "q": "Tecno Fabril, año X: EBIT proyectado 200.000; tasa impositiva 30%; depreciación 40.000; CapEx 60.000; capital de trabajo año X−1: 15.000 y año X: 35.000; deuda financiera año X−1: 370.000 y año X: 400.000; FCI money market 100.000; intereses financieros 15.000. ¿FCFF y FCFE?",
+  "opts": [
+   "FCFF 100.000; FCFE 115.000",
+   "FCFF 85.000; FCFE 104.500",
+   "FCFF 100.000; FCFE 119.500",
+   "FCFF 100.000; FCFE 89.500"
+  ],
+  "a": 2,
+  "exp": "FCFF = 200.000 − 30% × 200.000 + 40.000 − 60.000 − (35.000 − 15.000) = 100.000. FCFE = FCFF − intereses × (1 − t) + deuda nueva = 100.000 − 15.000 × 0,7 + 30.000 = 119.500. El FCI es un activo no operativo: no entra en los flujos (se suma al pasar del EV al equity). Trampas: intereses brutos (115.000); no sumar la deuda nueva (89.500); restar el saldo de capital de trabajo en vez de la variación (FCFF 85.000). Respuesta c."
+ },
+ {
+  "id": "e3",
+  "clase": 0,
+  "src": "E2025",
+  "tipo": "practica",
+  "tema": "DCF con Gordon",
+  "t": "Valor terminal",
+  "q": "MetalForm. FCFF proyectados: 50.000, 60.000 y 70.000 en los años 1 a 3. Desde el año 4 los flujos crecen 4% a perpetuidad. WACC 12%; costo del equity 16%; costo de la deuda 8%. ¿Valor compañía hoy, con los flujos proyectados más un valor terminal por Gordon?",
+  "opts": [
+   "≈ 765.107",
+   "≈ 521.205",
+   "≈ 1.598.080",
+   "≈ 790.019"
+  ],
+  "a": 3,
+  "exp": "FCFF₄ = 70.000 × 1,04 = 72.800. VT₃ = 72.800/(12% − 4%) = 910.000. VP = 50.000/1,12 + 60.000/1,12² + (70.000 + 910.000)/1,12³ = 44.643 + 47.832 + 697.545 = 790.019. Trampas: VT₃ = 70.000/8% sin crecer (765.107); descontar con k_e 16% (521.205) o con k_d 8% (1.598.080): el FCFF va con el WACC. Respuesta d."
+ },
+ {
+  "id": "e4",
+  "clase": 0,
+  "src": "E2025",
+  "tipo": "practica",
+  "tema": "Múltiplo EV/EBITDA",
+  "t": "Múltiplos y equity",
+  "q": "Healthy Drinks. 6 comparables con EV/EBITDA promedio 9,0x. En millones: EBITDA del último año 130; gastos operativos no recurrentes del último año 10; caja y equivalentes 50; participación minoritaria en una subsidiaria no operativa 20; deuda financiera bruta 420; stock options para empleados con dilución estimada de 5% adicional sobre las acciones actuales (pre-money); acciones ordinarias antes del ESOP: 50 millones. ¿Valor compañía y precio por acción (fully diluted)?",
+  "opts": [
+   "1.100 y 11,8",
+   "1.260 y 18,1",
+   "1.170 y 16,4",
+   "890 y 25,5"
+  ],
+  "a": 1,
+  "exp": "EBITDA ajustado = 130 + 10 = 140 (el gasto no recurrente no se repite). EV = 9 × 140 = 1.260. Equity = 1.260 − 420 + 50 + 20 = 910 (la participación no operativa no está en el EBITDA: se suma). Precio = 910/50 = 18,2 ≈ 18,1. Fully diluted estricto: 910/(50 × 1,05) = 17,33, que no está entre las opciones: se elige la b por el EV. La c es no ajustar el EBITDA (9 × 130 = 1.170; (1.170 − 420 + 50 + 20)/50 = 16,4). Respuesta b."
+ },
+ {
+  "id": "e5",
+  "clase": 0,
+  "src": "E2025",
+  "tipo": "practica",
+  "tema": "WACC en USD con riesgo país",
+  "t": "Moneda y país",
+  "q": "Andes Minerals exporta el 99% de su producción: su flujo está en USD. Está expuesta en un 60% al riesgo local y en un 40% al de EE.UU. Tasa libre 4%; prima de mercado 5%; riesgo país (EMBI) 4%; beta apalancada 1,4; spread de la deuda soberana 3,5%; D/E 0,77; tasa impositiva 30%; costo de la deuda antes de impuestos en USD 7,6%. Hay un riesgo operativo adicional por volatilidad regulatoria local, cuantificado como un premio específico de 1%. ¿WACC, atento a la exposición al riesgo?",
+  "opts": [
+   "13,35%",
+   "12,45%",
+   "11,45%",
+   "10,45%",
+   "No se puede calcular"
+  ],
+  "a": 3,
+  "exp": "k_e con λ = 60%: 4% + 1,4 × 5% + 0,6 × 4% + 1% = 14,4%. k_d: el 7,6% ya es el costo en USD de la empresa; después de impuestos 7,6% × 0,7 = 5,32% (sumarle el spread soberano duplicaría el riesgo país). Pesos: D/E = 0,77 ⇒ w_D = 0,77/1,77 = 43,5%; w_E = 56,5%. WACC = 56,5% × 14,4% + 43,5% × 5,32% = 8,14% + 2,31% = 10,45%. 11,45% omite el (1 − t); ≈ 12,45% usa riesgo país completo y k_d + spread. Ojo: la planilla del examen marca B (12,45%), pero la cuenta con la exposición pedida da D; conviene confirmarlo con la cátedra. Respuesta d."
+ },
+ {
+  "id": "e6",
+  "clase": 0,
+  "src": "E2025",
+  "tipo": "practica",
+  "tema": "CAPM por sector",
+  "t": "Costo de capital",
+  "q": "Betas apalancadas de tres empresas representativas de su sector: Nimbus 2,5; Granite 1,5; Aero 0,8. Misma tasa libre: 4,35%. Se da el spread de riesgo corporativo BBB de Moody's y una tasa impositiva de 17%. Estime el costo del equity de cada una con CAPM.",
+  "opts": [
+   "24,45% – 16,41% – 10,78%",
+   "12,37% – 24,74% – 10,78%",
+   "18,9% – 14,9% – 11,9%",
+   "14,89% – 13,89% – 13,19%",
+   "No hay datos suficientes"
+  ],
+  "a": 4,
+  "exp": "k_e = r_f + β × ERP: falta la prima de riesgo de mercado. El spread BBB es una prima de crédito (sirve para k_d) y la tasa impositiva no entra en k_e. La a está armada con una ERP implícita de 8,04% ((24,45 − 4,35)/2,5): usar el spread como si fuera la ERP. La b tiene el orden cambiado (Nimbus debería tener el k_e más alto); la d no respeta las betas. Respuesta e."
+ },
+ {
+  "id": "e7",
+  "clase": 0,
+  "src": "E2025",
+  "tipo": "practica",
+  "tema": "APV en fase estable",
+  "t": "APV y deuda",
+  "q": "Helios, fase estable con g = 0%. EBITDA 300; impuesto con tax shield 70; impuesto sin tax shield 71,5; CapEx 85; variación de capital de trabajo 25; deuda neta 60; k_d antes de impuestos 10%; tasa 25%; k_u 12%. Calcule el valor de la operación sin deuda más el valor del escudo fiscal (APV).",
+  "opts": [
+   "987,5",
+   "1.015",
+   "1.002,5",
+   "1.000"
+  ],
+  "a": 2,
+  "exp": "FCFF sin deuda = 300 − 71,5 − 85 − 25 = 118,5 (impuesto sin escudo). Operación sin deuda = 118,5/12% = 987,5. Escudo anual = 71,5 − 70 = 1,5 (= 60 × 10% × 25%); valor = 1,5/10% = 15 (= t × D). APV = 1.002,5. Trampas: impuesto con escudo (70) ⇒ FCFF 120 y operación 1.000; sumarle además el escudo da 1.015 (lo cuenta dos veces); 987,5 omite el escudo. Respuesta c."
+ },
+ {
+  "id": "e8",
+  "clase": 0,
+  "src": "E2025",
+  "tipo": "practica",
+  "tema": "Venture capital",
+  "t": "Múltiplos y equity",
+  "q": "View Point AI prepara una Serie A; no tiene deuda ni la va a tener. Pre-money = 30x el ARR proyectado a diciembre, de USD 2,5 millones. Oddette VC invierte 25 millones en equity. Sin deuda, convertibles, warrants ni SAFE; todo en fully diluted. Las stock options de empleados equivalen al 10% del equity fully diluted previo a la inversión y ya están en el pre-money; no habrá nuevo plan antes del cierre. ¿Con qué porcentaje del post-money se queda Oddette VC?",
+  "opts": [
+   "33%",
+   "100%",
+   "8%",
+   "25%",
+   "No se puede calcular"
+  ],
+  "a": 3,
+  "exp": "Pre-money = 30 × 2,5 = 75; post-money = 75 + 25 = 100; stake = 25/100 = 25%. 33% = 25/75 divide por el pre-money. Las opciones ya están en el pre-money y no hay pool nuevo: el 10% es distractor (un pool creado antes de la entrada cambiaría el precio por acción, no el % del post-money). Respuesta d."
+ },
+ {
+  "id": "e9",
+  "clase": 0,
+  "src": "E2025",
+  "tipo": "practica",
+  "tema": "Gordon: g implícito",
+  "t": "Bancos y dividendos",
+  "q": "La acción de Rodepau cotiza a USD 24. Política de dividendos estable; acaba de pagar D₀ = 1,00. Tasa libre 4%; beta 1,2; prima de mercado 5%. Con CAPM y el modelo de Gordon, ¿qué crecimiento g descuentan los inversores para justificar USD 24?",
+  "opts": [
+   "7,8%",
+   "5,83%",
+   "5,6%",
+   "3,5%"
+  ],
+  "a": 2,
+  "exp": "k_e = 4% + 1,2 × 5% = 10%. 24 = 1 × (1 + g)/(0,10 − g) ⇒ 2,4 − 24g = 1 + g ⇒ g = 1,4/25 = 5,6%. Control: 1,056/(10% − 5,6%) = 24. «Acaba de pagar» ⇒ es D₀ y el próximo es D₀(1 + g). Trampa: usar D₁ = 1 da g = 10% − 1/24 = 5,83%. Respuesta c."
+ },
+ {
+  "id": "e10",
+  "clase": 0,
+  "src": "E2025",
+  "tipo": "practica",
+  "tema": "DDM en dos etapas",
+  "t": "Bancos y dividendos",
+  "q": "Southern. El directorio aprobó y pagó un dividendo por acción de 0,33. En los próximos tres ejercicios (2025, 2026 y 2027) el dividendo crece 8% anual; después, 5% estable. Rentabilidad requerida 12%. Hoy es 01/01/2025, inmediatamente después del pago; los dividendos se pagan una vez al año, el 31/12. ¿Valor por acción con el DDM en dos etapas?",
+  "opts": [
+   "4,95",
+   "5,36",
+   "5,15",
+   "4,88"
+  ],
+  "a": 1,
+  "exp": "Dividendos: 0,3564; 0,3849; 0,4157. VT₂₀₂₇ = 0,4157 × 1,05/(12% − 5%) = 6,2356. Valor = 0,3564/1,12 + 0,3849/1,12² + (0,4157 + 6,2356)/1,12³ = 0,3182 + 0,3068 + 4,7343 = 5,36. Trampas: terminal con D₂₀₂₇ sin crecer (5,15); descontar el terminal cuatro años (4,88); Gordon de una sola etapa al 5% (0,33 × 1,05/7% = 4,95). Respuesta b."
+ }
+]
