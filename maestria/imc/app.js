@@ -28,7 +28,8 @@ const readSet=()=>new Set(log.filter(r=>r.kind==="lesson").map(r=>r.les));
 const LETTERREF=/(^|\s)[A-D](\s|,|$)|anteriores/;
 function fromBank(b,shuffle=true){let idx=b.o.map((_,i)=>i);if(shuffle&&!b.o.some(o=>LETTERREF.test(o)))idx=sh(idx);
   return{qk:"b:"+b.id,src:"bank",id:b.id,mod:b.mod,topic:b.t,q:esc(b.q),opts:idx.map(i=>b.o[i]),key:idx.indexOf(b.k),cat:b.cat!=null?b.o[b.cat]:null,exp:b.e,nota:b.nota||"",ex:b.ex||0}}
-function fromGen(id,i,o){const arr=IMC_G.make(id,o),k=i!=null?i:Math.floor(Math.random()*arr.length),x=arr[k];
+const HARDP=.3;
+function fromGen(id,i,o){if(o===undefined)o={lv:IMC_G.hasHard(id)&&Math.random()<HARDP?2:1};const arr=IMC_G.make(id,o),k=i!=null?i:Math.floor(Math.random()*arr.length),x=arr[k];
   return Object.assign({qk:"g:"+id,src:"gen",id,calc:true,ex:0},x)}
 function genGroup(id,o){return IMC_G.make(id,o).map(x=>Object.assign({qk:"g:"+id,src:"gen",id,calc:true,ex:0},x))}
 function parseNum(s,v){s=String(s).trim().replace(/[\s$%]/g,"").replace(/−/g,"-");if(!s)return NaN;
@@ -42,7 +43,7 @@ const fmtNum=n=>n.unit==="%"?nf(n.v,2)+"%":n.unit==="$"?(n.v<0?"−$":"$")+nf(Ma
 
 /* Pregunta con corrección inmediata (lecciones y práctica). done(ok, respuesta, confianza) */
 function renderQ(el,it,o){
-  const tags=`<span class="tag">M${it.mod} · ${esc(it.topic)}</span>${it.ex?`<span class="tag ex">Final 04/09/2024 · P${it.ex}</span>`:""}${it.calc?`<span class="tag">números nuevos</span>`:""}`;
+  const tags=`<span class="tag">M${it.mod} · ${esc(it.topic)}</span>${it.ex?`<span class="tag ex">Final 04/09/2024 · P${it.ex}</span>`:""}${it.calc?`<span class="tag">números nuevos</span>`:""}${it.hard?`<span class="tag hd">versión exigente</span>`:""}`;
   const useNum=o.numMode&&it.num;el.__it=it;
   el.innerHTML=`${o.head||""}<div>${tags}</div><p class="q">${it.q}</p>
    <div class="conf" role="group" aria-label="Confianza antes de responder"><span class="mu">Antes de responder:</span><button class="chip" data-c="seguro" aria-pressed="false">Seguro</button><button class="chip" data-c="dudo" aria-pressed="false">Dudo</button><button class="chip" data-c="adivino" aria-pressed="false">Adivino</button></div>
@@ -96,6 +97,7 @@ function candidates(){const mod=+$("f-mod").value,last=lastByKey(),out=[];
   const okMod=m=>!mod||m===mod;
   const bank=IMC_BANK.filter(b=>okMod(b.mod)),gens=IMC_G.list().filter(g=>okMod(g.mod));
   if(pk==="teo")bank.forEach(b=>out.push({k:"b:"+b.id,t:b.t,mk:()=>fromBank(b)}));
+  else if(pk==="hard")gens.filter(g=>IMC_G.hasHard(g.id)).forEach(g=>out.push({k:"g:"+g.id,t:g.topic,mk:()=>fromGen(g.id,null,{lv:2})}));
   else if(pk==="calc")gens.forEach(g=>out.push({k:"g:"+g.id,t:g.topic,mk:()=>fromGen(g.id)}));
   else if(pk==="exam"){bank.filter(b=>b.ex).forEach(b=>out.push({k:"b:"+b.id,t:b.t,mk:()=>fromBank(b)}));
     [...new Set(IMC_EXAM24.filter(e=>e.g).map(e=>e.g))].filter(g=>okMod(G[g].mod)).forEach(g=>out.push({k:"g:"+g,t:G[g].topic,mk:()=>fromGen(g)}))}
@@ -120,23 +122,25 @@ function initPractice(){const s=$("f-mod");s.innerHTML=`<option value="0">Todos 
 /* ───────── Simulacro ───────── */
 let EX=LS.get("exam",null),exTimer=0;
 function buildExam(mode){let A;
-  if(mode==="f24"){const grp={};A=IMC_EXAM24.map((e,n)=>{let it;if(e.b)it=fromBank(BANK[e.b]);else if(e.i!=null){grp[e.g]=grp[e.g]||genGroup(e.g,e.o);it=grp[e.g][e.i]}else it=fromGen(e.g,null,e.o);return Object.assign(it,{n:n+1})})}
+  const hv=mode==="f24h",eo=e=>Object.assign({},e.o,{lv:hv?2:1});
+  if(mode==="f24"||hv){const grp={};A=IMC_EXAM24.map((e,n)=>{let it;if(e.b)it=fromBank(BANK[e.b]);else if(e.i!=null){grp[e.g]=grp[e.g]||genGroup(e.g,eo(e));it=grp[e.g][e.i]}else it=fromGen(e.g,null,eo(e));return Object.assign(it,{n:n+1})})}
   else{const per={1:6,2:8,3:9,4:6,5:7,6:5},teo=[];IMC_MODS.forEach(m=>teo.push(...sh(IMC_BANK.filter(b=>b.mod===m.n)).slice(0,per[m.n]).map(b=>fromBank(b))));
     const calc=sh(IMC_G.list()).slice(0,50-teo.length).map(g=>fromGen(g.id));A=sh([...teo,...calc]).map((it,n)=>Object.assign(it,{n:n+1}))}
-  return{mode,t0:Date.now(),stage:"A",cur:0,A,ansA:A.map(()=>null),B:[parteB1(),parteB2()],ansB:[[],[]]}}
+  return{mode,t0:Date.now(),stage:"A",cur:0,A,ansA:A.map(()=>null),B:[parteB1({lv:hv?2:1}),parteB2()],ansB:[[],[]]}}
 const keep=()=>LS.set("exam",EX);
 function renderExam(){const v=$("v-exam");clearInterval(exTimer);
   if(!EX){const hist=log.filter(r=>r.kind==="exam").sort((a,b)=>b.at-a.at);
     v.innerHTML=`<div class="card"><h2>Simulacro de final</h2><p class="sm">Formato del final de IMC: <b>Parte A</b>, 50 preguntas de opción múltiple de 1,40 puntos; <b>cada error resta 1,40</b> y en blanco vale 0 (70 puntos). <b>Parte B</b>, 2 ejercicios de 15 puntos (30). Aprobás con <b>50 o más</b> en total y <b>al menos 15 en la práctica</b>.</p>
+     <p class="sm mu">En FOS y Valuación el final repitió las preguntas del modelo, pero con <b>más o menos detalles</b>. La <b>versión exigente</b> mantiene las 50 preguntas y agrega un detalle a cada cálculo: duration de Macaulay en vez de modificada, bonos amortizados, feriados en la liquidación, D/A en vez de D/E, comisiones, etc. Si te sale bien esta, la versión simplificada también; solo cuidá no meter un detalle que el enunciado no pide.</p>
      <p class="sm mu">Con 4 opciones, adivinar al azar resta en promedio 0,70 por pregunta. Respondé solo si podés descartar dos opciones y te inclinás por una.</p>
-     <div class="opts"><button class="btn pri" id="e-f24">Final del 04/09/2024, mismas preguntas con números nuevos</button><button class="btn" id="e-mix">Simulacro mezclado (todo el programa)</button></div></div>
-     ${hist.length?`<div class="card"><h3>Simulacros anteriores</h3><table><tr><th>Fecha</th><th>Tipo</th><th>A</th><th>B</th><th>Total</th></tr>${hist.slice(0,10).map(h=>`<tr><td>${new Date(h.at).toLocaleDateString("es-AR")}</td><td>${h.mode==="f24"?"Final 04/09/24":"Mezclado"}</td><td>${nf(h.a,1)}</td><td>${nf(h.b,1)}</td><td class="${h.pass?"pass":"fail"}">${nf(h.total,1)}</td></tr>`).join("")}</table></div>`:""}`;
-    $("e-f24").onclick=()=>{EX=buildExam("f24");keep();renderExam()};$("e-mix").onclick=()=>{EX=buildExam("mix");keep();renderExam()};return}
+     <div class="opts"><button class="btn pri" id="e-f24">Final del 04/09/2024, mismas preguntas con números nuevos</button><button class="btn" id="e-f24h">Mismo final, versión exigente: cada cálculo con un detalle más</button><button class="btn" id="e-mix">Simulacro mezclado (todo el programa)</button></div></div>
+     ${hist.length?`<div class="card"><h3>Simulacros anteriores</h3><table><tr><th>Fecha</th><th>Tipo</th><th>A</th><th>B</th><th>Total</th></tr>${hist.slice(0,10).map(h=>`<tr><td>${new Date(h.at).toLocaleDateString("es-AR")}</td><td>${h.mode==="f24"?"Final 04/09/24":h.mode==="f24h"?"Final 04/09/24 +":"Mezclado"}</td><td>${nf(h.a,1)}</td><td>${nf(h.b,1)}</td><td class="${h.pass?"pass":"fail"}">${nf(h.total,1)}</td></tr>`).join("")}</table></div>`:""}`;
+    $("e-f24").onclick=()=>{EX=buildExam("f24");keep();renderExam()};$("e-f24h").onclick=()=>{EX=buildExam("f24h");keep();renderExam()};$("e-mix").onclick=()=>{EX=buildExam("mix");keep();renderExam()};return}
   if(EX.stage==="A")return renderA();if(EX.stage==="B")return renderB();return renderResult()}
 function clock(el){const f=()=>{const s=Math.floor((Date.now()-EX.t0)/1000);el.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};f();exTimer=setInterval(f,1000)}
 function renderA(){const v=$("v-exam"),k=EX.cur,it=EX.A[k],a=EX.ansA[k],n=EX.ansA.filter(x=>x!=null).length;
   v.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>Parte A · ${k+1} de 50</b><span class="sm mu">Respondidas ${n} · en blanco ${50-n} · <span id="clk"></span></span></div>
-   <div style="margin-top:8px"><span class="tag">M${it.mod} · ${esc(it.topic)}</span>${EX.mode==="f24"?`<span class="tag ex">P${it.n}</span>`:""}</div><p class="q">${it.q}</p>
+   <div style="margin-top:8px"><span class="tag">M${it.mod} · ${esc(it.topic)}</span>${EX.mode!=="mix"?`<span class="tag ex">P${it.n}</span>`:""}${it.hard?`<span class="tag hd">versión exigente</span>`:""}</div><p class="q">${it.q}</p>
    <div class="opts">${it.opts.map((t,i)=>`<button class="opt${a===i?" sel":""}" data-free="1" data-i="${i}" aria-pressed="${a===i}"><span class="L">${L[i]}</span><span>${t}</span></button>`).join("")}</div>
    <div class="row" style="margin-top:10px"><button class="btn" id="a-prev"${k?"":" disabled"}>‹ Anterior</button><button class="btn" id="a-blank"${a==null?" disabled":""}>Dejar en blanco</button><button class="btn pri" id="a-next">${k<49?"Siguiente ›":"Ir a la Parte B ›"}</button></div>
    <div class="grid" aria-label="Preguntas">${EX.A.map((_,i)=>`<button class="cell${EX.ansA[i]!=null?" ans":""}${i===k?" cur":""}" data-j="${i}" aria-label="Pregunta ${i+1}${EX.ansA[i]!=null?", respondida":""}">${i+1}</button>`).join("")}</div>
@@ -166,11 +170,11 @@ function grade(){let c=0,w=0;EX.A.forEach((it,i)=>{const a=EX.ansA[i];if(a==null
   EX.res={c,w,bl:50-c-w,A,B1,B2,B,T,pass,bp,min:Math.round((Date.now()-EX.t0)/60000)};
   EX.A.forEach((it,i)=>{const a=EX.ansA[i];if(a==null)return;recordQ(it,a===it.key,it.opts[a],null,"exam",{xp:0})});
   EX.B.forEach((ex,e)=>ex.parts.forEach((p,j)=>{const a=EX.ansB[e][j];if(a==null||a==="")return;save({cid:"q:pb"+(e+1)+String.fromCharCode(97+j),kind:"q",qk:"pb"+(e+1)+String.fromCharCode(97+j),src:"exam",mod:3,topic:e?"Curva y forwards":"Medidas de riesgo",title:p.q.slice(0,140),correct:bp[e][j]>0,answer:p.type==="num"?String(a):p.opts[a],xp:0})}));
-  save({cid:"exam:"+EX.mode,kind:"exam",mode:EX.mode,title:EX.mode==="f24"?"Simulacro final 04/09/2024":"Simulacro mezclado",a:A,b:B,b1:B1,b2:B2,total:T,pass,right:c,wrong:w,blank:50-c-w,min:EX.res.min,xp:Math.max(10,Math.round(T/2))});
+  save({cid:"exam:"+EX.mode,kind:"exam",mode:EX.mode,title:EX.mode==="f24"?"Simulacro final 04/09/2024":EX.mode==="f24h"?"Simulacro final 04/09/2024 (exigente)":"Simulacro mezclado",a:A,b:B,b1:B1,b2:B2,total:T,pass,right:c,wrong:w,blank:50-c-w,min:EX.res.min,xp:Math.max(10,Math.round(T/2))});
   toast(`Simulacro: ${nf(T,1)} puntos (+${Math.max(10,Math.round(T/2))} XP)`)}
 function renderResult(){const v=$("v-exam"),r=EX.res;
   const why=r.pass?"Aprobado":r.B<15?"Desaprobado: menos de 15 en la práctica":"Desaprobado: menos de 50 en total";
-  v.innerHTML=`<div class="card"><div class="eyebrow">${EX.mode==="f24"?"Final 04/09/2024 · números nuevos":"Simulacro mezclado"} · ${r.min} min</div><div class="score ${r.pass?"pass":"fail"}">${nf(r.T,1)} / 100</div><p><b>${why}</b></p>
+  v.innerHTML=`<div class="card"><div class="eyebrow">${EX.mode==="f24"?"Final 04/09/2024 · números nuevos":EX.mode==="f24h"?"Final 04/09/2024 · versión exigente":"Simulacro mezclado"} · ${r.min} min</div><div class="score ${r.pass?"pass":"fail"}">${nf(r.T,1)} / 100</div><p><b>${why}</b></p>
    <table><tr><td>Parte A</td><td>${r.c} bien · ${r.w} mal · ${r.bl} en blanco</td><td><b>${nf(r.A,1)}</b> / 70</td></tr><tr><td>Parte B · Ejercicio 1</td><td></td><td><b>${nf(r.B1,1)}</b> / 15</td></tr><tr><td>Parte B · Ejercicio 2</td><td></td><td><b>${nf(r.B2,1)}</b> / 15</td></tr></table>
    ${r.w?`<p class="sm mu">Los ${r.w} errores te restaron ${nf(r.w*PTS,1)} puntos. ${r.w>r.c/3?"Son muchos: dejá en blanco lo que no puedas razonar.":""}</p>`:""}
    <div class="row"><button class="btn pri" id="r-new">Nuevo simulacro</button></div></div>
@@ -191,7 +195,7 @@ function renderProg(){const v=$("v-prog"),as=answers(),ok=as.filter(r=>r.correct
    <div class="card"><h2>Temas más flojos</h2>${weak.length?weak.map(([t,a])=>bar(`${esc(t)} <span class="xs mu">(${a.n})</span>`,a)).join(""):`<p class="sm mu">Aparecen cuando respondas al menos 3 preguntas de un tema.</p>`}</div>
    <div class="card"><h2>Calibración</h2><p class="sm mu">Cuánto acertás según la confianza que marcaste antes de responder. En el final, una respuesta mal resta lo mismo que suma una bien: si «Adivino» acierta menos del 50%, en el examen dejalas en blanco.</p>
     ${bar("Seguro",byC.seguro)}${bar("Dudo",byC.dudo)}${bar("Adivino",byC.adivino)}</div>
-   ${ex.length?`<div class="card"><h2>Simulacros</h2><table><tr><th>Fecha</th><th>Tipo</th><th>A</th><th>B</th><th>Total</th></tr>${ex.slice().reverse().map(h=>`<tr><td>${new Date(h.at).toLocaleDateString("es-AR")}</td><td>${h.mode==="f24"?"Final 04/09/24":"Mezclado"}</td><td>${nf(h.a,1)}</td><td>${nf(h.b,1)}</td><td class="${h.pass?"pass":"fail"}">${nf(h.total,1)}</td></tr>`).join("")}</table></div>`:""}`}
+   ${ex.length?`<div class="card"><h2>Simulacros</h2><table><tr><th>Fecha</th><th>Tipo</th><th>A</th><th>B</th><th>Total</th></tr>${ex.slice().reverse().map(h=>`<tr><td>${new Date(h.at).toLocaleDateString("es-AR")}</td><td>${h.mode==="f24"?"Final 04/09/24":h.mode==="f24h"?"Final 04/09/24 +":"Mezclado"}</td><td>${nf(h.a,1)}</td><td>${nf(h.b,1)}</td><td class="${h.pass?"pass":"fail"}">${nf(h.total,1)}</td></tr>`).join("")}</table></div>`:""}`}
 
 /* ───────── pestañas y arranque ───────── */
 const TABS=["learn","play","exam","prog"];let tab=LS.get("tab","learn");

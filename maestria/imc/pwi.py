@@ -95,4 +95,23 @@ with sync_playwright() as p:
     pg.tap("#t-exam");pg.wait_for_timeout(50);pg.tap("#e-mix");pg.wait_for_timeout(80);pg.locator("#v-exam .opt").first.tap();pg.wait_for_timeout(50)
     chk("touch simulacro un toque",pg.evaluate("IMC.EX.ansA[0]")==0)
     chk("mezclado 50",len(pg.evaluate("IMC.EX.A"))==50)
+    # versión exigente
+    ctx=b.new_context(viewport={"width":390,"height":800});pg=ctx.new_page();pg.on("pageerror",lambda e:errs.append(f"JS hard {e}"))
+    pg.goto("file://"+H+"/out.html");pg.wait_for_timeout(300)
+    pg.click("#t-exam");pg.wait_for_timeout(60);pg.click("#e-f24h");pg.wait_for_timeout(80)
+    EX=pg.evaluate("IMC.EX");nh=sum(1 for x in EX["A"] if x.get("hard"))
+    chk("exigente 50 y con detalles",len(EX["A"])==50 and nh>=10 and EX["mode"]=="f24h",nh)
+    chk("exigente P29 sigue a P28",EX["A"][27]["q"].split(" Usando")[0]==EX["A"][28]["q"].split(" Usando")[0])
+    chk("exigente B1 Macaulay","Macaulay" in EX["B"][0]["intro"])
+    chk("exigente tag",pg.locator("#v-exam .tag.hd").count()==(1 if EX["A"][0].get("hard") else 0))
+    pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_timeout(300);pg.click("#t-exam");pg.wait_for_timeout(60)
+    if pg.locator("#e-f24").count()==0:pg.evaluate("IMC.EX=null")
+    pg.click("#t-play");pg.wait_for_timeout(60);pg.click('#v-play .chip[data-k="hard"]');pg.wait_for_timeout(60)
+    hs=[]
+    for _ in range(6):
+        it=pg.evaluate("document.getElementById('play-card').__it");hs.append(bool(it.get("hard")))
+        pg.locator("#play-card .opt").nth(it["key"]).click();pg.wait_for_timeout(30)
+        chk("exigente práctica acierta",pg.locator("#play-card .fb.ok").count()==1);pg.click("#p-next");pg.wait_for_timeout(30)
+    chk("práctica exigente siempre hard",all(hs),hs)
+    ctx.close()
 print("OK",ok,"ERRS",json.dumps(errs,ensure_ascii=False,indent=1))

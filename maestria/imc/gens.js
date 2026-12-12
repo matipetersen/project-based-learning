@@ -170,13 +170,13 @@ def("scen",5,"Riesgo y retorno","Escenarios: retorno, volatilidad y Sharpe",(o={
   const E=p.reduce((s,x,k)=>s+x*r[k],0),V=p.reduce((s,x,k)=>s+x*(r[k]-E)**2,0),sd=Math.sqrt(V),sh=(E-rf)/sd,avg=(rb+rg+rm)/3,
     sdu=Math.sqrt(r.reduce((s,x)=>s+(x-avg)**2,0)/3);
   if(o.rb==null&&E-rf<.02)return G.scen.make(o);
-  const dat=`El activo A tiene tres escenarios: base (prob. ${pc(p[0],0)}, retorno ${pc(rb,0)}), bueno (${pc(p[1],0)}, ${pc(rg,0)}) y malo (${pc(p[2],0)}, ${pc(rm,0)}).`;
+  const pre=o.pre||"",dat=o.dat??`El activo A tiene tres escenarios: base (prob. ${pc(p[0],0)}, retorno ${pc(rb,0)}), bueno (${pc(p[1],0)}, ${pc(rg,0)}) y malo (${pc(p[2],0)}, ${pc(rm,0)}).`;
   return[{q:`${dat} ¿Cuál es el retorno esperado a un año?`,...mc(E,[avg,rb,p[0]*rb+p[1]*rg],x=>pc(x)),num:pnum(E),
-    exp:`E[r] = Σ prob × retorno = ${pc(p[0],0)}×${pc(rb,0)} + ${pc(p[1],0)}×${pc(rg,0)} + ${pc(p[2],0)}×(${pc(rm,0)}) = <b>${pc(E)}</b>.`},
+    exp:pre+`E[r] = Σ prob × retorno = ${pc(p[0],0)}×${pc(rb,0)} + ${pc(p[1],0)}×${pc(rg,0)} + ${pc(p[2],0)}×(${pc(rm,0)}) = <b>${pc(E)}</b>.`},
    {q:`${dat} ¿Cuál es la volatilidad (desvío estándar) del retorno?`,...mc(sd,[sdu,V,sd*sd*10],x=>pc(x,1)),num:pnum(sd,.06),
-    exp:`σ² = Σ prob × (r − E[r])² = ${r.map((x,k)=>`${pc(p[k],0)}×(${pc(x-E,2)})²`).join(" + ")} = ${nf(V*1e4,2)} (%²).<br>σ = √σ² = <b>${pc(sd,1)}</b>. Los desvíos se ponderan por probabilidad, no en partes iguales (eso daría ${pc(sdu,1)}).`},
+    exp:pre+`σ² = Σ prob × (r − E[r])² = ${r.map((x,k)=>`${pc(p[k],0)}×(${pc(x-E,2)})²`).join(" + ")} = ${nf(V*1e4,2)} (%²).<br>σ = √σ² = <b>${pc(sd,1)}</b>. Los desvíos se ponderan por probabilidad, no en partes iguales (eso daría ${pc(sdu,1)}).`},
    {q:`${dat} Con una tasa libre de riesgo de ${pc(rf,1)}, ¿cuál es el Sharpe ratio?`,...mc(sh,[E/sd,(E-rf)/V,(E-rf)/sdu],x=>nf(x,2)),num:{v:sh,tol:.011,unit:""},
-    exp:`E[r] = ${pc(E)}, σ = ${pc(sd)}. Sharpe = (E[r] − r<sub>f</sub>)/σ = (${pc(E)} − ${pc(rf,1)})/${pc(sd)} = <b>${nf(sh,2)}</b>: exceso de retorno por unidad de riesgo total.`}]});
+    exp:pre+`E[r] = ${pc(E)}, σ = ${pc(sd)}. Sharpe = (E[r] − r<sub>f</sub>)/σ = (${pc(E)} − ${pc(rf,1)})/${pc(sd)} = <b>${nf(sh,2)}</b>: exceso de retorno por unidad de riesgo total.`}]});
 def("beta",6,"CAPM","Beta",(o={})=>{
   const cv=o.cv??R(.001,.006,.0001),vm=o.vm??R(.001,.004,.0001),v=cv/vm;
   return[{q:`La covarianza entre el activo A y el mercado es ${pc(cv)} y la varianza del mercado es ${pc(vm)}. ¿Cuál es el beta de A?`,
@@ -238,6 +238,125 @@ def("var",5,"VaR","VaR paramétrico (complemento)",(o={})=>{
     ...mc(v,[c[1]*s*d/252*V,c[1]*s*V,c2*s*Math.sqrt(d/252)*V],x=>mon(x,0)),num:{v,tol:Math.max(1,v*2e-3),unit:"$"},
     exp:`σ del horizonte = ${pc(s,0)} × √(${d}/252) = ${pc(s*Math.sqrt(d/252),3)}. VaR = z × σ × valor = ${c[1]} × ${pc(s*Math.sqrt(d/252),3)} × ${mon(V,0)} = <b>${mon(v,0)}</b>.<br>Lectura: con ${pc(c[0],0)} de confianza no perdés más que eso en ${d} día${d>1?"s":""}; no dice cuánto perdés en el ${pc(1-c[0],0)} restante.`}]});
 
+
+/* ───────── Versión exigente: la misma pregunta con un detalle más (como pasó en el final de FOS) ───────── */
+const H={};
+const MDm=(D,y,m)=>D/(1+y/m);
+H.tnaTea=o=>{const a=P([[12,"mensual"],[2,"semestral"],[365,"diaria"]]),b=P(CAP.filter(c=>c[0]!==a[0]&&c[0]!==365)),j=R(.2,.6,.01),
+  v=b[0]*(Math.pow(1+j/a[0],a[0]/b[0])-1),tea=Math.pow(1+j/a[0],a[0])-1;
+  return[{q:`Un banco ofrece una TNA del ${pc(j,0)} con capitalización ${a[1]}. Otro te pide la tasa como TNA con capitalización ${b[1]}. ¿Qué TNA ${b[1]} es <b>equivalente</b>?`,
+   ...mc(v,[j,tea,b[0]*(Math.pow(1+j/a[0],b[0]/a[0])-1)],x=>pc(x)),num:pnum(v),
+   exp:`Paso intermedio: llevar todo a TEA. TEA = (1 + ${pc(j,0)}/${a[0]})<sup>${a[0]}</sup> − 1 = ${pc(tea)}.<br>Después despejar la TNA de la otra capitalización: ${b[0]} × [(1 + TEA)<sup>1/${b[0]}</sup> − 1] = <b>${pc(v)}</b>.<br>Las TNA no se comparan entre sí si capitalizan distinto.`}]};
+H.teaTna=o=>{const i=R(.2,.8,.01),d=P([30,45,60,90,120]),v=Math.pow(1+i,d/365)-1;
+  return[{q:`La TEA de una inversión es ${pc(i,0)}. ¿Qué rendimiento efectivo obtenés en un plazo de ${d} días (base 365)?`,
+   ...mc(v,[i*d/365,i*d/360,Math.pow(1+i,d/360)-1],x=>pc(x,3)),num:pnum(v,.005),
+   exp:`Una tasa <b>efectiva</b> se lleva a otro plazo componiendo, no proporcionalmente: (1 + ${pc(i,0)})<sup>${d}/365</sup> − 1 = <b>${pc(v,3)}</b>.<br>Proporcional (${pc(i*d/365,3)}) sobrestima: eso se hace con una tasa <i>nominal</i>.`}]};
+H.continua=o=>{const i=R(.05,.6,.01),C=P([100000,250000,1000000]),T=P([.5,1,2]),rc=Math.log(1+i),v=C*Math.exp(rc*T);
+  return[{q:`Un banco paga una TEA del ${pc(i,0)}. Otro ofrece <b>la misma</b> rentabilidad, pero expresada como tasa con capitalización continua. ¿Cuál es esa tasa continua?`,
+   ...mc(rc,[i,Math.exp(i)-1,12*(Math.pow(1+i,1/12)-1)],x=>pc(x)),num:pnum(rc),
+   exp:`e<sup>r</sup> = 1 + TEA ⇒ r = ln(1 + ${pc(i,0)}) = <b>${pc(rc)}</b>. Siempre menor que la TEA. (Con ${mon(C,0)} durante ${nf(T,1)} años tendrías ${mon(v)} en cualquiera de los dos.)`}]};
+H.unDia=o=>{const p=P([100,250,1000]),j=R(.2,.6,.05),fer=P([0,1]),d=3+fer,v=p*(1+j*d/365);
+  return[{q:`Hoy es viernes. Un activo vale ${mon(p,0)} y la TNA de caución es ${pc(j,0)}.${fer?" El lunes es feriado.":""} ¿Qué precio esperás para el próximo día hábil (arbitraje con la tasa)?`,
+   ...mc(v,[p*(1+j/365),p*(1+j*d/360),p*(1+j*(d-1)/365)],x=>mon(x)),num:{v,tol:.01,unit:"$"},
+   exp:`La caución que tomás el viernes vence el próximo hábil (${fer?"martes":"lunes"}): son <b>${d} días corridos</b> de interés. Precio = ${mon(p,0)} × (1 + ${pc(j,0)} × ${d}/365) = <b>${mon(v)}</b>.<br>Trampa: tomar un solo día.`}]};
+H.directo=o=>{const j=R(.25,.5,.01),d=P([30,60,90]),dir=j*d/360,tea=Math.pow(1+dir,365/d)-1;
+  return[{q:`Un plazo fijo a ${d} días paga una TNA del ${pc(j)} <b>base 360</b>, y lo renovás siempre igual. ¿Cuál es la TEA (año de 365 días)?`,
+   ...mc(tea,[Math.pow(1+j*d/365,365/d)-1,Math.pow(1+dir,360/d)-1,j],x=>pc(x)),num:pnum(tea),
+   exp:`Directo = ${pc(j)} × ${d}/<b>360</b> = ${pc(dir,3)}. El año sigue teniendo 365 días, así que renovás 365/${d} veces: TEA = (1 + ${pc(dir,3)})<sup>365/${d}</sup> − 1 = <b>${pc(tea)}</b>.<br>Dos detalles distintos: base de la tasa (360) y cantidad de renovaciones (365/${d}).`}]};
+H.bey=o=>{const b=R(.05,.5,.01),v=Math.pow(1+b/2,2)-1;
+  return[{q:`Un Treasury cotiza a una TIR de ${pc(b,0)} expresada como Bond Equivalent Yield. ¿Cuál es la TIR efectiva anual?`,
+   ...mc(v,[b,2*(Math.sqrt(1+b)-1),Math.exp(b)-1],x=>pc(x)),num:pnum(v),
+   exp:`La BEY es una TNA con capitalización semestral: TEA = (1 + ${pc(b,0)}/2)² − 1 = <b>${pc(v)}</b>. Es el camino inverso del ejercicio habitual.`}]};
+H.zeroIssue=o=>{const M=P([50,100,200]),n=P([1,2,3]),r=R(.05,.15,.005),f=P([.005,.01,.015]),p=100/Math.pow(1+r,n),N=M*1e6/(p*(1-f)),N0=M*1e6/p;
+  return[{q:`Necesitás recaudar <b>netos</b> US$ ${M} millones. Emitís bonos cupón cero a ${n} año${n>1?"s":""}, VN 100, que el mercado descuenta al ${pc(r,1)} anual. El colocador cobra una comisión de ${pc(f,1)} sobre lo recaudado. ¿Cuántos bonos tenés que vender?`,
+   ...mc(N,[N0,N0*(1+f),M*1e6/100/(1-f)],x=>nf(x,0)+" bonos"),num:{v:N,tol:Math.max(5,N*2e-4),unit:"bonos"},
+   exp:`Precio = 100/(1 + ${pc(r,1)})<sup>${n}</sup> = ${nf(p,4)}. Neto por bono = ${nf(p,4)} × (1 − ${pc(f,1)}) = ${nf(p*(1-f),4)}.<br>Bonos = ${nf(M*1e6,0)} / ${nf(p*(1-f),4)} = <b>${nf(N,0)}</b>. Sin la comisión serían ${nf(N0,0)}; multiplicar por (1 + f) da ${nf(N0*(1+f),0)}, que no alcanza.`}]};
+H.bond1y=o=>{const c=P([.06,.08,.1]),T=P([1,1.5,2]),y=R(.06,.16,.005),cf=c/2*100;let v=0,ve=0;
+  for(let t=.5;t<=T+1e-9;t+=.5){const f=cf+(Math.abs(t-T)<1e-9?100:0);v+=f/Math.pow(1+y/2,2*t);ve+=f/Math.pow(1+y,t)}
+  return[{q:`Querés valuar un bono a ${nf(T,1)} año${T>1?"s":""} con cupones semestrales de $${nf(cf,0)} y $100 al vencimiento. Un Treasury de igual plazo rinde ${pc(y,1)} <b>expresado como BEY</b> (TNA semestral). ¿Cuánto vale tu bono?`,
+   ...mc(v,[ve,(cf*2*T+100)/Math.pow(1+y,T),100*(1+c)/(1+y)],x=>mon(x)),num:{v,tol:.02,unit:"$"},
+   exp:`BEY ${pc(y,1)} ⇒ tasa semestral ${pc(y/2,2)}. Descontás cada flujo por semestres: Σ flujo/(1 + ${pc(y/2,2)})<sup>semestre</sup> = <b>${mon(v)}</b>.<br>Si usaras ${pc(y,1)} como efectiva anual daría ${mon(ve)}: el dato es el mismo, la convención cambia el precio.`}]};
+H.cleanDirty=o=>{const c=P([.05,.06,.08,.1]),R0=P([80,75,60,50]),fer=P([0,1]),lag=P([1,2]);
+  let last=new Date(Date.UTC(P([2025,2026]),Math.floor(Math.random()*12),1+Math.floor(Math.random()*28))),tr=addD(last,R(20,160));
+  while(tr.getUTCDay()!==5)tr=addD(tr,1);
+  let st=tr,h=0,fd2=null;while(h<lag){st=addD(st,1);const wd=st.getUTCDay();if(wd===0||wd===6)continue;if(fer&&!fd2){fd2=st;continue}h++}
+  const days=d360(last,st),acc=R0*c*days/360,dirty=R(R0*.95,R0*1.1,.5),v=dirty-acc,naive=addD(tr,lag),w1=dirty-R0*c*d360(last,naive)/360,w2=dirty-100*c*days/360,w3=dirty-R0*c*d360(last,tr)/360;
+  return[{q:`Bono amortizable: valor residual $${R0} cada 100 VN, cupón ${pc(c,0)} anual pagadero semestralmente sobre el residual, base 30/360. Último pago: ${fd(last)}. Concertás el <b>viernes</b> ${fd(tr)} con liquidación T+${lag}${fer?`; el ${DIA[fd2.getUTCDay()]} ${fd(fd2)} es <b>feriado</b>`:""}. Precio sucio: $${nf(dirty,2)}. ¿Precio limpio?`,
+   ...mc(v,[w1,w2,w3],x=>mon(x)),num:{v,tol:.011,unit:"$"},
+   exp:`T+${lag} cuenta días <b>hábiles</b>: saltás el fin de semana${fer?" y el feriado":""} ⇒ liquida el ${DIA[st.getUTCDay()]} ${fd(st)}. Días 30/360 desde ${fd(last)}: ${days}.<br>Corridos sobre el <b>residual</b>: ${R0} × ${pc(c,0)} × ${days}/360 = ${nf(acc,4)}. Clean = ${nf(dirty,2)} − ${nf(acc,4)} = <b>${mon(v)}</b>.<br>Sumar ${lag} día${lag>1?"s":""} corrido${lag>1?"s":""} da ${mon(w1)}; calcular sobre 100 da ${mon(w2)}.`}]};
+H.mdConv=o=>{const m=P([1,2]),y=R(.04,.14,.005),D=R(2,9,.05),MD=MDm(D,y,m),bp=P([25,50,75,100,-50,-100]),p=R(80,120,.5),C=R(20,90,.05),dy=bp/1e4,
+  d1=-MD*dy,d2=d1+.5*C*dy*dy,np=p*(1+d2),w1=-D*dy,s=bp>0?"sube":"baja";
+  const dat=`Un bono tiene duration <b>de Macaulay</b> ${nf(D,2)} años, TIR ${pc(y,1)} ${m===1?"efectiva anual":"(TNA con capitalización semestral)"}, convexidad ${nf(C,2)} y precio $${nf(p,2)}. La TIR ${s} ${Math.abs(bp)} pb.`,
+   pre=`Primero la modified: MD = D/(1 + y${m===2?"/2":""}) = ${nf(D,2)}/${nf(1+y/m,4)} = ${nf(MD,3)}.<br>`;
+  return[{q:`${dat} Usando solo la duration, ¿cambio porcentual del precio?`,...mc(d1,[w1,-MDm(D,y,1)*dy,-d1],x=>(x>0?"+":"")+pc(x)),num:pnum(d1),
+    exp:pre+`%ΔP ≈ −MD × Δy = −${nf(MD,3)} × ${nf(dy*100,2)}% = <b>${(d1>0?"+":"")+pc(d1)}</b>. Usar la Macaulay directamente da ${pc(w1)}.`},
+   {q:`${dat} Usando duration y convexidad, ¿nuevo precio?`,...mc(np,[p*(1+w1+.5*C*dy*dy),p*(1+d1),p*(1+d1+C*dy*dy)],x=>mon(x)),num:{v:np,tol:.011,unit:"$"},
+    exp:pre+`%ΔP ≈ ${pc(d1,3)} + ½ × ${nf(C,2)} × (${nf(dy,4)})² = ${pc(d2,3)} ⇒ <b>${mon(np)}</b>.`}]};
+H.dv01=o=>{const p=R(60,120,.5),y=R(.04,.14,.005),D=R(1,9,.05),MD=MDm(D,y,1),VN=P([100000,500000,1000000]),R0=P([80,75,60,50]),v=MD*p/100*VN*R0/100*1e-4;
+  return[{q:`Tenés VN ${nf(VN,0)} de un bono que ya amortizó: valor residual $${R0} cada 100 VN. Cotiza a $${nf(p,2)} cada 100 de <b>valor residual</b>. Duration de Macaulay ${nf(D,2)}, TIR efectiva ${pc(y,1)}. ¿DV01 de la posición?`,
+   ...mc(v,[D*p/100*VN*R0/100*1e-4,MD*p/100*VN*1e-4,MD*p*VN*R0/100*1e-4],x=>mon(x)),num:{v,tol:Math.max(.01,v*1e-3),unit:"$"},
+   exp:`Dos detalles: (1) MD = ${nf(D,2)}/(1 + ${pc(y,1)}) = ${nf(MD,3)}; (2) valor de mercado = VN × residual × precio = ${nf(VN,0)} × ${R0/100} × ${nf(p/100,4)} = ${mon(VN*R0/100*p/100)}.<br>DV01 = ${nf(MD,3)} × ${mon(VN*R0/100*p/100)} × 0,0001 = <b>${mon(v)}</b>.`}]};
+H.dv01Hedge=o=>{const pa=R(100,500,.1),pb=R(100,300,.1),y1=R(.02,.12,.005),y2=R(.03,.14,.005),Da=R(.2,.8,.01),Db=R(.8,2,.01),ma=MDm(Da,y1,1),mb=MDm(Db,y2,1),
+  va=P([500000,1000000]),ya=P([50,75,100]),yb=P([125,150,200]),N=ma*pa*va*ya/(mb*pb*yb),Nw=Da*pa*va*ya/(Db*pb*yb);
+  return[{q:`Estás largo VN ${nf(va,0)} del bono A (precio $${nf(pa,1)} c/100 VN, duration <b>Macaulay</b> ${nf(Da,2)}, TIR ${pc(y1,1)}). Esperás que su TIR baje ${ya} pb y la de B (precio $${nf(pb,1)}, Macaulay ${nf(Db,2)}, TIR ${pc(y2,1)}) baje ${yb} pb. ¿Qué posición tomás en B para inmunizar?`,
+   ...mc("Vender "+nf(N,0)+" VN",["Vender "+nf(Nw,0)+" VN","Comprar "+nf(N,0)+" VN","Vender "+nf(ma*pa*va/(mb*pb),0)+" VN"],x=>x),num:{v:N,tol:Math.max(10,N*2e-3),unit:"VN"},
+   exp:`MD<sub>A</sub> = ${nf(Da,2)}/${nf(1+y1,3)} = ${nf(ma,4)}; MD<sub>B</sub> = ${nf(Db,2)}/${nf(1+y2,3)} = ${nf(mb,4)}.<br>VN<sub>B</sub> = MD<sub>A</sub>·P<sub>A</sub>·VN<sub>A</sub>·Δy<sub>A</sub> / (MD<sub>B</sub>·P<sub>B</sub>·Δy<sub>B</sub>) = <b>${nf(N,0)}</b> vendidos. Con las Macaulay sin convertir: ${nf(Nw,0)}.`}]};
+H.paridad=o=>{const R0=P([100,75,50]),c=P([.04,.05,.07,.09]),days=R(15,170),acc=R0*c*days/360,cl=R(R0*.6,R0*1.08,.25),VT=R0+acc,v=(cl+acc)/VT;
+  return[{q:`Bono con valor residual $${R0} cada 100 VN, cupón ${pc(c,0)} anual sobre el residual, ${days} días (30/360) desde el último pago. Cotiza <b>limpio</b> a $${nf(cl,2)}. ¿Cuál es su paridad?`,
+   ...mc(v,[cl/VT,cl/R0,(cl+acc)/100],x=>pc(x)),num:pnum(v,.05),
+   exp:`Corridos = ${R0} × ${pc(c,0)} × ${days}/360 = ${nf(acc,3)}. Sucio = ${nf(cl,2)} + ${nf(acc,3)} = ${nf(cl+acc,3)}. Valor técnico = ${nf(VT,3)}.<br>Paridad = sucio / VT = <b>${pc(v)}</b>. (Equivale a limpio/residual = ${pc(cl/R0)} solo si no hubiera corridos.)`}]};
+H.cer=o=>{const c0=R(200,400,.01),k=R(1.3,4,.01),c1=+(c0*k).toFixed(2),cup=P([.01,.02,.04]),days=R(20,160),R0=P([75,50,25]),adj=R0*c1/c0,acc=adj*cup*days/360,v=adj+acc;
+  return[{q:`Un bono CER (CER de emisión ${nf(c0,2)}) ya amortizó: le queda un residual de ${R0}% del VN. Paga cupón real ${pc(cup,0)} anual (30/360) sobre el residual ajustado. CER aplicable hoy ${nf(c1,2)}; ${days} días desde el último cupón. ¿Valor técnico cada 100 VN original?`,
+   ...mc(v,[100*c1/c0*(1+cup*days/360),adj,R0*(1+cup*days/360)],x=>nf(x,2)),num:{v,tol:.02,unit:""},
+   exp:`Residual ajustado = ${R0} × ${nf(c1,2)}/${nf(c0,2)} = ${nf(adj,3)}. Corridos = ${nf(adj,3)} × ${pc(cup,0)} × ${days}/360 = ${nf(acc,3)}.<br>VT = <b>${nf(v,2)}</b>. Olvidarse de la amortización da ${nf(100*c1/c0*(1+cup*days/360),2)}.`}]};
+H.fwdCont=o=>{const t1=P([90,180]),t2=2*t1,e1=R(.04,.4,.005),e2=+(e1+R(-.02,.04,.0025)).toFixed(4),r1=Math.log(1+e1),r2=Math.log(1+e2),F=(r2*t2-r1*t1)/(t2-t1),Fw=(e2*t2-e1*t1)/(t2-t1);
+  return[{q:`Las tasas a ${t1} y ${t2} días son ${pc(e1,2)} y ${pc(e2,2)}, expresadas como <b>TEA</b>. ¿Cuál es la forward entre el día ${t1} y el ${t2}, expresada como tasa continua?`,
+   ...mc(F,[Fw,Math.exp(F)-1,(r1+r2)/2],x=>pc(x)),num:pnum(F),
+   exp:`Primero a continuas: r = ln(1 + TEA) ⇒ ${pc(r1)} y ${pc(r2)}.<br>F = (${pc(r2)}×${t2} − ${pc(r1)}×${t1})/${t2-t1} = <b>${pc(F)}</b> (como TEA: ${pc(Math.exp(F)-1)}). Aplicar la fórmula continua a las TEA da ${pc(Fw)}.`}]};
+H.defaultProb=o=>{const T=P([2,3,5]),rf=R(.01,.05,.005),REC=P([.2,.3,.4]),h=R(.02,.12,.005),pi=1-Math.pow(1-h,T),p=((1-pi)+pi*REC)*100/Math.pow(1+rf,T),tir=Math.pow(100/p,1/T)-1;
+  return[{q:`Un cupón cero a ${T} años vale $${nf(p,2)} (VN 100, TIR ${pc(tir)}). Tasa libre ${pc(rf,1)}, recupero ${pc(REC,0)}. Con neutralidad al riesgo y probabilidad de default <b>constante cada año</b>, ¿cuál es la probabilidad <b>anual</b> de default?`,
+   ...mc(h,[pi,pi/T,(tir-rf)/(1-REC)],x=>pc(x)),num:pnum(h,.05),
+   exp:`Acumulada: ${nf(p,2)} × (1 + ${pc(rf,1)})<sup>${T}</sup> = 100 − π(100 − ${nf(REC*100,0)}) ⇒ π = ${pc(pi)}.<br>Sobrevivir ${T} años: (1 − h)<sup>${T}</sup> = 1 − π ⇒ h = 1 − (1 − ${pc(pi)})<sup>1/${T}</sup> = <b>${pc(h)}</b>. Dividir por ${T} (${pc(pi/T)}) es la aproximación lineal.`}]};
+H.roe=o=>{const a=R(.08,.25,.01),i=R(.03,.12,.005),da=P([.2,.25,.4,.5,.6]),L=da/(1-da),t=o.t??P([0,.25,.35]),v=(a+L*(a-i))*(1-t),w=(a+da*(a-i))*(1-t);
+  return[{q:`Una empresa tiene ROA ${pc(a,0)}, paga ${pc(i,1)} sobre su deuda y su deuda representa el ${pc(da,0)} de los <b>activos</b>.${t?` Impuestos: ${pc(t,0)}.`:" Ignorá impuestos."} ¿Cuál es el ROE?`,
+   ...mc(v,[w,a*(1-t),(a+(1/da)*(a-i))*(1-t)],x=>pc(x,1)),num:pnum(v,.06),
+   exp:`La fórmula usa D/E, no D/A: D/E = ${pc(da,0)}/(1 − ${pc(da,0)}) = ${nf(L,3)}.<br>ROE = [${pc(a,0)} + ${nf(L,3)} × (${pc(a,0)} − ${pc(i,1)})] × (1 − ${pc(t,0)}) = <b>${pc(v,1)}</b>. Con D/A directo daría ${pc(w,1)}.`}]};
+H.gordon=o=>{let rf,b,mrp,ke,roe,pay,g,eps;do{rf=R(.02,.05,.005);b=R(.6,1.4,.05);mrp=R(.04,.07,.005);ke=rf+b*mrp;roe=R(.08,.2,.01);pay=P([.4,.5,.6,.7]);g=roe*(1-pay);eps=R(2,8,.1)}while(ke-g<.02);
+  const D=eps*pay,v=D*(1+g)/(ke-g);
+  return[{q:`Una acción acaba de ganar $${nf(eps,2)} por acción y reparte el ${pc(pay,0)} como dividendo. ROE estable ${pc(roe,0)}. Tasa libre ${pc(rf,1)}, beta ${nf(b,2)}, prima de mercado ${pc(mrp,1)}. ¿Valor por Gordon?`,
+   ...mc(v,[D/(ke-g),eps*(1+g)/(ke-g),D*(1+roe*pay)/(ke-roe*pay)],x=>mon(x)),num:{v,tol:.02,unit:"$"},
+   exp:`k<sub>e</sub> (CAPM) = ${pc(rf,1)} + ${nf(b,2)} × ${pc(mrp,1)} = ${pc(ke)}. g = ROE × retención = ${pc(roe,0)} × ${pc(1-pay,0)} = ${pc(g)}. D<sub>0</sub> = ${nf(eps,2)} × ${pc(pay,0)} = ${nf(D,3)}.<br>P = ${nf(D,3)} × (1 + ${pc(g)}) / (${pc(ke)} − ${pc(g)}) = <b>${mon(v)}</b>. Errores: usar D<sub>0</sub>, descontar las ganancias en vez del dividendo, o g = ROE × payout.`}]};
+H.scen=o=>{const p=P(SC),P0=P([50,80,100,120,150,200]),Dv=P([0,1,2,3]);let rb,rg,rm,rf,E;
+  do{rb=R(.05,.18,.01);rg=+(rb+R(.03,.15,.01)).toFixed(2);rm=R(-.2,0,.01);rf=R(.01,.05,.005);E=p[0]*rb+p[1]*rg+p[2]*rm}while(E-rf<.02);
+  const px=r=>nf(+(P0*(1+r)-Dv).toFixed(2),2);
+  return G.scen.make({p,rb,rg,rm,rf,dat:`La acción A vale hoy $${P0}. En un año${Dv?` paga un dividendo de $${Dv} y`:""} su precio será: escenario base (prob. ${pc(p[0],0)}) $${px(rb)}, bueno (${pc(p[1],0)}) $${px(rg)}, malo (${pc(p[2],0)}) $${px(rm)}.`,
+    pre:`Primero los retornos: r = (P<sub>1</sub>${Dv?" + D":""} − P<sub>0</sub>)/P<sub>0</sub> ⇒ ${pc(rb,0)}, ${pc(rg,0)} y ${pc(rm,0)}${Dv?" (el dividendo es parte del retorno)":""}.<br>`})};
+H.port2=o=>{const w=R(.2,.8,.1),s1=R(.1,.3,.01),s2=R(.15,.45,.01),rho=R(-.5,.9,.05),cv=+(rho*s1*s2).toFixed(4),w2=1-w,v=Math.sqrt(w*w*s1*s1+w2*w2*s2*s2+2*w*w2*cv);
+  return[{q:`Cartera: ${pc(w,0)} en A (σ ${pc(s1,0)}) y ${pc(w2,0)} en B (σ ${pc(s2,0)}). La <b>covarianza</b> entre A y B es ${nf(cv,4)}. ¿Volatilidad de la cartera?`,
+   ...mc(v,[Math.sqrt(Math.max(0,w*w*s1*s1+w2*w2*s2*s2+2*w*w2*cv*s1*s2)),w*s1+w2*s2,Math.sqrt(w*w*s1*s1+w2*w2*s2*s2+w*w2*cv)],x=>pc(x)),num:pnum(v,.03),
+   exp:`Con la covarianza no multiplicás por los desvíos: σ<sub>p</sub>² = w²σ<sub>A</sub>² + (1−w)²σ<sub>B</sub>² + 2w(1−w)·Cov = ${nf(v*v,5)} ⇒ σ<sub>p</sub> = <b>${pc(v)}</b>.<br>(ρ implícito = ${nf(cv/(s1*s2),2)}.) Tratar la covarianza como si fuera ρ es el error típico.`}]};
+H.var=o=>{const V=P([1e6,5e6,1e7]);let r=[];for(let k=0;k<20;k++)r.push(R(-.04,.035,.001));r[Math.floor(Math.random()*20)]=R(-.07,-.045,.001);
+  const s=r.slice().sort((a,b)=>a-b),q=s[0]+.95*(s[1]-s[0]),v=-q*V;
+  return[{q:`Estas son las últimas 20 variaciones diarias de una cartera de ${mon(V,0)}: ${r.map(x=>pc(x,1)).join("; ")}. ¿VaR histórico diario al 95%, con el percentil de Excel (PERCENTIL.INC, interpola)?`,
+   ...mc(v,[-s[0]*V,-s[1]*V,-(s[0]+s[1])/2*V],x=>mon(x,0)),num:{v,tol:Math.max(1,v*3e-3),unit:"$",alt:[-s[0]*V,-s[1]*V]},
+   exp:`Ordenás de menor a mayor: ${s.slice(0,3).map(x=>pc(x,1)).join(", ")}… PERCENTIL.INC ubica el 5% en la posición (n − 1)·0,05 + 1 = 1,95: entre la peor (${pc(s[0],1)}) y la segunda (${pc(s[1],1)}).<br>Percentil = ${pc(s[0],1)} + 0,95 × (${pc(s[1],1)} − ${pc(s[0],1)}) = ${pc(q,3)} ⇒ VaR = <b>${mon(v,0)}</b>.<br>Con 20 datos la convención pesa: la peor da ${mon(-s[0]*V,0)} y la segunda ${mon(-s[1]*V,0)}. Si el enunciado no la aclara, explicá cuál usás.`}]};
+H.beta=o=>{const rho=R(.3,.9,.05),si=R(.2,.5,.01),sm=R(.12,.25,.01),v=rho*si/sm;
+  return[{q:`La correlación entre la acción A y el mercado es ${nf(rho,2)}; la volatilidad de A es ${pc(si,0)} y la del mercado ${pc(sm,0)}. ¿Beta de A?`,
+   ...mc(v,[rho,rho*sm/si,si/sm],x=>nf(x,2)),num:{v,tol:.011,unit:""},
+   exp:`Cov = ρ·σ<sub>A</sub>·σ<sub>M</sub> ⇒ β = Cov/σ<sub>M</sub>² = ρ·σ<sub>A</sub>/σ<sub>M</sub> = ${nf(rho,2)} × ${pc(si,0)}/${pc(sm,0)} = <b>${nf(v,2)}</b>. La correlación sola no es beta.`}]};
+H.capm=o=>{const rf=R(.02,.05,.0025),mrp=R(.04,.07,.0025),w=R(.2,.8,.1),b1=R(.4,1,.05),b2=R(1.1,1.8,.05),bp=w*b1+(1-w)*b2,v=rf+bp*mrp;
+  return[{q:`Tu cartera tiene ${pc(w,0)} en una acción con beta ${nf(b1,2)} y el resto en otra con beta ${nf(b2,2)}. Tasa libre ${pc(rf)} y <b>prima de mercado</b> ${pc(mrp)}. ¿Retorno requerido de la cartera?`,
+   ...mc(v,[rf+bp*(mrp-rf),rf+(b1+b2)/2*mrp,bp*mrp],x=>pc(x)),num:pnum(v),
+   exp:`β<sub>p</sub> = ${pc(w,0)} × ${nf(b1,2)} + ${pc(1-w,0)} × ${nf(b2,2)} = ${nf(bp,3)}. El dato ya es la <i>prima</i> (E[r<sub>M</sub>] − r<sub>f</sub>): no restes r<sub>f</sub> otra vez.<br>E[r] = ${pc(rf)} + ${nf(bp,3)} × ${pc(mrp)} = <b>${pc(v)}</b>.`}]};
+H.cal=o=>{const rf=R(.02,.04,.005),rb=+(rf+R(.01,.03,.005)).toFixed(3),E=R(.08,.14,.005),s=R(.1,.25,.01),w=R(1.2,1.6,.1),v=w*E+(1-w)*rb;
+  return[{q:`Ponés ${pc(w,0)} de tu capital en un portafolio riesgoso (E[r] ${pc(E,1)}, σ ${pc(s,0)}). Prestar te rinde ${pc(rf,1)}, pero <b>endeudarte cuesta ${pc(rb,1)}</b>. ¿Retorno esperado de tu cartera?`,
+   ...mc(v,[w*E+(1-w)*rf,w*E,E],x=>pc(x,2)),num:pnum(v,.03),
+   exp:`Con w &gt; 1 te financiás: el ${pc(w-1,0)} prestado cuesta ${pc(rb,1)}, no ${pc(rf,1)}.<br>E[r] = ${pc(w,0)} × ${pc(E,1)} − ${pc(w-1,0)} × ${pc(rb,1)} = <b>${pc(v,2)}</b>. Por eso la CAL se quiebra en el ORP: a la derecha tiene menos pendiente.`}]};
+H.annual=o=>{let m,rf;do{m=R(.0002,.0008,.00005);rf=R(.02,.05,.005)}while(m*252-rf<.02);const sd=R(.008,.02,.0005),Ea=m*252,Sa=sd*Math.sqrt(252),v=(Ea-rf)/Sa;
+  return[{q:`Con log-retornos <b>diarios</b>, la media es ${pc(m,3)} y el desvío ${pc(sd,2)}. Tasa libre anual ${pc(rf,1)}. ¿Sharpe <b>anual</b>?`,
+   ...mc(v,[(Ea-rf)/(sd*252),(m-rf)/sd,Ea/Sa],x=>nf(x,2)),num:{v,tol:.011,unit:""},
+   exp:`Anualizás cada parte: media × 252 = ${pc(Ea,2)}; desvío × √252 = ${pc(Sa,2)}.<br>Sharpe = (${pc(Ea,2)} − ${pc(rf,1)})/${pc(Sa,2)} = <b>${nf(v,2)}</b>. No mezclés la r<sub>f</sub> anual con datos diarios.`}]};
+
 /* ───────── Parte B: ejercicios de desarrollo (formato del final, 15 puntos cada uno) ───────── */
 function parteB1(o={}){
   const A={n:"T"+P(["5","2","3"])+"X"+P(["4","5","6"]),p:o.pa??R(150,500,.1),y:o.ya0??R(-.02,.05,.001),md:o.ma??R(.2,.5,.01)},
@@ -246,7 +365,7 @@ function parteB1(o={}){
     ra=o.ra??P([25,50,75,100]),rb=o.rb??P([75,100,150,200,250]),pl=A.md*A.p/100*VA*ra/1e4-B.md*B.p/100*N*rb/1e4;
   const fa=x=>(x<0?"−":"+")+mon(Math.abs(x),0);
   return{t:"Ejercicio 1 · Bonos CER, curva y DV01",
-    intro:`Dos bonos ajustables por CER: <b>${A.n}</b> (corto) precio $${nf(A.p,1)} c/100 VN, TIR real ${pc(A.y,1)}, modified duration ${nf(A.md,2)}; <b>${B.n}</b> (largo) precio $${nf(B.p,1)}, TIR real ${pc(B.y,1)}, MD ${nf(B.md,2)}.`,
+    intro:o.lv===2?`Dos bonos ajustables por CER: <b>${A.n}</b> (corto) precio $${nf(A.p,1)} c/100 VN, TIR real ${pc(A.y,1)}, duration <b>de Macaulay</b> ${nf(A.md*(1+A.y),3)}; <b>${B.n}</b> (largo) precio $${nf(B.p,1)}, TIR real ${pc(B.y,1)}, Macaulay ${nf(B.md*(1+B.y),3)}. (TIR efectivas anuales.)`:`Dos bonos ajustables por CER: <b>${A.n}</b> (corto) precio $${nf(A.p,1)} c/100 VN, TIR real ${pc(A.y,1)}, modified duration ${nf(A.md,2)}; <b>${B.n}</b> (largo) precio $${nf(B.p,1)}, TIR real ${pc(B.y,1)}, MD ${nf(B.md,2)}.`,
     parts:[
      {q:"a) Mirando las TIR, ¿qué te dicen sobre la cobertura contra la inflación?",type:"mc",...(()=>{const ok=A.y>0?"Con TIR real positiva, mantenidos al vencimiento le ganan a la inflación medida por CER, pero la cobertura no es plena: el CER ajusta con rezago y es un índice general":"El corto tiene TIR real negativa: aun ajustando por CER, rinde menos que la inflación medida si se mantiene al vencimiento";
         return mc(ok,["Cubren plenamente cualquier escenario porque el capital se ajusta todos los días por la inflación del mes","No cubren: una TIR positiva significa que la inflación supera el rendimiento","Solo el bono largo cubre, porque el corto vence antes de que se publique la inflación"],x=>x)})(),
@@ -255,7 +374,7 @@ function parteB1(o={}){
       ...mc("Se achica: bull flattener",["Se amplía: bull steepener","Se achica: bear flattener","Se amplía: bear steepener"],x=>x),
       exp:`Bajan las TIR (bull) y bajan más las largas: el spread largo − corto se <b>achica</b> → la curva se aplana: <b>bull flattener</b>. Estrategia asociada: comprar el tramo largo.`},
      {q:`c) Estás largo VN ${nf(VA,0)} de ${A.n} y querés inmunizar ante una baja de ${da} pb en su TIR y de ${db} pb en la de ${B.n}. ¿Cuántos VN de ${B.n} vendés?`,type:"num",v:N,tol:Math.max(50,N*.003),unit:"VN",
-      exp:`Igualás DV01 × movimiento: ${nf(A.md,2)} × ${nf(A.p/100,3)} × ${nf(VA,0)} × ${da} pb = ${nf(B.md,2)} × ${nf(B.p/100,3)} × VN × ${db} pb.<br>Ganancia esperada en el largo: ${mon(A.md*A.p/100*VA*da/1e4,2)}. VN<sub>${B.n}</sub> = <b>${nf(N,0)}</b> vendidos.`},
+      exp:(o.lv===2?`Primero la modified: MD = Macaulay/(1 + TIR) ⇒ ${A.n}: ${nf(A.md*(1+A.y),3)}/${nf(1+A.y,3)} = ${nf(A.md,2)}; ${B.n}: ${nf(B.md*(1+B.y),3)}/${nf(1+B.y,3)} = ${nf(B.md,2)}.<br>`:"")+`Igualás DV01 × movimiento: ${nf(A.md,2)} × ${nf(A.p/100,3)} × ${nf(VA,0)} × ${da} pb = ${nf(B.md,2)} × ${nf(B.p/100,3)} × VN × ${db} pb.<br>Ganancia esperada en el largo: ${mon(A.md*A.p/100*VA*da/1e4,2)}. VN<sub>${B.n}</sub> = <b>${nf(N,0)}</b> vendidos.`},
      {q:`d) Después del dato, la TIR de ${A.n} bajó ${ra} pb y la de ${B.n} ${rb} pb. ¿Resultado neto de la cartera, en $? (positivo = ganancia)`,type:"num",v:pl,tol:Math.max(5,Math.abs(pl)*.01),unit:"$",
       exp:`Largo ${A.n}: +${nf(A.md,2)} × ${mon(A.p/100*VA,0)} × ${ra/100}% = ${fa(A.md*A.p/100*VA*ra/1e4)}.<br>Corto ${B.n}: −${nf(B.md,2)} × ${mon(B.p/100*N,0)} × ${rb/100}% = ${fa(-B.md*B.p/100*N*rb/1e4)}.<br>Neto = <b>${fa(pl)}</b>. ${Math.abs(pl)<1?"Neutral.":pl>0?"La cobertura sobró: el largo ganó más de lo que perdió el corto.":"El corto perdió más de lo que ganó el largo: el tramo largo bajó más de lo previsto (la cobertura era de más)."}`}]}}
 function parteB2(o={}){
@@ -276,6 +395,7 @@ function parteB2(o={}){
       ...mc(exr<k.f1224?"Comprar el de 2 años y vender el de 1 año":"Vender el de 2 años y comprar el de 1 año",[exr<k.f1224?"Vender el de 2 años y comprar el de 1 año":"Comprar el de 2 años y vender el de 1 año","Comprar ambos en igual monto","No hacer nada: la curva ya refleja tu expectativa"],x=>x),
       exp:`Tu tasa esperada (${pc(exr)}) ${exr<k.f1224?"es menor":"es mayor"} que la forward (${pc(k.f1224)}). ${exr<k.f1224?"Si la tasa termina más baja, el bono a 2 años se valoriza más que lo que descuenta el mercado: <b>long 2 años, short 1 año</b>.":"Si la tasa termina más alta, el bono a 2 años pierde: <b>short 2 años, long 1 año</b> (y renovás a la tasa más alta)."}`}]}}
 return{G,mc,nf,pc,mon,P,R,sh,parteB1,parteB2,d360,
-  list:()=>Object.values(G),make:(id,o)=>G[id].make(o||{}).map(x=>Object.assign({gen:id,mod:G[id].mod,topic:G[id].topic},x))};
+  list:()=>Object.values(G),hasHard:id=>!!H[id],
+  make:(id,o)=>{o=o||{};const hd=o.lv===2&&H[id];return(hd?H[id](o):G[id].make(o)).map(x=>Object.assign({gen:id,mod:G[id].mod,topic:G[id].topic,hard:!!hd},x))}};
 })();
 if(typeof module!=="undefined")module.exports=IMC_G;
