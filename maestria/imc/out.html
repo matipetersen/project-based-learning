@@ -1,0 +1,832 @@
+<title>IMC · Recursada</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: marcador arriba (nivel, XP, racha, meta), cuatro pestañas (Aprender, Practicar, Simulacro, Progreso), una columna de contenido. */
+:root{--bg:#f3f5f4;--card:#fff;--fg:#17201d;--mu:#5b6763;--ln:#d6dcda;--ac:#0f7a64;--acs:#e1f1ec;--ok:#1f7a4a;--oks:#e3f2e9;--bad:#a8402b;--bads:#f8e6e1;--warn:#8a5a00;--warns:#fbf0d9;--arm:#0f7a64;
+ --mono:ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101413;--card:#181e1c;--fg:#e6ecea;--mu:#9aa8a3;--ln:#2c3532;--ac:#4cc2a4;--acs:#16302a;--ok:#62c98f;--oks:#16301f;--bad:#ec8f79;--bads:#38201a;--warn:#e3b35a;--warns:#33280f;--arm:#4cc2a4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101413;--card:#181e1c;--fg:#e6ecea;--mu:#9aa8a3;--ln:#2c3532;--ac:#4cc2a4;--acs:#16302a;--ok:#62c98f;--oks:#16301f;--bad:#ec8f79;--bads:#38201a;--warn:#e3b35a;--warns:#33280f;--arm:#4cc2a4;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right)) 96px max(16px,env(safe-area-inset-left))}
+h1{font-size:24px;line-height:1.15;margin:0}h2{font-size:19px;margin:0 0 6px}h3{font-size:16px;margin:0 0 4px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 10px}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.stat b{display:block;font-size:20px;line-height:1.1}.stat small{color:var(--mu);font-size:12px}
+.meter{height:6px;border-radius:3px;background:var(--ln);overflow:hidden;margin-top:4px;min-width:90px}.meter i{display:block;height:100%;background:var(--ac)}
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:4px;position:sticky;top:0;z-index:5;margin-bottom:12px}
+nav.tabs button{font:inherit;font-size:14px;font-weight:600;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--mu);cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--ac);color:var(--card)}
+button{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--fg);font-weight:600;cursor:pointer;text-align:center}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--card)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.opt:focus-visible,nav.tabs button:focus-visible,.chip:focus-visible,.les:focus-visible,.cell:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:12px}
+.mu{color:var(--mu)}.sm{font-size:14px}.xs{font-size:12px}
+.chip{min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid var(--ln);background:var(--card);cursor:pointer;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--acs);border-color:var(--ac);color:var(--fg);font-weight:600}
+select{font:inherit;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--fg);max-width:100%}
+.q{font-size:17px;margin:4px 0 12px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--acs);color:var(--fg);margin-right:6px}
+.tag.ex{background:var(--warns)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{-webkit-tap-highlight-color:transparent;display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--card);cursor:pointer;font-size:15px;line-height:1.4}
+.opt .L{font-weight:700;font-family:var(--mono);color:var(--mu);flex:none;width:1.2em}
+.opt.sel{border-color:var(--ac);background:var(--acs)}
+.opt.arm{border-color:var(--arm);box-shadow:0 0 0 2px var(--arm) inset}
+.opt.arm::after{content:"Tocá de nuevo para confirmar";margin-left:auto;font-size:12px;color:var(--arm);font-weight:600;align-self:center;white-space:nowrap}
+.opt.good{border-color:var(--ok);background:var(--oks)}.opt.wrong{border-color:var(--bad);background:var(--bads)}
+.opt:disabled{cursor:default;opacity:1}
+.fb{margin-top:12px;padding:12px;border-radius:10px;font-size:15px}
+.fb.ok{background:var(--oks)}.fb.no{background:var(--bads)}
+.nota{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--warns);font-size:14px}
+.conf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:14px}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.num input{font:inherit;font-size:17px;min-height:44px;width:12em;max-width:100%;padding:6px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--fg);font-variant-numeric:tabular-nums}
+.les{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;margin-top:6px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);cursor:pointer;text-align:left;font-size:15px}
+.les .st{font-size:12px;color:var(--mu);white-space:nowrap;font-variant-numeric:tabular-nums}
+.les .st.done{color:var(--ok);font-weight:600}
+.lesson p,.lesson li{font-size:16px}.lesson ul{padding-left:20px}
+.lesson .f{font-family:var(--mono);font-size:14px;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px;margin:10px 0;overflow-x:auto}
+.lesson .key{border-left:4px solid var(--ac);padding:6px 10px;background:var(--acs);border-radius:0 8px 8px 0}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar .meter{margin:0}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0}
+.cell{min-height:34px;border-radius:6px;border:1px solid var(--ln);background:var(--card);font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}
+.cell.ans{background:var(--acs);border-color:var(--ac)}.cell.cur{outline:2px solid var(--fg)}.cell.blank{background:var(--bg);color:var(--mu)}
+.cell.good{background:var(--oks);border-color:var(--ok)}.cell.wrong{background:var(--bads);border-color:var(--bad)}
+.score{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+#sync{font-size:12px;color:var(--mu);margin:6px 0 0}#sync.warn{color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;max-width:90vw;text-align:center}
+.part{border-top:1px solid var(--ln);padding-top:12px;margin-top:12px}
+.datos{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:15px}
+[hidden]{display:none!important}
+@media (max-width:480px){.grid{grid-template-columns:repeat(5,1fr)}.bar{grid-template-columns:minmax(0,1fr) 80px 44px}.opt.arm::after{content:"Tocá de nuevo"}}
+</style>
+<div class="wrap">
+<header class="top"><div><div class="eyebrow">Instrumentos de Mercado de Capitales · Recursada</div><h1>IMC desde cero</h1></div>
+<div class="stats" aria-live="polite"><div class="stat"><b id="s-lvl">1</b><small>nivel</small></div><div class="stat"><b id="s-xp">0</b><small>XP</small></div><div class="stat"><b id="s-streak">0</b><small>días seguidos</small></div><div class="stat"><b id="s-day">0/150</b><small>meta de hoy</small><div class="meter"><i id="s-dm" style="width:0"></i></div></div></div></header>
+<nav class="tabs" role="tablist" aria-label="Secciones">
+<button role="tab" id="t-learn" aria-selected="true" aria-controls="v-learn">Aprender</button><button role="tab" id="t-play" aria-selected="false" aria-controls="v-play">Practicar</button><button role="tab" id="t-exam" aria-selected="false" aria-controls="v-exam">Simulacro</button><button role="tab" id="t-prog" aria-selected="false" aria-controls="v-prog">Progreso</button></nav>
+<main>
+<section id="v-learn" role="tabpanel" aria-labelledby="t-learn"></section>
+<section id="v-play" role="tabpanel" aria-labelledby="t-play" hidden>
+ <div class="card"><div class="row"><label class="sm" for="f-mod">Módulo</label><select id="f-mod"></select></div>
+ <div class="row" style="margin-top:8px" role="group" aria-label="Tipo de pregunta"><button class="chip" data-k="mix" aria-pressed="true">Mezcla</button><button class="chip" data-k="teo" aria-pressed="false">Teoría</button><button class="chip" data-k="calc" aria-pressed="false">Cálculos</button><button class="chip" data-k="err" aria-pressed="false">Repasar errores</button><button class="chip" data-k="exam" aria-pressed="false">Solo del final</button></div>
+ <label class="row sm" style="margin-top:8px"><input type="checkbox" id="f-num"> Responder los cálculos escribiendo el número</label></div>
+ <div class="card" id="play-card"></div></section>
+<section id="v-exam" role="tabpanel" aria-labelledby="t-exam" hidden></section>
+<section id="v-prog" role="tabpanel" aria-labelledby="t-prog" hidden></section>
+</main>
+<p id="sync">Conectando…</p>
+</div>
+<div id="toast" role="status" hidden></div>
+<script>
+/* IMC · contenido propio: módulos, lecciones y banco de preguntas conceptuales.
+   Las preguntas marcadas con ex:n reproducen el concepto de la pregunta n del final del 04/09/2024 (redactadas de nuevo).
+   cat: índice de la opción que marcó la clave oficial cuando difiere de la correcta (se muestra como advertencia). */
+const IMC_MODS=[
+ {n:1,t:"Mercados y macrofinance",c:"Qué es el mercado de capitales, cómo se regula y cómo leer la economía en los precios."},
+ {n:2,t:"Operatoria, instrumentos y cálculo",c:"Primario y secundario, inversores, cómo se opera, long/short, cripto y tasas."},
+ {n:3,t:"Renta fija",c:"Bonos: términos, precio y TIR, duration, DV01, convexidad, curva, forwards y default."},
+ {n:4,t:"Acciones",c:"Derechos, apalancamiento, valuación por flujos y múltiplos, estilos y análisis técnico."},
+ {n:5,t:"Portafolios",c:"Riesgo y retorno, diversificación, frontera eficiente, asignación, Sharpe y VaR."},
+ {n:6,t:"Asset pricing",c:"CAPM, beta, SML y APT."}];
+
+const IMC_LESSONS=[
+/* ── Módulo 1 ── */
+{id:"m1a",mod:1,t:"Sistema financiero vs. mercado de capitales",gens:[],qs:["x10","c101","c102","x09"],b:`
+<p>La inversión real (máquinas, plantas, proyectos) se financia con ahorro. Hay dos caminos para que el ahorro llegue a quien invierte:</p>
+<ul><li><b>Sistema financiero (bancos):</b> el ahorrista deposita y el banco presta. El depositante tiene un crédito contra el <i>banco</i>, no contra el que tomó el préstamo. El banco gana el <b>spread</b> entre la tasa activa y la pasiva y asume el riesgo de crédito.</li>
+<li><b>Mercado de capitales:</b> el ahorrista compra directamente el instrumento (bono, acción) del emisor. <b>No hay intermediación</b>: el retorno depende directamente del emisor y del destino de los fondos. Brokers y mercados solo conectan puntas.</li></ul>
+<p><b>Regulación.</b> La bancaria busca <i>proteger al depositante</i>: encajes, requisitos de capital, seguro de depósitos. La del mercado de capitales <b>no garantiza que no pierdas</b>: busca que la información sea completa, oportuna y pareja para todos (régimen de oferta pública, prospectos, hechos relevantes, sanción al uso de información privilegiada). En Argentina regula la CNV; en EE. UU., la SEC.</p>
+<p class="key">Idea clave: en el banco el riesgo lo absorbe el intermediario; en el mercado de capitales lo asumís vos, con información transparente.</p>`},
+{id:"m1b",mod:1,t:"Macrofinance: leer la economía en los precios",gens:[],qs:["x17","c103","c104","c105","c106"],b:`
+<p><b>Macrofinance</b> es inferir qué espera el mercado de las variables macro (crecimiento, inflación, tasas, riesgo) mirando <i>precios</i> de activos, en lugar de encuestas o modelos econométricos.</p>
+<ul><li><b>Curva de tasas:</b> su pendiente resume expectativas de tasas y crecimiento. Una curva <b>invertida</b> (cortas &gt; largas, p. ej. 2 vs. 10 años) históricamente anticipa recesiones.</li>
+<li><b>Inflación esperada (breakeven):</b> TIR de un bono nominal − TIR real de un bono indexado del mismo plazo (TIPS en EE. UU., CER en Argentina).</li>
+<li><b>Spreads de crédito:</b> rendimiento corporativo (sobre todo high yield) − Treasury. Se amplían cuando sube la aversión al riesgo.</li>
+<li><b>VIX:</b> volatilidad implícita de opciones sobre el S&amp;P 500 a 30 días (“índice del miedo”).</li>
+<li><b>Dólar, commodities y acciones cíclicas vs. defensivas</b>: termómetros del ciclo global.</li></ul>
+<p class="key">Precio = señal. La pregunta no es “qué va a pasar” sino “qué ya está descontado” y si tu visión difiere.</p>`},
+{id:"m1c",mod:1,t:"Recorrido 2008 → hoy",gens:[],qs:["x18","x02","c107","c108"],b:`
+<ul><li><b>2008:</b> quiebra de Lehman (15/09/2008). La Fed lleva la tasa a 0–0,25% (dic-2008) y arranca el <b>QE</b>: compra masiva de bonos con emisión de dinero, que baja las tasas largas y sostiene los precios de los activos. La respuesta que se considera clave en el curso es esa emisión contra compra de activos (el rescate del Tesoro, TARP, fue en octubre de 2008).</li>
+<li><b>2013, taper tantrum:</b> el solo anuncio de reducir las compras dispara las tasas largas y golpea a emergentes.</li>
+<li><b>2014–2019, intento de normalización:</b> fin del QE, subas de tasa (dic-2015 a dic-2018) y reducción del balance. Casi todos los activos sufren, pero las <b>acciones de EE. UU. rinden bien</b> gracias al crecimiento sólido.</li>
+<li><b>2020:</b> COVID. Tasa a cero y QE sin límite: rebote fuerte de activos de riesgo.</li>
+<li><b>2022–2023:</b> inflación alta, la Fed sube tasas de forma agresiva (de 0 a 5,25–5,50%). Caen juntos bonos y acciones: la diversificación tradicional 60/40 falla.</li>
+<li><b>Desde sep-2024:</b> comienzan los recortes.</li></ul>
+<p class="key">Patrón: la tasa de la Fed es la tasa de descuento del mundo. Sube la tasa → baja el valor presente de todo, salvo que el crecimiento compense.</p>`},
+/* ── Módulo 2 ── */
+{id:"m2a",mod:2,t:"Primario, secundario y quiénes invierten",gens:[],qs:["x19","c201","c202","c203","x11"],b:`
+<p><b>Mercado primario:</b> el emisor coloca títulos nuevos y recibe los fondos. <b>Secundario:</b> los inversores comercian entre sí; el emisor no recibe nada, pero el secundario da <i>liquidez</i> y precio, y eso abarata el primario.</p>
+<p><b>Oferta pública</b> (régimen regulado, prospecto, cualquier inversor) vs. <b>oferta privada</b> (inversores calificados, menos requisitos). En una oferta pública el <b>colocador/underwriter</b> arma el libro (<i>bookbuilding</i>), fija precio y puede ampliar la emisión si hay demanda (<b>greenshoe</b>).</p>
+<p><b>Inversores:</b></p>
+<ul><li><b>Minoristas</b>, vía bancas privadas o brokers (en Argentina, ALyC).</li>
+<li><b>Fondos comunes de inversión</b> (mutual funds) y <b>ETFs</b>: delegan la gestión, con reglas de inversión.</li>
+<li><b>Fondos de pensión y aseguradoras:</b> horizonte largo, muy regulados.</li>
+<li><b>Hedge funds:</b> estrategias libres (macro, distressed, long/short), comisión típica <b>2% de administración + 20% de ganancias</b> sobre un umbral.</li>
+<li><b>Family offices:</b> administran el patrimonio de una familia. <b>Investment trusts:</b> fondos cerrados que cotizan.</li></ul>`},
+{id:"m2b",mod:2,t:"Cómo se opera: exchange, OTC, bid/ask",gens:[],qs:["x20","x26","x45","c204","c205"],b:`
+<p><b>Exchange</b> (mercado organizado, p. ej. NYSE, BYMA): libro central de órdenes, contraparte central, precios públicos. Allí operan principalmente las <b>acciones</b>. <b>OTC</b> (over the counter): negociación bilateral entre dealers; allí opera la mayor parte de los <b>bonos</b>, swaps y divisas.</p>
+<p><b>Bid</b> = mejor precio de compra; <b>ask/offer</b> = mejor precio de venta. Hay operación cuando alguien está dispuesto a vender a un precio <b>menor o igual</b> al bid (o comprar a un precio mayor o igual al ask). El <b>spread</b> bid–ask es el costo de liquidez.</p>
+<p><b>Broker</b> busca contraparte y cobra comisión, sin tomar posición. <b>Dealer / broker-dealer</b> puede comprar y vender contra su propio libro (queda con posición: hace market making).</p>
+<p>Órdenes: <b>de mercado</b> (ejecuta ya al mejor precio disponible) vs. <b>límite</b> (fija el peor precio aceptable).</p>`},
+{id:"m2c",mod:2,t:"Long, short, repo y caución",gens:[],qs:["x27","x21","x25","c206","c207"],b:`
+<p><b>Long:</b> comprás, ganás si sube. <b>Short:</b> vendés algo que no tenés; para entregarlo lo <b>tomás prestado</b> (préstamo o alquiler de títulos) y después lo recomprás. Ganás si baja; la pérdida potencial es ilimitada.</p>
+<p><b>Short squeeze (GameStop, 2021):</b> muchos inversores cortos; minoristas coordinados en redes compran en masa; la suba obliga a los cortos a recomprar, lo que empuja más el precio. No fue por buenos resultados de la empresa.</p>
+<p><b>Repo (pase):</b> vendés un título hoy y pactás recomprarlo a un precio mayor en una fecha futura. Económicamente es un <b>préstamo garantizado</b>: la diferencia entre ambos precios es el <b>costo de fondeo</b> (la tasa). Es un instrumento de muy corto plazo. El <i>reverse repo</i> es la otra punta (presta el dinero).</p>
+<p><b>Caución</b> (Argentina): préstamo de dinero a muy corto plazo con garantía de títulos, en el mercado. La “colocadora” presta pesos; la “tomadora” se fondea.</p>`},
+{id:"m2d",mod:2,t:"Cripto: blockchain, consenso y stablecoins",gens:[],qs:["x07","x08","x15","x16","c208"],b:`
+<p><b>Blockchain:</b> registro <b>público y distribuido</b> de transacciones, agrupadas en bloques encadenados por <b>hashes</b>. Elimina la necesidad de un tercero de confianza que valide.</p>
+<p><b>Seguridad</b> = criptografía (firmas con clave privada) + función <b>hash</b> (cambiar un bloque cambia todos los siguientes) + <b>regla de consenso</b> (proof of work en Bitcoin, proof of stake en Ethereum) que decide qué versión del registro vale.</p>
+<ul><li><b>Bitcoin:</b> reserva de valor, oferta limitada a 21 millones.</li>
+<li><b>Ethereum:</b> plataforma de <b>contratos inteligentes</b>; base de DeFi (finanzas descentralizadas: préstamos, exchanges sin intermediario).</li>
+<li><b>Stablecoins</b> (USDT, USDC): tokens <b>anclados al valor de un activo</b>, típicamente el dólar; son el “dinero” de la infraestructura DeFi.</li>
+<li><b>NFT:</b> tokenizan activos <i>únicos</i> (no fungibles) — eso no es una stablecoin.</li>
+<li><b>Ripple (XRP):</b> red pensada para que <b>entidades financieras</b> hagan transferencias y pagos internacionales sobre blockchain.</li></ul>`},
+{id:"m2e",mod:2,t:"Cálculo financiero: TNA, TEA, directo y continua",gens:["tnaTea","teaTna","directo","continua","unDia"],qs:["c209","c210","c211"],b:`
+<p><b>TNA</b> (nominal anual): tasa de referencia, <i>no</i> se compone por sí sola. <b>Tasa del período</b> = TNA × días/base (base 365 en pesos; 360 en convenciones 30/360). Ese rendimiento del período es el <b>directo</b>.</p>
+<p><b>TEA</b> (efectiva anual): lo que realmente ganás en un año reinvirtiendo.</p>
+<div class="f">TEA = (1 + TNA/m)<sup>m</sup> − 1 &nbsp;&nbsp;&nbsp; TNA = m·[(1 + TEA)<sup>1/m</sup> − 1]</div>
+<p>Con más capitalizaciones (m) la TEA sube; el límite es la <b>capitalización continua</b>: monto = C·e<sup>r·T</sup>; TEA = e<sup>r</sup> − 1. En continua las tasas se suman en el tiempo, lo que simplifica forwards.</p>
+<p><b>Ejemplo:</b> TNA 10% capitalizable trimestral → TEA = (1,025)<sup>4</sup> − 1 = 10,38%. Un plazo fijo a 30 días al 36% TNA: directo = 36% × 30/365 = 2,96%; TEA = 1,0296<sup>365/30</sup> − 1 = 42,4%.</p>
+<p><b>TIR</b> de un flujo con fechas irregulares: la tasa efectiva que hace VP = precio, con exponentes (t − t<sub>0</sub>)/365 (lo que hace XIRR en Excel).</p>`},
+/* ── Módulo 3 ── */
+{id:"m3a",mod:3,t:"Bonos: términos básicos y tipos",gens:["paridad","cer"],qs:["x24","x23","c301","c302","c303","c304"],b:`
+<ul><li><b>Valor nominal (VN):</b> el capital original de cada lámina.</li>
+<li><b>Valor residual:</b> capital todavía no amortizado. Los cupones se calculan sobre este valor.</li>
+<li><b>Intereses corridos:</b> devengados desde el último cupón hasta la fecha de liquidación.</li>
+<li><b>Valor técnico = residual + intereses corridos</b>: lo que pagaría el emisor si rescatara hoy. (Con ajuste de capital, el residual se ajusta: CER<sub>hoy</sub>/CER<sub>inicial</sub>.)</li>
+<li><b>Paridad</b> = precio / valor técnico (operando dirty) o precio clean / residual. 100% = a la par; al vencimiento converge a 100%.</li></ul>
+<p><b>Prelación</b> (seniority), de mayor a menor: senior secured → senior unsecured → subordinada → acciones preferidas → ordinarias.</p>
+<p><b>Tipos:</b> tasa fija; <b>flotante</b> (tasa de referencia + spread, p. ej. BADLAR/TAMAR o SOFR); <b>ajustable</b> (CER, TIPS); <b>cupón cero</b> (se compra con descuento); con opciones (<b>callable</b>: el emisor puede rescatar → vale menos; <b>putable</b>: el tenedor puede devolverlo → vale más; <b>convertible</b> en acciones); <b>ABS/MBS</b>: pagan con los flujos de una cartera de activos (préstamos, hipotecas) y suelen tener tramos con distinta prioridad.</p>`},
+{id:"m3b",mod:3,t:"Operatoria: fechas, precio limpio y sucio",gens:["cleanDirty"],qs:["x05","c305","c306"],b:`
+<p><b>Concertación</b> (trade date): se pacta la operación. <b>Liquidación</b> (settlement): se intercambian títulos y dinero; la valuación se hace a esa fecha. Hoy la mayoría de los bonos liquida <b>T+1</b> (un día hábil después); algunos, contado inmediato. Ojo: hasta 2024 el plazo normal en Argentina era T+2 — las preguntas viejas pueden asumirlo.</p>
+<p><b>Precio sucio (dirty)</b> = lo que pagás. <b>Precio limpio (clean)</b> = dirty − intereses corridos. El clean no “salta” cuando se paga un cupón; por eso se usa para comparar.</p>
+<div class="f">Corridos = residual × tasa cupón × días/base &nbsp;&nbsp; (30/360: cada mes cuenta 30 días)</div>
+<p><b>Ejemplo:</b> residual 100, cupón 10% anual pagadero semestral, último pago 13-ene, concertás lunes 21-mar con T+1 → liquida 22-mar. Días 30/360: 2×30 + 9 = 69. Corridos = 100 × 10% × 69/360 = 1,9167. Si dirty = 101 → clean = 99,08.</p>
+<p>Cerca del vencimiento, un bono que cotiza <b>bajo la par</b> va a converger a su valor técnico: conviene mantenerlo (salvo riesgo de default).</p>`},
+{id:"m3c",mod:3,t:"Precio y TIR",gens:["bey","zeroIssue","bond1y"],qs:["c307","c308","c309"],b:`
+<p>Precio = valor presente de los flujos descontados a la <b>TIR</b>: P = Σ F<sub>n</sub>/(1 + TIR)<sup>(t<sub>n</sub> − t<sub>0</sub>)/365</sup>. Precio y TIR son dos caras de la misma moneda: sube la TIR, baja el precio.</p>
+<p>La TIR supone que <b>reinvertís los cupones a la misma TIR</b> y que mantenés hasta el vencimiento.</p>
+<ul><li>TIR = cupón (en TEA) → a la par. TIR &lt; cupón → sobre la par. TIR &gt; cupón → bajo la par.</li></ul>
+<p><b>Bond Equivalent Yield:</b> la TIR expresada como nominal con capitalización semestral (convención de Treasuries): BEY = 2·[(1 + TIR)<sup>1/2</sup> − 1]. TIR 50% → BEY 44,95%.</p>
+<p><b>Valuación relativa:</b> para valuar un bono sin precio, descontás sus flujos a la TIR de un bono comparable (mismo emisor/riesgo y plazo). <b>Arbitraje / ley de precio único:</b> mismos flujos, mismo precio.</p>
+<p><b>Cupón cero:</b> P = 100/(1 + r)<sup>T</sup>. Para recaudar M emitís M/P láminas.</p>`},
+{id:"m3d",mod:3,t:"Duration, DV01 y convexidad",gens:["mdConv","dv01","dv01Hedge"],qs:["x04","c310","c311","c312","c313"],b:`
+<p><b>Duration de Macaulay:</b> plazo promedio de los flujos ponderado por su valor presente (en años). Un cupón cero tiene duration = plazo. <b>Modified duration</b> = Macaulay/(1 + TIR): sensibilidad porcentual del precio a la tasa (es la <i>primera</i> derivada, dividida por el precio).</p>
+<div class="f">%ΔP ≈ −MD·Δy + ½·Convexidad·Δy² &nbsp;&nbsp;&nbsp; DV01 ≈ MD × P × 0,0001</div>
+<ul><li>Más plazo → más duration. Más cupón → menos duration. Más TIR → menos duration.</li>
+<li><b>Convexidad</b> (segunda derivada / P): con convexidad positiva el precio sube más de lo que baja ante movimientos iguales. A igual duration, más convexidad vale más.</li>
+<li><b>DV01</b>: cambio en $ ante 1 pb. Una posición es <b>DV01 neutral</b> si el DV01 del largo y del corto se compensan.</li></ul>
+<p><b>Ejemplo:</b> MD 6,55, precio 110, TIR +50 pb: %ΔP = −3,28% ; con convexidad 62,35: −3,275% + 0,078% = −3,20% → nuevo precio 106,48.</p>
+<p><b>Inmunizar con dos bonos:</b> VN<sub>B</sub> = MD<sub>A</sub>·P<sub>A</sub>·VN<sub>A</sub>·Δy<sub>A</sub> / (MD<sub>B</sub>·P<sub>B</sub>·Δy<sub>B</sub>), con signo opuesto.</p>`},
+{id:"m3e",mod:3,t:"Curva de rendimientos y estrategias",gens:["fwdCont","fwdSimple"],qs:["x44","c314","c315","c316","c317"],b:`
+<p>La curva relaciona TIR y plazo. Explicaciones: <b>expectativas</b> (la tasa larga es el promedio de las cortas esperadas), <b>preferencia por liquidez</b> (prima por plazo) y segmentación.</p>
+<p><b>Forwards</b> implícitas (hipótesis de expectativas): (1 + r<sub>1</sub>)<sup>T<sub>1</sub></sup>(1 + f)<sup>T<sub>2</sub>−T<sub>1</sub></sup> = (1 + r<sub>2</sub>)<sup>T<sub>2</sub></sup>. En continua: f = (r<sub>2</sub>T<sub>2</sub> − r<sub>1</sub>T<sub>1</sub>)/(T<sub>2</sub> − T<sub>1</sub>). Si las forwards están por debajo del spot, el mercado espera bajas.</p>
+<p><b>Movimientos</b> (bull = bajan tasas, bear = suben):</p>
+<ul><li><b>Bull flattener:</b> las largas bajan más que las cortas. Suele aparecer al salir de una recesión. Estrategia: long bonos largos.</li>
+<li><b>Bear flattener:</b> las cortas suben más (la Fed sube). Short bonos cortos.</li>
+<li><b>Bull steepener:</b> las cortas bajan más (la Fed recorta). Long bonos cortos.</li>
+<li><b>Bear steepener:</b> las largas suben más (más inflación o riesgo esperado). Short bonos largos.</li></ul>
+<p>Para apostar a la <i>forma</i> de la curva sin apostar al nivel, las posiciones se arman <b>DV01 neutral</b>.</p>`},
+{id:"m3f",mod:3,t:"Bonos con riesgo de default",gens:["defaultProb"],qs:["x39","c318","c319"],b:`
+<p>Con riesgo de crédito, el flujo prometido puede no pagarse. Variables: probabilidad de default (π, creciente con el plazo) y <b>recupero</b> (REC, fracción del VN que cobrás si hay default; depende de cada caso, se suele suponer 25–40%).</p>
+<div class="f">Neutral al riesgo (cupón cero): P = [(1 − π)·100 + π·REC·100] / (1 + r<sub>f</sub>)<sup>T</sup></div>
+<p>Con el precio de mercado despejás la <b>probabilidad implícita</b>: “qué descuenta el mercado”. Ejemplo: P = 89,39, T = 2, r<sub>f</sub> = 2%, REC = 30% → valor esperado = 89,39 × 1,02² = 93,0 ⇒ π = (100 − 93)/(100 − 30) = 10%.</p>
+<p>Aproximación rápida: spread ≈ π<sub>anual</sub> × (1 − REC).</p>
+<p><b>Curva con riesgo:</b> no responde solo a expectativas de tasa. Si el default se concentra en los primeros años la curva es <b>invertida</b> (cortos con TIR más alta); si está repartido, plana. Ejemplo: bonos argentinos en dólares en 2023.</p>`},
+/* ── Módulo 4 ── */
+{id:"m4a",mod:4,t:"Acciones: derechos, tipos y apalancamiento",gens:["roe"],qs:["x47","c401","c402","c403"],b:`
+<p>La acción es una parte del capital: da derecho a <b>voto</b>, a <b>dividendos</b> y al <b>residuo</b> en liquidación (cobra último). Responsabilidad limitada: la pérdida máxima es lo invertido.</p>
+<ul><li><b>Ordinarias:</b> votan; dividendo variable.</li>
+<li><b>Preferidas:</b> dividendo fijo o con fórmula y prioridad de cobro sobre las ordinarias; en general <b>sin voto</b>. Híbrido entre bono y acción.</li>
+<li><b>ADR</b> (EE. UU.) y <b>CEDEAR</b> (Argentina): certificados que representan acciones extranjeras.</li></ul>
+<p><b>Apalancamiento:</b> si la empresa rinde sobre sus activos más que lo que paga por la deuda, la deuda le suma rendimiento al accionista (y riesgo).</p>
+<div class="f">ROE = [ROA + D/E × (ROA − i)] × (1 − t)</div>
+<p>Ejemplo: activos 100, ROA 20%, deuda 50 al 8%, patrimonio 50, impuestos 35%: ROE = (20 − 4) × 0,65 / 50 = 20,8% (sin deuda sería 13%). Sin impuestos, ROA 15%, i 7%, D/E 2 → ROE = 15% + 2 × 8% = 31%.</p>`},
+{id:"m4b",mod:4,t:"Valuación: flujos de fondos y múltiplos",gens:["gordon","pbv"],qs:["x48","x32x","c404","c405","c406"],b:`
+<p><b>Por flujos de fondos (DCF):</b></p>
+<ul><li><b>Valor de la firma:</b> flujo libre de la firma (FCFF, antes de pagar a los acreedores) descontado al <b>WACC</b>.</li>
+<li><b>Valor del equity:</b> flujo libre del accionista (FCFE, después de intereses y deuda) descontado al <b>costo del equity (k<sub>e</sub>)</b>. Equity = firma − deuda neta.</li>
+<li>El flujo operativo es el mismo; cambian el <b>flujo final</b> y la <b>tasa</b> (si la empresa tiene deuda; sin deuda WACC = k<sub>e</sub>).</li>
+<li><b>Gordon</b>: P<sub>0</sub> = D<sub>1</sub>/(k<sub>e</sub> − g).</li></ul>
+<p><b>Por múltiplos</b> (valuación relativa contra comparables):</p>
+<ul><li><b>P/E</b> = precio/utilidad por acción. Alto si se espera crecimiento o el riesgo es bajo.</li>
+<li><b>P/BV</b> = valor de mercado / patrimonio neto. Se justifica con el ROE: P/BV = (ROE − g)/(k<sub>e</sub> − g). Un P/BV más alto no es caro si el ROE es proporcionalmente más alto.</li>
+<li><b>EV/EBITDA</b>, con EV = capitalización + deuda neta: compara empresas con distinta estructura de capital.</li></ul>`},
+{id:"m4c",mod:4,t:"Estilos, ciclo y análisis técnico",gens:[],qs:["x30","x35","x50","c407","c408","c409"],b:`
+<p><b>Value vs. growth:</b> value cotiza barato contra fundamentos (múltiplos bajos, dividendos); growth descuenta crecimiento fuerte y sufre más cuando <b>suben las tasas</b> (flujos lejanos, duration alta).</p>
+<p><b>Cíclicas vs. defensivas:</b> las cíclicas (bancos, industria, materiales, consumo discrecional) acompañan al ciclo; las <b>defensivas</b> (utilities, consumo básico, salud) sostienen ganancias en recesión: convienen cuando la economía se desacelera.</p>
+<p><b>Índices:</b> S&amp;P 500 ponderado por capitalización; Dow Jones ponderado por precio; Merval en Argentina.</p>
+<p><b>Análisis técnico:</b> estudia <b>precios y volúmenes históricos</b>, con supuestos: el precio descuenta todo, hay tendencias, la historia se repite.</p>
+<ul><li>Tendencia, soportes y resistencias; medias móviles (cruce de la de 50 sobre la de 200 ruedas = “golden cross”).</li>
+<li><b>RSI</b> (0–100): &gt; 70 sobrecompra, <b>&lt; 30 sobreventa</b>.</li>
+<li>MACD; el volumen confirma los movimientos.</li></ul>
+<p>El análisis fundamental mira valor (flujos, múltiplos); el técnico, el comportamiento del precio.</p>`},
+/* ── Módulo 5 ── */
+{id:"m5a",mod:5,t:"Riesgo y retorno",gens:["scen"],qs:["x36","x37","c501","c502"],b:`
+<p><b>Retorno esperado</b> por escenarios: E[r] = Σ p<sub>s</sub>·r<sub>s</sub>. <b>Riesgo</b>: desvío estándar σ = √Σ p<sub>s</sub>(r<sub>s</sub> − E[r])².</p>
+<p>Ejemplo: base 50% → 15%, bueno 30% → 20%, malo 20% → −5%. E[r] = 12,5%; σ = 9,0%; con r<sub>f</sub> = 2%, Sharpe = (12,5 − 2)/9,0 = 1,16.</p>
+<p><b>Sharpe ratio</b> = (E[r] − r<sub>f</sub>)/σ: exceso de retorno por unidad de riesgo total.</p>
+<p>Resumir un activo en media y desvío alcanza si los retornos son <b>normales</b> (o si la utilidad depende solo de esos dos momentos). Al <b>neutral al riesgo</b> el σ no le importa; al averso sí.</p>
+<p><b>Riesgo sistemático</b> (de mercado): no se diversifica. <b>No sistemático</b> (idiosincrático): se elimina diversificando, por eso no se paga.</p>`},
+{id:"m5b",mod:5,t:"Diversificación y frontera eficiente",gens:["port2"],qs:["x49","x46","c503","c504"],b:`
+<div class="f">σ<sub>p</sub>² = w²σ<sub>A</sub>² + (1−w)²σ<sub>B</sub>² + 2w(1−w)ρσ<sub>A</sub>σ<sub>B</sub></div>
+<p>Con <b>ρ &lt; 1</b> el riesgo de la cartera es menor al promedio ponderado: diversificar sirve aun con correlaciones altas (0,95), aunque el beneficio es chico. Con ρ = −1 se puede eliminar el riesgo.</p>
+<p><b>Markowitz:</b> la <b>frontera eficiente</b> son las carteras de activos riesgosos con máximo retorno para cada nivel de riesgo.</p>
+<p>Con un activo libre de riesgo, la recta que sale de r<sub>f</sub> y toca la frontera (<b>CAL</b>) en el <b>portafolio tangente</b> es la mejor posible: es el de <b>máximo Sharpe</b>. Teorema de separación: todos eligen esa misma cartera riesgosa; el perfil de riesgo solo define cuánto combinan con r<sub>f</sub>.</p>`},
+{id:"m5c",mod:5,t:"Aversión al riesgo, perfiles y VaR",gens:["alloc","var"],qs:["x06","x12","c505","c506"],b:`
+<p><b>Utilidad media-varianza:</b> U = E[r] − ½·A·σ². A &gt; 0: averso; A = 0: neutral; A &lt; 0: amante del riesgo.</p>
+<div class="f">Proporción óptima en el riesgoso: y* = (E[r] − r<sub>f</sub>)/(A·σ²)</div>
+<p>Un averso <b>sí invierte en el activo riesgoso</b> si tiene prima positiva, pero en menor proporción cuanto mayor sea A.</p>
+<p><b>Policy statement:</b> documento que fija <b>objetivos</b> (retorno, tolerancia al riesgo) y <b>restricciones</b> (liquidez, horizonte, impuestos, legales, particulares). La implementación (qué comprar) viene después.</p>
+<p><b>Perfiles:</b> el conservador prioriza liquidez, bonos de grado de inversión y acciones grandes de valor; evita high yield. El agresivo acepta emergentes, small caps, high yield.</p>
+<p><b>VaR</b> (valor a riesgo): pérdida máxima esperada con un nivel de confianza en un horizonte. Paramétrico: VaR = z·σ·√(días/252)·valor (z = 1,645 al 95%, 2,326 al 99%). No informa cuánto se pierde en la cola.</p>`},
+/* ── Módulo 6 ── */
+{id:"m6a",mod:6,t:"CAPM y APT",gens:["beta","capm"],qs:["x01","c601","c602","c603","c604"],b:`
+<p><b>CAPM:</b> en equilibrio solo se paga el riesgo sistemático, medido por <b>beta</b>:</p>
+<div class="f">E[r<sub>i</sub>] = r<sub>f</sub> + β<sub>i</sub>·(E[r<sub>M</sub>] − r<sub>f</sub>) &nbsp;&nbsp;&nbsp; β = Cov(r<sub>i</sub>, r<sub>M</sub>)/Var(r<sub>M</sub>)</div>
+<ul><li><b>SML</b> (security market line): retorno vs. <b>beta</b>, vale para cualquier activo. <b>CML</b>: retorno vs. <b>σ</b>, solo para carteras eficientes.</li>
+<li>β = 1 como el mercado; β &gt; 1 agresivo; β &lt; 1 defensivo. <b>Alfa</b> = retorno observado − el que predice el CAPM.</li>
+<li>Supuestos: competencia perfecta, inversores media-varianza, mismas expectativas, se presta y toma a r<sub>f</sub>.</li></ul>
+<p><b>APT</b> (Ross): el retorno depende de <b>varios factores</b> (inflación, producción, tasas…) y se deriva por <b>no arbitraje</b>, sin necesitar el portafolio de mercado. <b>Fama-French</b>: mercado + tamaño (SMB) + valor (HML).</p>`}];
+
+const IMC_BANK=[
+/* ── Final 04/09/2024: preguntas conceptuales (redacción propia) ── */
+{id:"x01",ex:1,mod:6,t:"CAPM y APT",q:"¿Qué distingue al modelo APT del CAPM?",o:["Supone mercados de competencia perfecta","El retorno esperado depende de varios factores de riesgo","Supone que los inversores prefieren más riqueza a menos","Exige equilibrio entre oferta y demanda de activos"],k:1,e:"Las otras tres son supuestos compartidos (o del CAPM). Lo propio del APT es el retorno explicado por <b>varios factores</b>, derivado por no arbitraje."},
+{id:"x02",ex:2,mod:1,t:"Historia de mercados",q:"Durante el intento de normalizar la política monetaria de EE. UU. (2014–2019), ¿qué pasó con los activos?",o:["La mayoría sufrió, pero las acciones de EE. UU. rindieron bien por el crecimiento sólido","Todos los activos cayeron porque la suba de tasas aumenta la tasa de descuento","Solo sufrió la renta fija de EE. UU.; las acciones de EE. UU. y emergentes no","Solo cayeron las acciones de EE. UU. porque la suba de tasas frena el crecimiento"],k:0,e:"La suba de tasas golpeó a casi todos los activos (bonos, emergentes), pero el crecimiento de EE. UU. compensó en sus acciones."},
+{id:"x04",ex:4,mod:3,t:"Medidas de riesgo",q:"La modified duration de un bono es:",o:["El plazo promedio del cupón ponderado por el precio","La derivada segunda del precio respecto de la tasa","Una medida de sensibilidad del precio ante cambios en la tasa de descuento","Las opciones B y C"],k:2,cat:3,e:"La MD es la sensibilidad (primera derivada / precio). La derivada segunda es la <b>convexidad</b>, así que “B y C” es incorrecta.",nota:"La clave oficial del 04/09/2024 marcó “B y C”. Conceptualmente es C (confianza alta). Si vuelve a aparecer igual, sabé que la cátedra la corrigió así."},
+{id:"x05",ex:5,mod:3,t:"Operatoria de bonos",q:"Un bono cotiza bajo la par y falta una semana para el vencimiento. ¿Qué hacés con tu tenencia?",o:["Vendo: el precio va a bajar hasta el valor técnico","Mantengo: el precio va a subir hasta converger al valor técnico","Es indistinto: ya cotiza al valor técnico","Depende de la TIR frente a la tasa del cupón"],k:1,e:"Al vencimiento se cobra el valor técnico: la paridad converge a 100%. Si cotiza por debajo, el precio tiene que subir (salvo default)."},
+{id:"x06",ex:6,mod:5,t:"Asignación de capital",q:"Si la aversión al riesgo es mayor que 0 (modelo media-varianza), el inversor:",o:["Pone todo en el activo libre de riesgo","Invierte en el activo riesgoso, pero en menor proporción","Es neutral al riesgo","Ninguna de las anteriores"],k:1,e:"y* = (E[r] − r<sub>f</sub>)/(Aσ²): con A &gt; 0 y prima positiva, y* es positivo pero menor cuanto mayor es A."},
+{id:"x07",ex:7,mod:2,t:"Cripto",q:"¿De qué depende la seguridad de un criptoactivo?",o:["Del cifrado criptográfico","De la regla de consenso","Del uso de funciones hash","De todas las anteriores"],k:3,e:"Firmas criptográficas, hashes que encadenan bloques y consenso que define la cadena válida: las tres."},
+{id:"x08",ex:8,mod:2,t:"Cripto",q:"Una stablecoin permite:",o:["Anclar un token al valor de un activo","Tokenizar activos únicos","Usar infraestructura DeFi sin intermediarios","Todas, excepto la B"],k:3,e:"Anclan el valor a un activo (típicamente el dólar) y se usan como medio de pago dentro de DeFi. Tokenizar activos únicos es un NFT, no una stablecoin."},
+{id:"x09",ex:9,mod:1,t:"Regulación",q:"¿Qué característica corresponde a la regulación del mercado de capitales?",o:["Es baja o casi inexistente","No busca evitar pérdidas sino que la información sea transparente","Busca evitar pérdidas protegiendo el capital del inversor","Ninguna de las anteriores"],k:1,e:"Proteger el capital es lógica bancaria (depositante). El mercado de capitales regula la <b>información</b>: completa, pública y simultánea."},
+{id:"x10",ex:10,mod:1,t:"Mercado de capitales",q:"¿Qué característica NO corresponde al mercado de capitales?",o:["Canaliza el ahorro hacia la inversión","Los inversores pueden ser personas humanas o jurídicas, locales o extranjeras","El retorno depende directamente del destino de los fondos","Hay un diferencial entre la tasa de financiamiento y la de colocación de los ahorros"],k:3,e:"El spread entre tasa activa y pasiva es propio del <b>sistema bancario</b> (intermediación). En el mercado de capitales el retorno depende directamente del emisor y del destino de los fondos (eso sí lo caracteriza)."},
+{id:"x11",ex:11,mod:5,t:"Perfiles",q:"¿Qué activo, en general, NO incluiría un inversor conservador?",o:["Empresas de valor de gran capitalización","Los principales índices accionarios","Bonos de alto rendimiento (high yield)","Liquidez"],k:2,e:"High yield = bonos por debajo de grado de inversión: riesgo de crédito alto."},
+{id:"x12",ex:12,mod:5,t:"Perfiles",q:"Al definir el policy statement, el portfolio manager busca:",o:["Identificar los objetivos","Conocer liquidez, horizonte e impuestos, entre otras restricciones","Definir cómo se implementará la estrategia","Todas, excepto la C"],k:3,e:"Objetivos + restricciones. La implementación (selección de activos) viene después."},
+{id:"x15",ex:15,mod:2,t:"Cripto",q:"El proyecto Ripple busca:",o:["Ser una alternativa similar a Ethereum","Que las entidades financieras hagan transferencias sobre blockchain","Nada: es una memecoin sin utilidad","Ser una stablecoin atada al dólar"],k:1,e:"Ripple/XRP apunta a pagos y transferencias entre instituciones financieras."},
+{id:"x16",ex:16,mod:2,t:"Cripto",q:"¿Qué concepto SÍ es propio de blockchain?",o:["Intercambio de valor","Registro público distribuido","Requiere que un tercero verifique la transacción","Ninguna de las anteriores"],k:1,cat:2,e:"Blockchain es un <b>registro público</b> y su gracia es justamente no necesitar un tercero que verifique.",nota:"La clave oficial del 04/09/2024 marcó “requiere un tercero”, que contradice la definición (confianza alta en que es un error, o la pregunta original decía “NO es”). Leé bien si dice SÍ o NO."},
+{id:"x17",ex:17,mod:1,t:"Macrofinance",q:"¿Qué significa “macrofinance”?",o:["Entender qué se espera de las variables económicas leyendo los precios de mercado","Recopilar las proyecciones de los analistas","Armar modelos econométricos para predecir la economía","Ninguna de las anteriores"],k:0,e:"Precios como señales de expectativas: curva, breakevens, spreads, volatilidad."},
+{id:"x18",ex:18,mod:1,t:"Historia de mercados",q:"Según el curso, ¿cuál fue la política clave que permitió a EE. UU. salir de la crisis de 2008?",o:["La baja de la tasa de interés","El rescate del Tesoro aprobado en el otoño de 2008","La emisión de dinero contra compra de activos financieros (QE)","La baja de impuestos y el mayor gasto público"],k:2,e:"Con la tasa ya en cero, la herramienta decisiva fue el <b>QE</b>: comprar activos emitiendo dinero para bajar las tasas largas.",nota:"Es una pregunta de interpretación: la clave oficial marca el QE."},
+{id:"x19",ex:19,mod:2,t:"Inversores",q:"¿Qué tipo de inversor cobra 2% de administración y 20% de las ganancias sobre cierto umbral?",o:["Investment trusts","Hedge funds","Family offices","Fondos de pensión"],k:1,e:"El esquema “2 y 20” es típico de los hedge funds."},
+{id:"x20",ex:20,mod:2,t:"Operatoria",q:"El bid es $100. ¿Con qué offer se concreta la operación?",o:["Offer $99","Offer $100","Offer $101","Con A y B, pero no con C"],k:3,e:"Hay cruce si alguien vende a un precio menor o igual al que otro paga: $99 y $100 sí; $101 no."},
+{id:"x21",ex:21,mod:2,t:"Instrumentos",q:"¿Cuál de estos instrumentos de renta fija NO es de largo plazo?",o:["Repo / reverse repo","Deuda corporativa","MBS o ABS","Bonos a tasa flotante"],k:0,e:"El repo es un préstamo garantizado de muy corto plazo (money market)."},
+{id:"x23",ex:23,mod:3,t:"Tipos de bonos",q:"¿Qué distingue a un asset-backed security (ABS)?",o:["Puede tener tramos con distinta prioridad de pago","Tiene calificación al momento de la oferta","Sus pagos provienen de los flujos de los activos que lo respaldan","Tiene opción de rescate anticipado"],k:2,e:"Lo distintivo es el respaldo: los pagos salen de una cartera de activos (préstamos, hipotecas, cupones de tarjeta). Los tramos existen, pero no lo definen."},
+{id:"x24",ex:24,mod:3,t:"Operatoria de bonos",q:"¿Qué diferencia de cálculo hay entre valor técnico y valor residual?",o:["Uno ajusta capital y el otro no","La fecha de valuación","El técnico suma los intereses hasta el próximo pago","Ninguna de las anteriores"],k:3,e:"Valor técnico = residual + intereses <b>corridos</b> (desde el último pago hasta hoy), no “hasta el próximo pago”. Por eso ninguna es correcta tal como están redactadas."},
+{id:"x25",ex:25,mod:2,t:"Long y short",q:"¿Qué NO corresponde al short squeeze de GameStop?",o:["La suba abrupta obligó a los cortos a cerrar posiciones","El precio subió por buenos resultados financieros","Hubo minoristas operando coordinados por redes sociales","Se habían vendido acciones que no estaban en cartera"],k:1,e:"No hubo noticias de resultados que lo justificaran: fue dinámica de posicionamiento."},
+{id:"x26",ex:26,mod:2,t:"Operatoria",q:"¿En qué se diferencia el broker del broker-dealer?",o:["Interactúa entre compradores y vendedores","Busca contrapartes","El broker-dealer puede quedarse con posición en su libro","Opera en mercados regulados y OTC"],k:2,e:"El dealer opera por cuenta propia y toma posición; el broker solo intermedia."},
+{id:"x27",ex:27,mod:2,t:"Long y short",q:"¿Qué característica corresponde a un repo (pase)?",o:["El inversor pide prestadas acciones","El inversor debe tener previamente el título","La diferencia entre precio de venta y de recompra es el costo de fondeo","Todas, excepto la A"],k:2,e:"Venta con pacto de recompra: la diferencia de precios es el interés. Pedir prestado acciones es un préstamo de títulos (para un short), no un repo.",nota:"La clave oficial marca C. Ojo: quien se fondea con un repo sí necesita tener el título, por eso D tienta (confianza moderada en C como respuesta de cátedra)."},
+{id:"x30",ex:30,mod:4,t:"Estilos",q:"Si la economía está por entrar en desaceleración o recesión, conviene:",o:["Acciones defensivas","Acciones cíclicas","Growth si están subiendo las tasas","Ninguna de las anteriores"],k:0,e:"Utilities, consumo básico y salud sostienen ganancias en recesión."},
+{id:"x35",ex:35,mod:4,t:"Análisis técnico",q:"Mirando solo el RSI, ¿qué nivel indica sobreventa?",o:["Menor a 30","Igual a 50","Mayor a 50","Mayor a 70"],k:0,e:"RSI &lt; 30: sobreventa; &gt; 70: sobrecompra."},
+{id:"x36",ex:36,mod:5,t:"Riesgo y retorno",q:"Analizar solo la relación riesgo-retorno (media y desvío) es relevante:",o:["Para cualquier distribución de retornos","Para un inversor averso al riesgo","Para distribuciones normales","B y C"],k:3,e:"Media y desvío describen por completo una normal; y al neutral el desvío no le importa: importa para el averso."},
+{id:"x37",ex:37,mod:5,t:"Riesgo y retorno",q:"¿Qué afirmación sobre el riesgo es INCORRECTA?",o:["Puede medirse con el desvío estándar del rendimiento","No es relevante para un neutral al riesgo","Con diversificación, el riesgo no sistemático deja de ser relevante","Con diversificación, el riesgo sistemático deja de ser relevante"],k:3,e:"El sistemático <b>no</b> se diversifica: por eso se paga."},
+{id:"x39",ex:39,mod:3,t:"Riesgo de default",q:"Compraste hace 5 años un bono brasileño a 10 años. La probabilidad de default no cambió, pero subió la tasa libre de riesgo. ¿Cómo está tu posición?",o:["Gané: podría vender a un precio más alto","Perdí porque estoy más cerca del vencimiento","Perdí: tendría que vender a un precio menor","No se puede determinar con esta información"],k:2,e:"Sube r<sub>f</sub> con el mismo riesgo de crédito → sube la TIR → baja el precio.",nota:"Clave oficial: C. Podría discutirse D (no sabés a qué precio compraste ni cuánto cobraste de cupones); confianza moderada en que la cátedra espera C."},
+{id:"x44",ex:44,mod:3,t:"Curva",q:"En un bull flattener esperarías:",o:["Que las tasas largas bajen más rápido que las cortas","Comprar bonos largos","Que aparezca después de una recesión","Todas las anteriores"],k:3,e:"Bull (bajan tasas) + flattener (bajan más las largas): long bonos largos; típico al salir de una recesión."},
+{id:"x45",ex:45,mod:4,t:"Mercados",q:"Las acciones operan principalmente en:",o:["Mercados regulados (exchanges)","OTC","Ambos por igual","Depende del país (en EE. UU., OTC)"],k:0,e:"Las acciones se negocian sobre todo en exchanges; los bonos, mayormente OTC."},
+{id:"x46",ex:46,mod:5,t:"Frontera eficiente",q:"Con la frontera eficiente y una tasa libre de riesgo, el inversor combina riesgosos y libre de riesgo de modo que:",o:["El Sharpe del portafolio riesgoso sea máximo","El retorno esperado del portafolio riesgoso sea máximo","Cualquier portafolio de la frontera sirve porque es eficiente","Según su perfil elige un portafolio eficiente y lo combina con el libre"],k:0,e:"Todos eligen el <b>portafolio tangente</b> (máximo Sharpe); el perfil solo define la mezcla con r<sub>f</sub>. D confunde: el perfil no cambia qué cartera riesgosa se elige."},
+{id:"x47",ex:47,mod:4,t:"Tipos de acciones",q:"¿Qué NO es característico de una acción preferida?",o:["Es parte del capital social","Da derecho a dividendos","Da derecho a voto en la asamblea","Bajo ciertas condiciones, el dividendo es fijo o tiene fórmula"],k:2,e:"Las preferidas en general no votan: a cambio tienen prioridad y dividendo fijo."},
+{id:"x48",ex:48,mod:4,t:"Valuación",q:"¿En qué difiere valuar por el valor de la firma y por el valor del equity?",o:["El flujo operativo es distinto","La tasa de descuento es distinta si la empresa no tiene deuda","El flujo de fondos final es distinto","B y C, pero no A"],k:2,cat:1,e:"Firma: FCFF al WACC. Equity: FCFE al k<sub>e</sub>. El flujo final cambia. La tasa cambia si la empresa <b>tiene</b> deuda; sin deuda, WACC = k<sub>e</sub>. Por eso B está mal redactada y la correcta es C.",nota:"La clave oficial del 04/09/2024 marcó B. Confianza moderada-alta en que es C; probablemente quisieron decir “si tiene deuda”."},
+{id:"x49",ex:49,mod:5,t:"Diversificación",q:"Dos activos tienen correlación 0,95. La diversificación:",o:["No conviene: son casi idénticos","Sigue siendo recomendable","Solo sirve con correlación negativa","A y C"],k:1,e:"Con ρ &lt; 1 siempre baja el riesgo; con 0,95 el beneficio es chico pero existe."},
+{id:"x50",ex:50,mod:4,t:"Análisis técnico",q:"El análisis técnico se basa en:",o:["Que las empresas nunca convergen a sus fundamentos","El análisis de los precios históricos","Los múltiplos de valuación","A y B, pero no C"],k:1,e:"Precios y volúmenes pasados. No necesita negar los fundamentos."},
+{id:"x32x",mod:4,t:"Múltiplos",q:"Una empresa tiene P/BV 3 y ROE 15%; otra comparable tiene P/BV 2 y ROE 10%. Solo por estos datos:",o:["La primera está cara","La segunda está cara","Están igual de valuadas: el P/BV más alto se justifica por el ROE","No se puede comparar sin el P/E"],k:2,e:"3/15 = 2/10 = 0,2: pagan lo mismo por cada punto de ROE."},
+/* ── Preguntas propias ── */
+{id:"c101",mod:1,t:"Mercado de capitales",q:"En un depósito a plazo fijo, ¿contra quién tiene crédito el ahorrista?",o:["Contra la empresa a la que el banco le prestó","Contra el banco","Contra el Banco Central","Contra el mercado de capitales"],k:1,e:"El banco intermedia y asume el riesgo de sus préstamos; el depositante tiene crédito contra el banco."},
+{id:"c102",mod:1,t:"Regulación",q:"¿Qué herramienta es propia de la regulación bancaria y NO del mercado de capitales?",o:["Prospecto de emisión","Encajes y requisitos de capital","Régimen de hechos relevantes","Prohibición de usar información privilegiada"],k:1,e:"Encajes y capital mínimo protegen al depositante. Las otras tres apuntan a la transparencia del mercado."},
+{id:"c103",mod:1,t:"Macrofinance",q:"La TIR de un bono nominal a 5 años es 4,3% y la de un TIPS a 5 años es 1,9%. ¿Qué inflación anual descuenta el mercado?",o:["Alrededor de 2,4%","Alrededor de 6,2%","Alrededor de 1,9%","No se puede inferir"],k:0,e:"Breakeven ≈ nominal − real = 4,3% − 1,9% = 2,4% (más exacto: 1,043/1,019 − 1 = 2,36%)."},
+{id:"c104",mod:1,t:"Macrofinance",q:"Una curva de Treasuries invertida (2 años por encima de 10 años) se interpreta en general como:",o:["Señal de recesión futura y bajas de tasa esperadas","Señal de inflación creciente a largo plazo","Señal de exceso de oferta de bonos largos sin contenido macro","Señal de que la Fed va a subir tasas por varios años"],k:0,e:"El mercado espera que las tasas cortas bajen (típicamente porque la economía se enfría)."},
+{id:"c105",mod:1,t:"Macrofinance",q:"¿Qué mide el VIX?",o:["La volatilidad histórica del Dow Jones","La volatilidad implícita en opciones sobre el S&P 500 a 30 días","El spread de bonos high yield","La volatilidad del dólar contra el euro"],k:1,e:"Es volatilidad implícita (expectativa), no histórica."},
+{id:"c106",mod:1,t:"Macrofinance",q:"Si los spreads de los bonos high yield se amplían fuerte mientras caen las acciones, el mercado está diciendo:",o:["Más aversión al riesgo y mayor probabilidad de defaults","Que va a subir la inflación","Que la Fed va a subir tasas","Que mejora el crecimiento"],k:0,e:"El spread es la compensación por riesgo de crédito: sube cuando el mercado teme defaults."},
+{id:"c107",mod:1,t:"Historia de mercados",q:"El “taper tantrum” de 2013 fue:",o:["La suba de tasas largas cuando la Fed anunció que reduciría sus compras de bonos","La caída de las acciones por la primera suba de tasas","El default de Grecia","La crisis de los bancos regionales"],k:0,e:"El solo anuncio de reducir el QE hizo saltar las tasas largas y golpeó a emergentes."},
+{id:"c108",mod:1,t:"Historia de mercados",q:"¿Qué tuvo de particular 2022 para un portafolio 60% acciones / 40% bonos?",o:["Ambos cayeron juntos por la suba agresiva de tasas","Los bonos compensaron la caída de las acciones","Las acciones subieron y los bonos cayeron","Ambos subieron por el QE"],k:0,e:"Con inflación alta, la suba de tasas golpeó a la vez a bonos (precio) y acciones (descuento): la correlación se volvió positiva."},
+{id:"c201",mod:2,t:"Mercado primario",q:"Cuando dos inversores comercian una acción en el mercado secundario, la empresa emisora:",o:["Recibe los fondos de la venta","No recibe nada, pero se beneficia de la liquidez y el precio","Recibe una comisión","Debe autorizar la operación"],k:1,e:"El emisor recibe fondos solo en el primario."},
+{id:"c202",mod:2,t:"Mercado primario",q:"La opción greenshoe en una colocación permite:",o:["Ampliar la emisión si hay exceso de demanda","Recomprar la emisión si el precio cae","Bajar el precio de colocación","Pagar dividendos anticipados"],k:0,e:"Permite sobreadjudicar (típicamente hasta ~15%) cuando la demanda supera la oferta."},
+{id:"c203",mod:2,t:"Inversores",q:"Una diferencia clave entre un fondo común abierto y un ETF:",o:["El ETF cotiza en bolsa durante el día; el fondo abierto se suscribe y rescata al valor de cuotaparte del día","El fondo abierto no puede invertir en acciones","El ETF no tiene comisiones","El fondo abierto cotiza en bolsa"],k:0,e:"El ETF se compra y vende en el mercado como una acción."},
+{id:"c204",mod:2,t:"Operatoria",q:"Querés comprar una acción sin pagar más de $50. ¿Qué orden usás?",o:["Orden de mercado","Orden límite a $50","Orden stop a $50","Venta en corto"],k:1,e:"La orden límite fija el peor precio aceptable; la de mercado ejecuta a lo que haya."},
+{id:"c205",mod:2,t:"Operatoria",q:"Si el bid es 99,50 y el ask 100,20, el spread bid–ask representa:",o:["El costo de liquidez de entrar y salir","La comisión del broker","El rendimiento esperado","La volatilidad diaria"],k:0,e:"Comprar al ask y vender al bid de inmediato te cuesta el spread."},
+{id:"c206",mod:2,t:"Long y short",q:"Para vender en corto una acción necesitás:",o:["Tomarla prestada (alquiler o préstamo de títulos)","Tenerla en cartera","Un repo","Una opción de compra"],k:0,e:"Vendés algo que no tenés: lo pedís prestado y lo devolvés después."},
+{id:"c207",mod:2,t:"Long y short",q:"¿Cuál es la pérdida máxima de una venta en corto?",o:["Lo invertido","El precio de venta","Ilimitada","Cero, si hay garantía"],k:2,e:"El precio puede subir sin techo."},
+{id:"c208",mod:2,t:"Cripto",q:"¿Qué es un NFT?",o:["Un token que representa un activo único, no intercambiable uno a uno","Una stablecoin","Un protocolo de consenso","Un exchange descentralizado"],k:0,e:"No fungible: cada token es distinto."},
+{id:"c209",mod:2,t:"Cálculo financiero",q:"Para una misma TNA, ¿con qué capitalización obtenés la TEA más alta?",o:["Anual","Semestral","Mensual","Continua"],k:3,e:"Cuantas más capitalizaciones, mayor TEA; la continua es el límite superior."},
+{id:"c210",mod:2,t:"Cálculo financiero",q:"Con base 30/360, ¿cuántos días hay entre el 15-ene y el 15-mar?",o:["59","60","58","61"],k:1,e:"Dos meses de 30 días = 60, aunque febrero tenga 28."},
+{id:"c211",mod:2,t:"Cálculo financiero",q:"La TIR de un flujo con fechas irregulares (lo que calcula XIRR) es:",o:["Una tasa efectiva anual con exponentes en días/365","Una TNA con capitalización diaria","Un promedio de las tasas de cada período","Una tasa nominal mensual"],k:0,e:"Descuenta cada flujo con (1 + TIR)<sup>días/365</sup>."},
+{id:"c301",mod:3,t:"Tipos de bonos",q:"Un bono callable, comparado con uno igual sin opción:",o:["Vale menos, porque el emisor puede rescatarlo cuando le conviene","Vale más, por la flexibilidad","Vale lo mismo","Tiene más convexidad"],k:0,e:"El inversor le vende una opción al emisor: cobra menos precio (más TIR)."},
+{id:"c302",mod:3,t:"Tipos de bonos",q:"Orden de prelación de cobro, de mayor a menor:",o:["Senior secured, senior unsecured, subordinada, preferidas, ordinarias","Preferidas, senior secured, subordinada, ordinarias","Subordinada, senior unsecured, senior secured, ordinarias","Ordinarias, preferidas, subordinada, senior"],k:0,e:"Primero la deuda garantizada; último, el accionista ordinario."},
+{id:"c303",mod:3,t:"Tipos de bonos",q:"Un bono a tasa flotante (referencia + spread) tiene:",o:["Duration baja: la tasa se ajusta a cada período","Duration igual a su plazo","Duration más alta que un bono fijo equivalente","Convexidad negativa"],k:0,e:"Como el cupón sigue a la tasa, el precio se mueve poco ante cambios de tasa."},
+{id:"c304",mod:3,t:"Tipos de bonos",q:"Un bono CER ajusta:",o:["El capital por inflación; los intereses se calculan sobre el capital ajustado","Solo el cupón por inflación","El precio por tipo de cambio","Nada: paga tasa fija"],k:0,e:"El residual se multiplica por CER<sub>hoy</sub>/CER<sub>inicial</sub> y el cupón real se aplica sobre ese capital."},
+{id:"c305",mod:3,t:"Operatoria de bonos",q:"Los intereses corridos se cuentan hasta:",o:["La fecha de liquidación","La fecha de concertación","El próximo pago de cupón","El vencimiento"],k:0,e:"El comprador paga los intereses devengados hasta que recibe el título (settlement)."},
+{id:"c306",mod:3,t:"Operatoria de bonos",q:"¿Por qué se cotiza en precio limpio?",o:["Porque no salta al pagarse el cupón y permite comparar","Porque incluye los intereses corridos","Porque es lo que efectivamente se paga","Porque es obligatorio por ley"],k:0,e:"El precio sucio cae el día del cupón aunque nada haya cambiado; el limpio no."},
+{id:"c307",mod:3,t:"Precio y TIR",q:"Un bono paga cupón 6% y su TIR es 8%. Entonces:",o:["Cotiza bajo la par","Cotiza sobre la par","Cotiza a la par","Depende de la duration"],k:0,e:"TIR &gt; cupón ⇒ el precio tiene que ser menor que el nominal."},
+{id:"c308",mod:3,t:"Precio y TIR",q:"¿Qué supuesto implícito tiene la TIR?",o:["Reinvertir los cupones a la misma TIR y mantener hasta el vencimiento","Que la tasa libre de riesgo no cambia","Que el bono no tiene riesgo de default","Que la curva es plana a la tasa del cupón"],k:0,e:"Si reinvertís a otra tasa o vendés antes, el retorno realizado difiere de la TIR."},
+{id:"c309",mod:3,t:"Precio y TIR",q:"La BEY de un bono es siempre:",o:["Menor que su TIR efectiva anual","Mayor que su TIR efectiva anual","Igual a la TIR","Igual al cupón"],k:0,e:"Es una tasa nominal semestral: 2[(1+TIR)<sup>½</sup> − 1] &lt; TIR."},
+{id:"c310",mod:3,t:"Medidas de riesgo",q:"¿Qué bono tiene mayor duration?",o:["Un cupón cero a 10 años","Un bono a 10 años con cupón 8%","Un bono a 5 años con cupón 2%","Un bono a 10 años con cupón 12%"],k:0,e:"Sin cupones, toda la ponderación está al final: duration = 10."},
+{id:"c311",mod:3,t:"Medidas de riesgo",q:"A igual duration, si las tasas se mueven fuerte en cualquier dirección, preferís el bono con:",o:["Más convexidad","Menos convexidad","Más cupón","Menos TIR"],k:0,e:"Con convexidad positiva ganás más cuando bajan las tasas y perdés menos cuando suben."},
+{id:"c312",mod:3,t:"Medidas de riesgo",q:"El DV01 se expresa en:",o:["Pesos o dólares por punto básico","Porcentaje del precio","Años","Puntos básicos"],k:0,e:"La duration es porcentual; el DV01 es en moneda."},
+{id:"c313",mod:3,t:"Medidas de riesgo",q:"Una posición “DV01 neutral” busca:",o:["No ganar ni perder ante movimientos paralelos de la curva","Eliminar el riesgo de default","Maximizar la TIR","Tener duration cero en cada bono"],k:0,e:"Compensa el DV01 de largos y cortos: queda expuesta solo a cambios de forma de la curva."},
+{id:"c314",mod:3,t:"Curva",q:"Las cortas bajan más que las largas porque la Fed recorta tasas. ¿Qué movimiento es y qué estrategia?",o:["Bull steepener: long bonos cortos","Bear flattener: short bonos cortos","Bull flattener: long bonos largos","Bear steepener: short bonos largos"],k:0,e:"Bajan tasas (bull) y se empina (las cortas caen más)."},
+{id:"c315",mod:3,t:"Curva",q:"Suben más las tasas largas que las cortas por mayor inflación esperada:",o:["Bear steepener","Bull steepener","Bear flattener","Bull flattener"],k:0,e:"Suben tasas (bear) y la curva se empina."},
+{id:"c316",mod:3,t:"Curva",q:"Según la hipótesis de expectativas, una curva con pendiente positiva indica que el mercado espera:",o:["Subas de las tasas cortas","Bajas de las tasas cortas","Tasas estables","Recesión"],k:0,e:"La tasa larga promedia las cortas esperadas: si es mayor, se esperan subas (sin prima por plazo)."},
+{id:"c317",mod:3,t:"Curva",q:"La tasa forward implícita entre 1 y 2 años es:",o:["La tasa que hoy podés trabar para invertir de 1 a 2 años","La tasa a 2 años dentro de un año","El promedio entre la tasa a 1 y a 2 años","La tasa que fija la Fed"],k:0,e:"Se garantiza hoy comprando el bono a 2 años y vendiendo el de 1 año."},
+{id:"c318",mod:3,t:"Riesgo de default",q:"Con el mismo precio de mercado, si suponés un recupero más alto, la probabilidad de default implícita:",o:["Sube","Baja","No cambia","Se vuelve negativa"],k:0,e:"La pérdida esperada (π·(1 − REC)) está fija por el precio: si cada default cuesta menos, tienen que ser más probables."},
+{id:"c319",mod:3,t:"Riesgo de default",q:"Si el mercado espera un default concentrado en los próximos dos años, la curva del emisor suele ser:",o:["Invertida","Positiva y empinada","Plana en cero","Igual a la curva libre de riesgo"],k:0,e:"Los bonos cortos cargan casi todo el riesgo y rinden más que los largos."},
+{id:"c401",mod:4,t:"Apalancamiento",q:"Si el ROA es menor que el costo de la deuda, más apalancamiento:",o:["Baja el ROE","Sube el ROE","No cambia el ROE","Elimina el riesgo"],k:0,e:"ROE = ROA + D/E·(ROA − i): con ROA &lt; i el término es negativo."},
+{id:"c402",mod:4,t:"Tipos de acciones",q:"Un CEDEAR es:",o:["Un certificado en Argentina que representa acciones extranjeras","Una acción preferida argentina","Un bono convertible","Un ETF de bonos"],k:0,e:"Equivalente local al ADR."},
+{id:"c403",mod:4,t:"Tipos de acciones",q:"En una liquidación, el accionista ordinario cobra:",o:["Último, lo que quede (residual claim)","Primero","Junto con los acreedores senior","Antes que las preferidas"],k:0,e:"Después de todos los acreedores y de las preferidas."},
+{id:"c404",mod:4,t:"Valuación",q:"Para pasar del valor de la firma al valor del equity:",o:["Restás la deuda neta","Sumás la deuda","Multiplicás por el beta","Restás los dividendos"],k:0,e:"Equity = firma − (deuda − caja)."},
+{id:"c405",mod:4,t:"Múltiplos",q:"Un P/E alto, frente a sus comparables, suele reflejar:",o:["Expectativas de crecimiento alto o menor riesgo","Que la acción está barata","Alto endeudamiento","Bajas ganancias futuras esperadas"],k:0,e:"Pagás más por cada peso de ganancia actual porque esperás que crezca."},
+{id:"c406",mod:4,t:"Múltiplos",q:"¿Por qué usar EV/EBITDA en lugar de P/E para comparar empresas?",o:["Porque neutraliza diferencias de estructura de capital","Porque incluye los dividendos","Porque usa precios históricos","Porque ignora la deuda"],k:0,e:"EV incluye la deuda y el EBITDA es antes de intereses: compara negocios, no financiamientos."},
+{id:"c407",mod:4,t:"Estilos",q:"Si suben las tasas de interés, ¿qué acciones suelen sufrir más?",o:["Growth: su valor depende de flujos lejanos","Value con dividendos altos","Bancos","Utilities reguladas"],k:0,e:"Duration alta: más sensibles a la tasa de descuento."},
+{id:"c408",mod:4,t:"Análisis técnico",q:"Un “golden cross” es:",o:["La media móvil corta cruza hacia arriba a la larga","El RSI supera 70","El precio rompe un soporte","El volumen cae a la mitad"],k:0,e:"Típicamente la de 50 ruedas cruza por encima de la de 200: señal alcista."},
+{id:"c409",mod:4,t:"Índices",q:"El S&P 500 se pondera por:",o:["Capitalización de mercado","Precio","Igual peso","Ganancias"],k:0,e:"El Dow Jones es el que pondera por precio."},
+{id:"c501",mod:5,t:"Riesgo y retorno",q:"Dos activos tienen el mismo retorno esperado. Un inversor averso al riesgo elige:",o:["El de menor desvío","El de mayor desvío","Es indiferente","El de mayor beta"],k:0,e:"Con igual media, menos varianza ⇒ más utilidad."},
+{id:"c502",mod:5,t:"Riesgo y retorno",q:"El Sharpe ratio mide:",o:["Exceso de retorno por unidad de riesgo total","Retorno por unidad de beta","Retorno absoluto","Riesgo de default"],k:0,e:"(E[r] − r<sub>f</sub>)/σ. El de retorno por beta es el índice de Treynor."},
+{id:"c503",mod:5,t:"Diversificación",q:"Con correlación −1 entre dos activos riesgosos:",o:["Se puede armar una cartera sin riesgo","La diversificación no sirve","El riesgo es el promedio ponderado","El retorno esperado es cero"],k:0,e:"Con ponderaciones adecuadas σ<sub>p</sub> = 0."},
+{id:"c504",mod:5,t:"Frontera eficiente",q:"La CAL óptima es la recta que:",o:["Sale de la tasa libre y es tangente a la frontera eficiente","Une la tasa libre con el portafolio de mínima varianza","Une los dos activos más riesgosos","Es horizontal en la tasa libre"],k:0,e:"Tangente = máxima pendiente = máximo Sharpe."},
+{id:"c505",mod:5,t:"VaR",q:"Un VaR diario de $1 millón al 95% significa:",o:["En 95 de cada 100 días la pérdida no supera $1 millón","La pérdida máxima posible es $1 millón","En 5 de cada 100 días se pierde exactamente $1 millón","El retorno esperado es −$1 millón"],k:0,e:"No dice cuánto se pierde en el 5% peor."},
+{id:"c506",mod:5,t:"Asignación de capital",q:"Un inversor neutral al riesgo (A = 0) frente a un activo con prima positiva:",o:["Invierte todo lo posible en el activo riesgoso","Pone todo en el libre de riesgo","Divide 50/50","No invierte"],k:0,e:"Solo le importa la media: maximiza el retorno esperado."},
+{id:"c601",mod:6,t:"CAPM",q:"En el CAPM, ¿qué riesgo se remunera?",o:["Solo el sistemático (beta)","El total (desvío)","Solo el idiosincrático","Ninguno"],k:0,e:"El idiosincrático se diversifica: no se paga."},
+{id:"c602",mod:6,t:"CAPM",q:"La SML relaciona:",o:["Retorno esperado con beta, para cualquier activo","Retorno con desvío, para carteras eficientes","Precio con TIR","Retorno con tamaño"],k:0,e:"La CML es la que usa σ y vale solo para eficientes."},
+{id:"c603",mod:6,t:"CAPM",q:"Una acción rindió 14% y el CAPM le exigía 11%. Su alfa es:",o:["+3%","−3%","14%","11%"],k:0,e:"Alfa = observado − requerido."},
+{id:"c604",mod:6,t:"CAPM y APT",q:"El modelo de Fama-French agrega al mercado:",o:["Tamaño (SMB) y valor (HML)","Inflación y producción","Momentum y liquidez","Tasa y tipo de cambio"],k:0,e:"Tres factores: mercado, tamaño y valor."}];
+
+/* Secuencia del final del 04/09/2024: g = generador (con números nuevos), i = índice dentro del grupo */
+const IMC_EXAM24=[{b:"x01"},{b:"x02"},{g:"bey"},{b:"x04"},{b:"x05"},{b:"x06"},{b:"x07"},{b:"x08"},{b:"x09"},{b:"x10"},
+ {b:"x11"},{b:"x12"},{g:"beta"},{g:"unDia"},{b:"x15"},{b:"x16"},{b:"x17"},{b:"x18"},{b:"x19"},{b:"x20"},
+ {b:"x21"},{g:"cleanDirty"},{b:"x23"},{b:"x24"},{b:"x25"},{b:"x26"},{b:"x27"},{g:"mdConv",i:0},{g:"mdConv",i:1},{b:"x30"},
+ {g:"roe",o:{t:0}},{g:"pbv"},{g:"fwdCont",o:{w:1}},{g:"defaultProb"},{b:"x35"},{b:"x36"},{b:"x37"},{g:"bond1y"},{b:"x39"},{g:"zeroIssue"},
+ {g:"scen",i:0},{g:"scen",i:1},{g:"scen",i:2},{b:"x44"},{b:"x45"},{b:"x46"},{b:"x47"},{b:"x48"},{b:"x49"},{b:"x50"}];
+if(typeof module!=="undefined")module.exports={IMC_MODS,IMC_LESSONS,IMC_BANK,IMC_EXAM24};
+/* IMC · generadores de ejercicios con números nuevos en cada intento.
+   Cada generador devuelve una o varias preguntas autocontenidas:
+   {q, opts, key, exp, num:{v,tol,unit,alt}}  (num permite responder escribiendo el número).
+   make(o): o permite fijar los datos (los tests reproducen las preguntas del final 04/09/2024). */
+const IMC_G=(()=>{
+const R=(a,b,s=1)=>{const n=Math.round((b-a)/s);return +(a+s*Math.floor(Math.random()*(n+1))).toFixed(10)};
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const nf=(x,d=2)=>{if(!isFinite(x))return String(x);const s=Math.abs(x).toFixed(d).split("."),i=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return(x<0&&+Math.abs(x).toFixed(d)!==0?"−":"")+i+(d?","+s[1]:"")};
+const pc=(x,d=2)=>nf(x*100,d)+"%";
+const mon=(x,d=2)=>(x<0?"−":"")+"$"+nf(Math.abs(x),d);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* opciones: correcta + distractores (errores típicos). Si faltan, completa con variaciones de ±7%, ±14%… */
+function mc(v,ws,f){const right=typeof v==="string"?v:f(v),seen=new Set([right]),out=[];
+  for(const w of ws){if(w==null)continue;if(typeof w!=="string"&&!isFinite(w))continue;const s=typeof w==="string"?w:f(w);if(!seen.has(s)){seen.add(s);out.push(s)}if(out.length===3)break}
+  if(typeof v==="string"){for(const s of ["Ninguna de las anteriores","No se puede determinar con estos datos","Depende del perfil del inversor"])if(out.length<3&&!seen.has(s)){seen.add(s);out.push(s)}}
+  else for(let k=1;out.length<3&&k<40;k++){const s=f(v*(1+0.07*Math.ceil(k/2)*(k%2?1:-1)));if(!seen.has(s)){seen.add(s);out.push(s)}}
+  const opts=sh([right,...out]);return{opts,key:opts.indexOf(right)}}
+const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],DIA=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const fd=d=>`${d.getUTCDate()}-${MES[d.getUTCMonth()]}-${String(d.getUTCFullYear()).slice(2)}`;
+const addD=(d,n)=>new Date(d.getTime()+n*864e5);
+function d360(a,b){let d1=Math.min(a.getUTCDate(),30),d2=b.getUTCDate();if(d2===31&&d1===30)d2=30;
+  return(b.getUTCFullYear()-a.getUTCFullYear())*360+(b.getUTCMonth()-a.getUTCMonth())*30+(d2-d1)}
+const pnum=(v,tol=.02)=>({v:v*100,tol,unit:"%"});
+const G={};
+function def(id,mod,topic,name,make){G[id]={id,mod,topic,name,make}}
+
+/* ───────── Módulo 2 · Cálculo financiero ───────── */
+const CAP=[[2,"semestral"],[4,"trimestral"],[12,"mensual"],[365,"diaria"]];
+def("tnaTea",2,"Cálculo financiero","TNA → TEA",(o={})=>{
+  const m=o.m?CAP.find(c=>c[0]===o.m):P(CAP),j=o.j??P([R(.03,.12,.0025),R(.2,.6,.01)]),v=Math.pow(1+j/m[0],m[0])-1,m2=m[0]===12?4:12;
+  return[{q:`Una colocación paga una TNA del ${pc(j)} con capitalización ${m[1]}. ¿Cuál es la TEA?`,
+    ...mc(v,[j,Math.pow(1+j/m2,m2)-1,m[0]!==365?Math.exp(j)-1:null,j*(1+j/2)],x=>pc(x)),num:pnum(v),
+    exp:`La TNA es una tasa <b>nominal</b>: se divide por la cantidad de capitalizaciones del año y se compone.<br>TEA = (1 + TNA/m)<sup>m</sup> − 1 = (1 + ${pc(j)}/${m[0]})<sup>${m[0]}</sup> − 1 = <b>${pc(v)}</b>.<br>Con más capitalizaciones por año la TEA crece (el límite es la capitalización continua: e<sup>TNA</sup> − 1 = ${pc(Math.exp(j)-1)}).`}]});
+def("teaTna",2,"Cálculo financiero","TEA → TNA",(o={})=>{
+  const m=o.m?CAP.find(c=>c[0]===o.m):P(CAP.slice(0,3)),i=o.i??P([R(.03,.12,.0025),R(.2,.8,.01)]),v=m[0]*(Math.pow(1+i,1/m[0])-1);
+  return[{q:`Querés obtener una TEA del ${pc(i)}. ¿Qué TNA con capitalización ${m[1]} tenés que pedir?`,
+    ...mc(v,[i,Math.log(1+i),i/m[0]*12/12*m[0]*(1-i/4),12*(Math.pow(1+i,1/12)-1)],x=>pc(x)),num:pnum(v),
+    exp:`Se despeja la TNA de TEA = (1 + TNA/m)<sup>m</sup> − 1:<br>TNA = m × [(1 + TEA)<sup>1/m</sup> − 1] = ${m[0]} × [(1 + ${pc(i)})<sup>1/${m[0]}</sup> − 1] = <b>${pc(v)}</b>.<br>Siempre TNA &lt; TEA cuando hay más de una capitalización por año.`}]});
+def("continua",2,"Cálculo financiero","Capitalización continua",(o={})=>{
+  const C=o.C??P([100000,250000,1000000]),r=o.r??R(.03,.4,.005),T=o.T??P([.5,1.5,2,3]),v=C*Math.exp(r*T);
+  return[{q:`Invertís ${mon(C,0)} a una tasa del ${pc(r)} anual con capitalización continua durante ${nf(T,1)} años. ¿Cuánto tenés al final?`,
+    ...mc(v,[C*Math.pow(1+r,T),C*(1+r*T),C*Math.pow(1+r/12,12*T)],x=>mon(x)),num:{v,tol:Math.max(1,v*1e-4),unit:"$"},
+    exp:`Con capitalización continua: Monto = C × e<sup>r·T</sup> = ${mon(C,0)} × e<sup>${nf(r,4)} × ${nf(T,1)}</sup> = <b>${mon(v)}</b>.<br>Es el máximo posible para una misma tasa nominal: capitalizar mensual da ${mon(C*Math.pow(1+r/12,12*T))}.`}]});
+def("unDia",2,"Cálculo financiero","Tasa a un día",(o={})=>{
+  const p=o.p??P([100,250,1000]),j=o.j??R(.2,.6,.05),v=p*(1+j/365);
+  return[{q:`Un activo vale ${mon(p,0)} y la TNA a un día es del ${pc(j,0)}. ¿Qué precio esperás mañana (arbitraje con la tasa)?`,
+    ...mc(v,[p*(1+j),p*(1+j/12),"No se puede determinar"],x=>mon(x)),num:{v,tol:.01,unit:"$"},
+    exp:`La tasa de un día es TNA/365 = ${pc(j)}/365 = ${pc(j/365,4)}. Precio esperado = ${mon(p,0)} × (1 + ${pc(j/365,4)}) = <b>${mon(v)}</b>.<br>Trampa típica: aplicar la tasa anual entera a un solo día.`}]});
+def("directo",2,"Cálculo financiero","Rendimiento directo y TEA",(o={})=>{
+  const j=o.j??P([R(.03,.1,.0025),R(.25,.5,.01)]),d=o.d??P([30,60,90,180]),dir=j*d/365,tea=Math.pow(1+dir,365/d)-1,w=o.w??P([0,1]);
+  if(w===0)return[{q:`Un plazo fijo a ${d} días paga una TNA del ${pc(j)} (base 365). ¿Cuál es el rendimiento directo del período?`,
+    ...mc(dir,[j*d/360,j,Math.pow(1+j,d/365)-1],x=>pc(x,3)),num:pnum(dir,.005),
+    exp:`Rendimiento directo = TNA × días/365 = ${pc(j)} × ${d}/365 = <b>${pc(dir,3)}</b>. Es lo que gana el capital en ese plazo, sin anualizar.`}];
+  return[{q:`Un plazo fijo a ${d} días paga una TNA del ${pc(j)} (base 365) y lo renovás siempre en las mismas condiciones. ¿Cuál es la TEA?`,
+    ...mc(tea,[j,dir,Math.pow(1+j*d/360,360/d)-1+.0005,Math.pow(1+dir,12)-1],x=>pc(x)),num:pnum(tea),
+    exp:`Directo = ${pc(j)} × ${d}/365 = ${pc(dir,3)}. Renovar ${nf(365/d,2)} veces por año: TEA = (1 + ${pc(dir,3)})<sup>365/${d}</sup> − 1 = <b>${pc(tea)}</b>.`}]});
+
+/* ───────── Módulo 3 · Bonos ───────── */
+def("bey",3,"Precio y TIR","Bond Equivalent Yield",(o={})=>{
+  const i=o.i??R(.05,.6,.01),v=2*(Math.sqrt(1+i)-1);
+  return[{q:`Un bono cotiza a una TIR (efectiva anual) del ${pc(i,0)}. ¿Cuál es su Bond Equivalent Yield (BEY)?`,
+    ...mc(v,[i,Math.pow(1+i/2,2)-1,"No se puede calcular sin conocer la capitalización"],x=>pc(x)),num:pnum(v),
+    exp:`La BEY expresa la TIR como tasa nominal con capitalización <b>semestral</b> (la convención de los Treasuries):<br>BEY = 2 × [(1 + TIR)<sup>1/2</sup> − 1] = 2 × [(1 + ${pc(i,0)})<sup>0,5</sup> − 1] = <b>${pc(v)}</b>.<br>Siempre BEY &lt; TIR efectiva.`}]});
+def("zeroIssue",3,"Precio y TIR","Emisión de un cupón cero",(o={})=>{
+  const M=o.M??P([50,100,200,250]),n=o.n??P([1,2,3,5]),r=o.r??R(.05,.15,.005),p=100/Math.pow(1+r,n),N=M*1e6/p;
+  return[{q:`Necesitás recaudar hoy US$ ${M} millones. Emitís bonos cupón cero a ${n} año${n>1?"s":""}, valor nominal 100, y el mercado los descuenta al ${pc(r,1)} anual. ¿Cuántos bonos tenés que vender?`,
+    ...mc(N,[M*1e6*p/100,N*100,M*1e6/100],x=>nf(x,0)+" bonos"),num:{v:N,tol:Math.max(5,N*2e-4),unit:"bonos"},
+    exp:`Precio de cada bono = 100/(1 + ${pc(r,1)})<sup>${n}</sup> = ${nf(p,4)}. Bonos = ${nf(M*1e6,0)} / ${nf(p,4)} = <b>${nf(N,0)}</b>.<br>Más bonos que ${nf(M*1e6/100,0)} porque se colocan bajo la par: al vencimiento pagás ${nf(N*100/1e6,2)} millones.`}]});
+def("bond1y",3,"Precio y TIR","Valuación relativa",(o={})=>{
+  const c=o.c??P([.06,.08,.1,.12]),T=o.T??P([1,1.5,2]),y=o.y??R(.06,.16,.005),cf=c/2*100;
+  let v=0,vs=0,ts=[];for(let t=.5;t<=T+1e-9;t+=.5){const f=cf+(Math.abs(t-T)<1e-9?100:0);v+=f/Math.pow(1+y,t);vs+=f/Math.pow(1+y/2,2*t);ts.push(t)}
+  const all=(c/2*100*ts.length+100)/Math.pow(1+y,T);
+  return[{q:`Querés valuar un bono a ${nf(T,1)} año${T>1?"s":""} que paga cupones semestrales de $${nf(cf,0)} y $100 al vencimiento. Un bono de igual plazo y riesgo (otra estructura de pagos) rinde una TIR efectiva anual del ${pc(y,1)}. ¿Cuánto vale tu bono?`,
+    ...mc(v,[vs,all,100*(1+c)/(1+y)],x=>mon(x)),num:{v,tol:.02,unit:"$"},
+    exp:`Valuación relativa: descontás <b>cada flujo</b> a la TIR del comparable, con el plazo en años: ${ts.map(t=>`${nf(cf+(Math.abs(t-T)<1e-9?100:0),0)}/(1+${pc(y,1)})<sup>${nf(t,1)}</sup>`).join(" + ")} = <b>${mon(v)}</b>.<br>Si tomaras ${pc(y,1)} como TNA semestral (dividir por 2) daría ${mon(vs)}: otra convención, otro precio.`}]});
+def("cleanDirty",3,"Operatoria de bonos","Precio limpio y sucio",(o={})=>{
+  const c=o.c??P([.05,.06,.08,.1,.12]),R0=o.R??P([100,100,80,60]);
+  let last=o.last??new Date(Date.UTC(P([2025,2026]),Math.floor(Math.random()*12),1+Math.floor(Math.random()*28)));
+  let tr=o.trade??addD(last,R(20,170));while(!o.trade&&(tr.getUTCDay()===0||tr.getUTCDay()>=5))tr=addD(tr,1);
+  const lag=o.lag??1,st=addD(tr,lag),days=d360(last,st),acc=R0*c*days/360,dirty=o.dirty??R(R0*.95,R0*1.1,.5),v=dirty-acc,
+    act=Math.round((st-last)/864e5),w1=dirty-R0*c*act/365,w2=dirty-R0*c*d360(last,tr)/360,w3=dirty+acc;
+  return[{q:`Bono con valor residual $${R0}, cupón ${pc(c,0)} anual pagadero semestralmente, base 30/360. Último pago: ${fd(last)}. Concertás el ${DIA[tr.getUTCDay()]} ${fd(tr)} con liquidación T+${lag} (sin feriados). Si el precio sucio (dirty) es $${nf(dirty,2)}, ¿cuál es el precio limpio (clean)?`,
+    ...mc(v,[w1,w2,w3,dirty-R0*c*d360(last,addD(st,1))/360],x=>mon(x)),num:{v,tol:.011,unit:"$"},
+    exp:`Los intereses corridos se cuentan hasta la <b>liquidación</b> (${fd(st)}), no hasta la concertación. Días 30/360 desde ${fd(last)}: ${days}.<br>Intereses corridos = ${R0} × ${pc(c,0)} × ${days}/360 = ${nf(acc,4)}.<br>Clean = dirty − corridos = ${nf(dirty,2)} − ${nf(acc,4)} = <b>${mon(v)}</b>.`}]});
+def("mdConv",3,"Medidas de riesgo","Duration modificada y convexidad",(o={})=>{
+  const MD=o.MD??R(2,9,.05),bp=o.bp??P([25,50,75,100,-25,-50,-100]),p=o.p??R(80,120,.5),C=o.C??R(20,90,.05),dy=bp/1e4,
+    d1=-MD*dy,d2=d1+.5*C*dy*dy,np=p*(1+d2),s=bp>0?"sube":"baja";
+  const dat=`Un bono tiene modified duration ${nf(MD,2)}, convexidad ${nf(C,2)} y precio $${nf(p,2)}. La TIR ${s} ${Math.abs(bp)} puntos básicos.`;
+  return[{q:`${dat} Usando solo la duration, ¿cuál es el cambio porcentual del precio?`,
+    ...mc(d1,[-d1,-MD*dy*p/100*100,-Math.sign(bp)*MD/100],x=>(x>0?"+":"")+pc(x)),num:pnum(d1),
+    exp:`%ΔP ≈ −MD × Δy = −${nf(MD,2)} × ${nf(dy*100,2)}% = <b>${(d1>0?"+":"")+pc(d1)}</b>. TIR y precio se mueven en sentido contrario.<br>En pesos sería ${mon(p*d1)}, pero la pregunta pide el <i>porcentaje</i>.`},
+   {q:`${dat} Usando duration <b>y</b> convexidad, ¿cuál es el nuevo precio?`,
+    ...mc(np,[p*(1+d1),p*(1+d1+C*dy*dy),p*(1-d1+.5*C*dy*dy)],x=>mon(x)),num:{v:np,tol:.011,unit:"$"},
+    exp:`%ΔP ≈ −MD·Δy + ½·Convexidad·Δy² = ${pc(d1,3)} + ½ × ${nf(C,2)} × (${nf(dy,4)})² = ${pc(d1,3)} + ${pc(.5*C*dy*dy,3)} = ${pc(d2,3)}.<br>Nuevo precio = ${nf(p,2)} × (1 ${d2<0?"−":"+"} ${pc(Math.abs(d2),3)}) = <b>${mon(np)}</b>. La convexidad siempre suma (con convexidad positiva).`}]});
+def("dv01",3,"Medidas de riesgo","DV01",(o={})=>{
+  const p=o.p??R(60,120,.5),MD=o.MD??R(1,9,.05),VN=o.VN??P([100000,500000,1000000]),v=MD*p/100*VN*1e-4;
+  return[{q:`Tenés VN ${nf(VN,0)} de un bono que cotiza a $${nf(p,2)} cada 100 de VN, con modified duration ${nf(MD,2)}. ¿Cuál es el DV01 de la posición?`,
+    ...mc(v,[MD*p*VN*1e-4,MD*p/100*VN*1e-2,MD*VN*1e-4],x=>mon(x)),num:{v,tol:Math.max(.01,v*1e-3),unit:"$"},
+    exp:`DV01 ≈ MD × valor de mercado × 0,0001. Valor de mercado = ${nf(p,2)}/100 × ${nf(VN,0)} = ${mon(p/100*VN)}.<br>DV01 = ${nf(MD,2)} × ${mon(p/100*VN)} × 0,0001 = <b>${mon(v)}</b> por cada punto básico.`}]});
+def("dv01Hedge",3,"Medidas de riesgo","Inmunizar con DV01",(o={})=>{
+  const pa=o.pa??R(100,500,.1),ma=o.ma??R(.2,.6,.01),va=o.va??P([500000,1000000]),pb=o.pb??R(100,300,.1),mb=o.mb??R(.6,1.6,.01),
+    ya=o.ya??P([50,75,100]),yb=o.yb??P([125,150,200]),N=ma*pa*va*ya/(mb*pb*yb);
+  return[{q:`Estás largo VN ${nf(va,0)} del bono A (precio $${nf(pa,1)} c/100 VN, MD ${nf(ma,2)}). Esperás que su TIR baje ${ya} pb y la del bono B (precio $${nf(pb,1)}, MD ${nf(mb,2)}) baje ${yb} pb. Para que la cartera no cambie de valor, ¿qué posición tomás en B?`,
+    ...mc("Vender "+nf(N,0)+" VN",["Vender "+nf(ma*pa*va/(mb*pb),0)+" VN","Comprar "+nf(N,0)+" VN","Vender "+nf(ma*va*ya/(mb*yb),0)+" VN"],x=>x),num:{v:N,tol:Math.max(10,N*2e-3),unit:"VN"},
+    exp:`Igualás las variaciones en pesos: MD<sub>A</sub>·P<sub>A</sub>·VN<sub>A</sub>·Δy<sub>A</sub> = MD<sub>B</sub>·P<sub>B</sub>·VN<sub>B</sub>·Δy<sub>B</sub> (precios por unidad de VN).<br>Ganancia esperada en A = ${nf(ma,2)} × ${nf(pa/100,3)} × ${nf(va,0)} × ${ya/100}% = ${mon(ma*pa/100*va*ya/1e4)}.<br>VN<sub>B</sub> = ${mon(ma*pa/100*va*ya/1e4)} / (${nf(mb,2)} × ${nf(pb/100,3)} × ${yb/100}%) = <b>${nf(N,0)}</b>, en posición <b>vendida</b> (el long gana si bajan las tasas; el short tiene que perder lo mismo).`}]});
+def("paridad",3,"Operatoria de bonos","Valor técnico y paridad",(o={})=>{
+  const R0=o.R??P([100,100,75,50]),c=o.c??P([.04,.05,.07,.09]),days=o.days??R(15,170),acc=R0*c*days/360,pc0=o.p??R(R0*.6,R0*1.08,.25),VT=R0+acc,v=(pc0+acc)/VT;
+  return[{q:`Un bono amortizó parte del capital: le quedan $${R0} de valor residual cada 100 de VN. Cupón ${pc(c,0)} anual, ${days} días corridos (30/360) desde el último pago. Cotiza dirty a $${nf(pc0+acc,2)}. ¿Cuál es su paridad?`,
+    ...mc(v,[(pc0+acc)/100,pc0/VT,(pc0+acc)/R0],x=>pc(x)),num:pnum(v,.05),
+    exp:`Valor técnico = residual + intereses corridos = ${R0} + ${R0} × ${pc(c,0)} × ${days}/360 = ${nf(VT,3)}.<br>Paridad (operando dirty) = precio dirty / valor técnico = ${nf(pc0+acc,2)} / ${nf(VT,3)} = <b>${pc(v)}</b> → ${v<1?"cotiza bajo la par":"cotiza sobre la par"}.<br>Error típico: dividir por 100 (el VN original) cuando el bono ya amortizó.`}]});
+def("cer",3,"Operatoria de bonos","Bonos CER: ajuste de capital",(o={})=>{
+  const c0=o.c0??R(200,400,.01),k=o.k??R(1.3,4,.01),c1=+(c0*k).toFixed(2),cup=o.cup??P([.01,.02,.04]),days=o.days??R(20,160),
+    adj=100*c1/c0,acc=adj*cup*days/360,v=adj+acc;
+  return[{q:`Un bono CER emitido con CER inicial ${nf(c0,2)} paga cupón real ${pc(cup,0)} anual (30/360). Hoy el CER es ${nf(c1,2)} y pasaron ${days} días desde el último cupón. ¿Cuál es el valor técnico cada 100 de VN?`,
+    ...mc(v,[adj,100+100*cup*days/360,100*c1/c0+100*cup*days/360],x=>nf(x,2)),num:{v,tol:.02,unit:""},
+    exp:`Capital ajustado = 100 × CER<sub>hoy</sub>/CER<sub>inicial</sub> = 100 × ${nf(c1,2)}/${nf(c0,2)} = ${nf(adj,3)}.<br>Los intereses se calculan sobre el capital <b>ajustado</b>: ${nf(adj,3)} × ${pc(cup,0)} × ${days}/360 = ${nf(acc,3)}.<br>Valor técnico = <b>${nf(v,2)}</b>.`}]});
+
+/* ───────── Módulo 3 · Curva y forwards ───────── */
+def("fwdCont",3,"Curva y forwards","Forward con tasas continuas",(o={})=>{
+  const t1=o.t1??P([30,60,90]),t2=o.t2??2*t1,r1=o.r1??P([R(.03,.06,.0025),R(.3,.45,.005)]),r2=o.r2??(r1+R(-.02,.04,.0025)),
+    F=(r2*t2-r1*t1)/(t2-t1),bp=Math.round((F-r1)*1e4),w=o.w??P([0,1]);
+  if(w===0)return[{q:`Con tasas continuas, la tasa a ${t1} días es ${pc(r1,2)} y a ${t2} días ${pc(r2,2)} (anuales). ¿Cuál es la tasa forward implícita entre el día ${t1} y el ${t2}?`,
+    ...mc(F,[(r1+r2)/2,r2,r2-r1+r2*0],x=>pc(x)),num:pnum(F),
+    exp:`Continua: R<sub>1</sub>T<sub>1</sub> + F(T<sub>2</sub>−T<sub>1</sub>) = R<sub>2</sub>T<sub>2</sub> ⇒ F = (R<sub>2</sub>T<sub>2</sub> − R<sub>1</sub>T<sub>1</sub>)/(T<sub>2</sub> − T<sub>1</sub>) = (${pc(r2)}×${t2} − ${pc(r1)}×${t1})/${t2-t1} = <b>${pc(F)}</b>.`}];
+  const dir=bp>=0?"suba":"baje",ab=Math.abs(bp),f=x=>`Invertir a ${t1} días y renovar solo si esperás que la tasa ${x>=0?"suba":"baje"} más de ${Math.abs(x)} pb`;
+  return[{q:`Con tasas continuas, la tasa a ${t1} días es ${pc(r1,1)} y a ${t2} días ${pc(r2,1)} (anuales). ¿Qué recomendás?`,
+    ...mc(f(bp),[f(Math.round((r2-r1)*1e4)),f(bp+100),f(bp-100)],x=>x),
+    exp:`Forward ${t1}→${t2} = (${pc(r2,1)}×${t2} − ${pc(r1,1)}×${t1})/${t2-t1} = ${pc(F)}. Es la tasa a la que hoy podés “trabar” la renovación.<br>Ir corto y renovar solo conviene si esperás que la tasa a ${t1} días, dentro de ${t1} días, quede por encima de ${pc(F)}: que ${dir} <b>más de ${ab} pb</b> respecto de hoy. Con exactamente ${ab} pb sos indiferente.`}]});
+function curve(o){const r6=o.r6??R(.02,.06,.0001),r12=o.r12??+(r6+R(-.01,.01,.0001)).toFixed(4),r24=o.r24??+(r12+R(-.012,.01,.0001)).toFixed(4);
+  const d6=r6/2,f612=2*((1+r12)/(1+d6)-1),f1224=Math.pow(1+r24,2)/(1+r12)-1,f1224s=(1+2*r24)/(1+r12)-1;return{r6,r12,r24,d6,f612,f1224,f1224s}}
+def("fwdSimple",3,"Curva y forwards","Forwards con la curva",(o={})=>{
+  const k=curve(o),w=o.w??P([0,1,2]),tab=`Curva (TNA, 30/360): 6 meses ${pc(k.r6)}, 1 año ${pc(k.r12)}, 2 años ${pc(k.r24)}.`;
+  if(w===0)return[{q:`${tab} ¿Qué rendimiento directo obtenés a seis meses?`,...mc(k.d6,[k.r6,Math.pow(1+k.r6,.5)-1-0.0004,k.r6/12*6/2],x=>pc(x,3)),num:pnum(k.d6,.005),
+    exp:`Directo 6 meses = TNA × 180/360 = ${pc(k.r6)} / 2 = <b>${pc(k.d6,3)}</b>.`}];
+  if(w===1)return[{q:`${tab} ¿Cuál es la forward a 6 meses dentro de 6 meses, expresada como TNA?`,...mc(k.f612,[2*k.r12-k.r6,(1+k.r12)/(1+k.d6)-1,k.r12],x=>pc(x)),num:pnum(k.f612),
+    exp:`(1 + ${pc(k.d6,3)}) × (1 + F/2) = 1 + ${pc(k.r12)} ⇒ F/2 = ${pc(k.f612/2,4)} ⇒ F = <b>${pc(k.f612)}</b> TNA.<br>Sin multiplicar por 2 te queda el directo del semestre (${pc(k.f612/2,3)}), no la TNA.`}];
+  return[{q:`${tab} ¿Qué tasa a 1 año espera el mercado dentro de 1 año? (para 2 años, capitalización anual)`,...mc(k.f1224,[2*k.r24-k.r12+.0003,k.r24,k.r24-k.r12+k.r24*0+k.r12/2],x=>pc(x)),num:{v:k.f1224*100,tol:.02,unit:"%",alt:[k.f1224s*100]},
+    exp:`(1 + r<sub>1</sub>) × (1 + F<sub>1,2</sub>) = (1 + r<sub>2</sub>)<sup>2</sup> ⇒ F = (1 + ${pc(k.r24)})² / (1 + ${pc(k.r12)}) − 1 = <b>${pc(k.f1224)}</b>.<br>Si tratás la tasa a 2 años como simple (1 + 2 × ${pc(k.r24)}) da ${pc(k.f1224s)}: aclará siempre la convención.`}]});
+def("defaultProb",3,"Riesgo de default","Probabilidad de default implícita",(o={})=>{
+  const T=o.T??P([1,2,3]),rf=o.rf??R(.01,.05,.005),REC=o.REC??P([.2,.25,.3,.4]),pi=o.pi??R(.04,.3,.01),
+    p=o.p??((1-pi)+pi*REC)*100/Math.pow(1+rf,T),tir=Math.pow(100/p,1/T)-1,v=(1-p*Math.pow(1+rf,T)/100)/(1-REC);
+  return[{q:`Un bono cupón cero a ${T} año${T>1?"s":""} de un emisor con riesgo de default vale hoy $${nf(p,2)} (VN 100, TIR ${pc(tir)}). La tasa libre de riesgo es ${pc(rf,1)} y el recupero en default, ${pc(REC,0)} del VN. Con neutralidad al riesgo, ¿qué probabilidad de default (acumulada hasta el vencimiento) descuenta el precio?`,
+    ...mc(v,[1-p*Math.pow(1+rf,T)/100,(tir-rf)/(1-REC),1-Math.pow(1-v,1/T)],x=>pc(x)),num:pnum(v,.05),
+    exp:`Neutral al riesgo: P = [(1 − π)·100 + π·REC·100] / (1 + r<sub>f</sub>)<sup>T</sup>.<br>Valor esperado al vencimiento = ${nf(p,2)} × (1 + ${pc(rf,1)})<sup>${T}</sup> = ${nf(p*Math.pow(1+rf,T),3)}.<br>100 − π × (100 − ${nf(REC*100,0)}) = ${nf(p*Math.pow(1+rf,T),3)} ⇒ π = <b>${pc(v)}</b>.<br>Olvidarse del recupero da ${pc(1-p*Math.pow(1+rf,T)/100)} (subestima π).`}]});
+
+/* ───────── Módulo 4 · Acciones ───────── */
+def("roe",4,"Análisis fundamental","ROE y apalancamiento",(o={})=>{
+  const a=o.a??R(.08,.25,.01),i=o.i??R(.03,.12,.005),L=o.L??P([.5,1,2,3]),t=o.t??P([0,0,.25,.35]),v=(a+L*(a-i))*(1-t);
+  return[{q:`Una empresa tiene ROA ${pc(a,0)}, paga una tasa promedio de ${pc(i,1)} sobre su deuda y su relación deuda/patrimonio es ${nf(L,1)}.${t?` Alícuota de impuestos: ${pc(t,0)}.`:" Ignorá impuestos."} ¿Cuál es el ROE?`,
+    ...mc(v,[a*(1-t),(a+(a-i))*(1-t),t?a+L*(a-i):a*(1+L)*(1-t),a*(1+L)],x=>pc(x,1)),num:pnum(v,.06),
+    exp:`ROE = [ROA + D/E × (ROA − i)] × (1 − t) = [${pc(a,0)} + ${nf(L,1)} × (${pc(a,0)} − ${pc(i,1)})] × (1 − ${pc(t,0)}) = <b>${pc(v,1)}</b>.<br>${a>i?"Como ROA &gt; costo de la deuda, el apalancamiento <b>sube</b> el ROE (y también su riesgo).":"Como ROA &lt; costo de la deuda, el apalancamiento <b>baja</b> el ROE."}`}]});
+def("pbv",4,"Múltiplos","P/BV y ROE",(o={})=>{
+  const bv=o.bv??P([100,200,500]),ra=o.ra??R(.08,.25,.01),rb=o.rb??R(.06,.2,.01),k=o.k??P([0,1,-1]),ma=o.ma??bv*R(1.5,4,.5),
+    mb=o.mb??(k===0?ma/ra*rb:ma/ra*rb*(k>0?1.4:.65)),qa=ma/bv/ra,qb=mb/bv/rb;
+  const O=["Vender A y comprar B: A está cara","Vender B y comprar A: B está cara","Indiferente: la diferencia de P/BV se explica por la de ROE","No se puede comparar sin el P/E"];
+  const key=Math.abs(qa-qb)/qb<.02?2:qa>qb?0:1;
+  return[{q:`Dos empresas casi idénticas con el mismo patrimonio neto ($${bv} M). A vale $${nf(ma,0)} M y tiene ROE ${pc(ra,0)}; B vale $${nf(mb,0)} M y tiene ROE ${pc(rb,0)}. Mirando solo el P/BV, ¿qué hacés?`,
+    opts:O,key,num:null,
+    exp:`P/BV de A = ${nf(ma/bv,2)}; de B = ${nf(mb/bv,2)}. Pero un P/BV mayor se justifica con un ROE mayor: comparo P/BV por punto de ROE.<br>A: ${nf(ma/bv,2)}/${nf(ra*100,0)} = ${nf(qa/100,4)}; B: ${nf(mb/bv,2)}/${nf(rb*100,0)} = ${nf(qb/100,4)}.<br>${key===2?"Son iguales: <b>indiferente</b>.":key===0?"A paga más por cada punto de ROE: <b>A está cara</b>.":"B paga más por cada punto de ROE: <b>B está cara</b>."}`}]});
+def("gordon",4,"Análisis fundamental","Modelo de Gordon",(o={})=>{
+  const D=o.D??R(1,6,.1),g=o.g??R(.01,.06,.005),ke=o.ke??+(g+R(.04,.1,.005)).toFixed(4),v=D*(1+g)/(ke-g);
+  return[{q:`Una acción acaba de pagar un dividendo de $${nf(D,2)}, que crecerá al ${pc(g,1)} anual para siempre. El costo del equity es ${pc(ke,1)}. ¿Cuánto vale hoy?`,
+    ...mc(v,[D/(ke-g),D*(1+g)/ke,D*(1+g)/(ke+g)],x=>mon(x)),num:{v,tol:.02,unit:"$"},
+    exp:`P<sub>0</sub> = D<sub>1</sub>/(k<sub>e</sub> − g) con D<sub>1</sub> = D<sub>0</sub>(1 + g) = ${nf(D*(1+g),3)}.<br>P<sub>0</sub> = ${nf(D*(1+g),3)} / (${pc(ke,1)} − ${pc(g,1)}) = <b>${mon(v)}</b>. Error típico: usar el dividendo ya pagado (D<sub>0</sub>).`}]});
+
+/* ───────── Módulo 5 · Portafolios ───────── */
+const SC=[[.5,.3,.2],[.4,.4,.2],[.25,.5,.25],[.6,.25,.15],[.5,.25,.25]];
+def("scen",5,"Riesgo y retorno","Escenarios: retorno, volatilidad y Sharpe",(o={})=>{
+  const p=o.p??P(SC),rb=o.rb??R(.05,.18,.01),rg=o.rg??+(rb+R(.03,.15,.01)).toFixed(2),rm=o.rm??R(-.2,0,.01),rf=o.rf??R(.01,.05,.005),r=[rb,rg,rm];
+  const E=p.reduce((s,x,k)=>s+x*r[k],0),V=p.reduce((s,x,k)=>s+x*(r[k]-E)**2,0),sd=Math.sqrt(V),sh=(E-rf)/sd,avg=(rb+rg+rm)/3,
+    sdu=Math.sqrt(r.reduce((s,x)=>s+(x-avg)**2,0)/3);
+  const dat=`El activo A tiene tres escenarios: base (prob. ${pc(p[0],0)}, retorno ${pc(rb,0)}), bueno (${pc(p[1],0)}, ${pc(rg,0)}) y malo (${pc(p[2],0)}, ${pc(rm,0)}).`;
+  return[{q:`${dat} ¿Cuál es el retorno esperado a un año?`,...mc(E,[avg,rb,p[0]*rb+p[1]*rg],x=>pc(x)),num:pnum(E),
+    exp:`E[r] = Σ prob × retorno = ${pc(p[0],0)}×${pc(rb,0)} + ${pc(p[1],0)}×${pc(rg,0)} + ${pc(p[2],0)}×(${pc(rm,0)}) = <b>${pc(E)}</b>.`},
+   {q:`${dat} ¿Cuál es la volatilidad (desvío estándar) del retorno?`,...mc(sd,[sdu,V,sd*sd*10],x=>pc(x,1)),num:pnum(sd,.06),
+    exp:`σ² = Σ prob × (r − E[r])² = ${r.map((x,k)=>`${pc(p[k],0)}×(${pc(x-E,2)})²`).join(" + ")} = ${nf(V*1e4,2)} (%²).<br>σ = √σ² = <b>${pc(sd,1)}</b>. Los desvíos se ponderan por probabilidad, no en partes iguales (eso daría ${pc(sdu,1)}).`},
+   {q:`${dat} Con una tasa libre de riesgo de ${pc(rf,1)}, ¿cuál es el Sharpe ratio?`,...mc(sh,[E/sd,(E-rf)/V,(E-rf)/sdu],x=>nf(x,2)),num:{v:sh,tol:.011,unit:""},
+    exp:`E[r] = ${pc(E)}, σ = ${pc(sd)}. Sharpe = (E[r] − r<sub>f</sub>)/σ = (${pc(E)} − ${pc(rf,1)})/${pc(sd)} = <b>${nf(sh,2)}</b>: exceso de retorno por unidad de riesgo total.`}]});
+def("beta",6,"CAPM","Beta",(o={})=>{
+  const cv=o.cv??R(.001,.006,.0001),vm=o.vm??R(.001,.004,.0001),v=cv/vm;
+  return[{q:`La covarianza entre el activo A y el mercado es ${pc(cv)} y la varianza del mercado es ${pc(vm)}. ¿Cuál es el beta de A?`,
+    ...mc(v,[vm/cv,cv/Math.sqrt(vm)/10,1],x=>nf(x,2)),num:{v,tol:.011,unit:""},
+    exp:`β = Cov(r<sub>A</sub>, r<sub>M</sub>)/Var(r<sub>M</sub>) = ${pc(cv)}/${pc(vm)} = <b>${nf(v,2)}</b>.${v>1?" Mayor a 1: amplifica los movimientos del mercado.":" Menor a 1: más defensivo que el mercado."}`}]});
+def("port2",5,"Diversificación","Volatilidad de una cartera de dos activos",(o={})=>{
+  const w=o.w??R(.2,.8,.1),s1=o.s1??R(.1,.3,.01),s2=o.s2??R(.15,.45,.01),rho=o.rho??R(-.5,.9,.05),w2=1-w,
+    v=Math.sqrt(w*w*s1*s1+w2*w2*s2*s2+2*w*w2*rho*s1*s2);
+  return[{q:`Armás una cartera con ${pc(w,0)} en A (σ ${pc(s1,0)}) y ${pc(w2,0)} en B (σ ${pc(s2,0)}). La correlación entre ambos es ${nf(rho,2)}. ¿Cuál es la volatilidad de la cartera?`,
+    ...mc(v,[w*s1+w2*s2,Math.sqrt(w*w*s1*s1+w2*w2*s2*s2),Math.sqrt(w*w*s1*s1+w2*w2*s2*s2+w*w2*rho*s1*s2)],x=>pc(x)),num:pnum(v,.03),
+    exp:`σ<sub>p</sub> = √(w²σ<sub>A</sub>² + (1−w)²σ<sub>B</sub>² + 2w(1−w)ρσ<sub>A</sub>σ<sub>B</sub>) = <b>${pc(v)}</b>.<br>El promedio ponderado (${pc(w*s1+w2*s2)}) solo vale con ρ = 1: con ρ &lt; 1 diversificar reduce riesgo.`}]});
+def("capm",6,"CAPM","Retorno requerido (CAPM)",(o={})=>{
+  const rf=o.rf??R(.02,.05,.0025),b=o.b??R(.4,1.8,.05),rm=o.rm??+(rf+R(.04,.08,.0025)).toFixed(4),v=rf+b*(rm-rf);
+  return[{q:`Tasa libre de riesgo ${pc(rf)}, retorno esperado del mercado ${pc(rm)} y beta ${nf(b,2)}. Según el CAPM, ¿qué retorno exigís a la acción?`,
+    ...mc(v,[rf+b*rm,b*rm,rm+b*(rm-rf)],x=>pc(x)),num:pnum(v),
+    exp:`E[r] = r<sub>f</sub> + β × (E[r<sub>M</sub>] − r<sub>f</sub>) = ${pc(rf)} + ${nf(b,2)} × (${pc(rm)} − ${pc(rf)}) = <b>${pc(v)}</b>. La prima de mercado se multiplica por beta; la tasa libre no.`}]});
+def("alloc",5,"Asignación de capital","Cuánto poner en el activo riesgoso",(o={})=>{
+  const A=o.A??P([2,3,4,5]),E=o.E??R(.08,.15,.005),rf=o.rf??R(.02,.05,.005),s=o.s??R(.15,.3,.01),v=(E-rf)/(A*s*s);
+  return[{q:`Un inversor con aversión al riesgo A = ${A} (utilidad U = E[r] − ½·A·σ²) puede combinar un portafolio riesgoso (E[r] ${pc(E,1)}, σ ${pc(s,0)}) con la tasa libre de ${pc(rf,1)}. ¿Qué proporción pone en el riesgoso?`,
+    ...mc(v,[(E-rf)/(A*s),E/(A*s*s),(E-rf)/(s*s)],x=>pc(x,1)),num:pnum(v,.06),
+    exp:`y* = (E[r] − r<sub>f</sub>)/(A × σ²) = (${pc(E,1)} − ${pc(rf,1)})/(${A} × ${nf(s*s,4)}) = <b>${pc(v,1)}</b>.${v>1?" Más de 100%: se endeuda a la tasa libre para invertir más.":""} Con más aversión (A mayor), menos riesgo.`}]});
+def("var",5,"VaR","Valor a riesgo paramétrico",(o={})=>{
+  const V=o.V??P([1e6,5e6,1e7]),s=o.s??R(.15,.45,.01),d=o.d??P([1,10,20]),c=o.c??P([[.95,1.645],[.99,2.326]]),v=c[1]*s*Math.sqrt(d/252)*V,c2=c[0]===.95?2.326:1.645;
+  return[{q:`Cartera de ${mon(V,0)} con volatilidad anual ${pc(s,0)} (retorno medio ≈ 0, normal, 252 días hábiles). ¿Cuál es el VaR a ${d} día${d>1?"s":""} con ${pc(c[0],0)} de confianza?`,
+    ...mc(v,[c[1]*s*d/252*V,c[1]*s*V,c2*s*Math.sqrt(d/252)*V],x=>mon(x,0)),num:{v,tol:Math.max(1,v*2e-3),unit:"$"},
+    exp:`σ del horizonte = ${pc(s,0)} × √(${d}/252) = ${pc(s*Math.sqrt(d/252),3)}. VaR = z × σ × valor = ${c[1]} × ${pc(s*Math.sqrt(d/252),3)} × ${mon(V,0)} = <b>${mon(v,0)}</b>.<br>Lectura: con ${pc(c[0],0)} de confianza no perdés más que eso en ${d} día${d>1?"s":""}; no dice cuánto perdés en el ${pc(1-c[0],0)} restante.`}]});
+
+/* ───────── Parte B: ejercicios de desarrollo (formato del final, 15 puntos cada uno) ───────── */
+function parteB1(o={}){
+  const A={n:"T"+P(["5","2","3"])+"X"+P(["4","5","6"]),p:o.pa??R(150,500,.1),y:o.ya0??R(-.02,.05,.001),md:o.ma??R(.2,.5,.01)},
+    B={n:"TZX"+P(["26","27","28"]),p:o.pb??R(120,300,.1),y:o.yb0??+(A.y+R(.01,.06,.001)).toFixed(3),md:o.mb??R(.65,1.5,.01)},
+    VA=o.va??1000000,da=o.da??P([50,75,100]),db=o.db??P([125,150,200]),N=A.md*A.p*VA*da/(B.md*B.p*db),
+    ra=o.ra??P([25,50,75,100]),rb=o.rb??P([75,100,150,200,250]),pl=A.md*A.p/100*VA*ra/1e4-B.md*B.p/100*N*rb/1e4;
+  const fa=x=>(x<0?"−":"+")+mon(Math.abs(x),0);
+  return{t:"Ejercicio 1 · Bonos CER, curva y DV01",
+    intro:`Dos bonos ajustables por CER: <b>${A.n}</b> (corto) precio $${nf(A.p,1)} c/100 VN, TIR real ${pc(A.y,1)}, modified duration ${nf(A.md,2)}; <b>${B.n}</b> (largo) precio $${nf(B.p,1)}, TIR real ${pc(B.y,1)}, MD ${nf(B.md,2)}.`,
+    parts:[
+     {q:"a) Mirando las TIR, ¿qué te dicen sobre la cobertura contra la inflación?",type:"mc",...(()=>{const ok=A.y>0?"Con TIR real positiva, mantenidos al vencimiento le ganan a la inflación medida por CER, pero la cobertura no es plena: el CER ajusta con rezago y es un índice general":"El corto tiene TIR real negativa: aun ajustando por CER, rinde menos que la inflación medida si se mantiene al vencimiento";
+        return mc(ok,["Cubren plenamente cualquier escenario porque el capital se ajusta todos los días por la inflación del mes","No cubren: una TIR positiva significa que la inflación supera el rendimiento","Solo el bono largo cubre, porque el corto vence antes de que se publique la inflación"],x=>x)})(),
+      exp:`Un bono CER promete TIR real: si la TIR es ${A.y>0?"positiva":"negativa"}, al vencimiento el rendimiento ${A.y>0?"supera":"queda por debajo de"} la inflación <i>medida por el CER</i>. Plena no es: el CER tiene rezago, mide un índice general (no tu canasta) y, si vendés antes, el precio depende de la TIR de ese momento.`},
+     {q:`b) Si la próxima inflación sorprende al alza y la curva CER baja más en el tramo largo, ¿qué pasa con el spread ${B.n} − ${A.n}?`,type:"mc",
+      ...mc("Se achica: bull flattener",["Se amplía: bull steepener","Se achica: bear flattener","Se amplía: bear steepener"],x=>x),
+      exp:`Bajan las TIR (bull) y bajan más las largas: el spread largo − corto se <b>achica</b> → la curva se aplana: <b>bull flattener</b>. Estrategia asociada: comprar el tramo largo.`},
+     {q:`c) Estás largo VN ${nf(VA,0)} de ${A.n} y querés inmunizar ante una baja de ${da} pb en su TIR y de ${db} pb en la de ${B.n}. ¿Cuántos VN de ${B.n} vendés?`,type:"num",v:N,tol:Math.max(50,N*.003),unit:"VN",
+      exp:`Igualás DV01 × movimiento: ${nf(A.md,2)} × ${nf(A.p/100,3)} × ${nf(VA,0)} × ${da} pb = ${nf(B.md,2)} × ${nf(B.p/100,3)} × VN × ${db} pb.<br>Ganancia esperada en el largo: ${mon(A.md*A.p/100*VA*da/1e4,2)}. VN<sub>${B.n}</sub> = <b>${nf(N,0)}</b> vendidos.`},
+     {q:`d) Después del dato, la TIR de ${A.n} bajó ${ra} pb y la de ${B.n} ${rb} pb. ¿Resultado neto de la cartera, en $? (positivo = ganancia)`,type:"num",v:pl,tol:Math.max(5,Math.abs(pl)*.01),unit:"$",
+      exp:`Largo ${A.n}: +${nf(A.md,2)} × ${mon(A.p/100*VA,0)} × ${ra/100}% = ${fa(A.md*A.p/100*VA*ra/1e4)}.<br>Corto ${B.n}: −${nf(B.md,2)} × ${mon(B.p/100*N,0)} × ${rb/100}% = ${fa(-B.md*B.p/100*N*rb/1e4)}.<br>Neto = <b>${fa(pl)}</b>. ${Math.abs(pl)<1?"Neutral.":pl>0?"La cobertura sobró: el largo ganó más de lo que perdió el corto.":"El corto perdió más de lo que ganó el largo: el tramo largo bajó más de lo previsto (la cobertura era de más)."}`}]}}
+function parteB2(o={}){
+  const k=curve(o),rl=o.rl??R(.025,.045,.0005),dn=k.f1224<k.r12,ch=k.f1224-k.r12,chs=k.f1224s-k.r12,exr=o.ex??+(k.f1224+(P([-1,1]))*R(.004,.012,.0005)).toFixed(4);
+  return{t:"Ejercicio 2 · Curva de Treasuries y tasas forward",
+    intro:`Curva de Treasuries (TNA, 30/360): 6 meses ${pc(k.r6)}, 1 año ${pc(k.r12)}, 2 años ${pc(k.r24)}, 3 años ${pc(rl)}. Para plazos mayores a un año, capitalización anual.`,
+    parts:[
+     {q:"a) ¿Qué rendimiento directo obtenés de aquí a seis meses? (%)",type:"num",v:k.d6*100,tol:.006,unit:"%",exp:`${pc(k.r6)} × 180/360 = <b>${pc(k.d6,3)}</b>.`},
+     {q:"b) ¿Qué tasa obtenés a un año? (%)",type:"num",v:k.r12*100,tol:.006,unit:"%",exp:`Es la TNA a un año: con 30/360 y un solo pago, directo = TNA = <b>${pc(k.r12)}</b>.`},
+     {q:"c) ¿Forward a 6 meses dentro de 6 meses, como TNA? (%)",type:"num",v:k.f612*100,tol:.012,unit:"%",exp:`(1 + ${pc(k.d6,3)})(1 + F/2) = 1 + ${pc(k.r12)} ⇒ F = <b>${pc(k.f612)}</b>.`},
+     {q:"d) ¿Qué tasa a 12 meses espera el mercado dentro de 12 meses? (%)",type:"num",v:k.f1224*100,alt:[k.f1224s*100],tol:.012,unit:"%",
+      exp:`(1 + ${pc(k.r24)})² / (1 + ${pc(k.r12)}) − 1 = <b>${pc(k.f1224)}</b>. Si la tasa a 2 años se trata como simple: (1 + 2×${pc(k.r24)})/(1 + ${pc(k.r12)}) − 1 = ${pc(k.f1224s)} (se acepta, aclarando la convención).`},
+     {q:"e) ¿Qué dice la curva forward sobre las expectativas de tasas?",type:"mc",...mc(dn?"Que el mercado espera bajas de tasas":"Que el mercado espera subas de tasas",[dn?"Que el mercado espera subas de tasas":"Que el mercado espera bajas de tasas","Que el mercado espera tasas estables","Nada: las forwards no contienen información de expectativas"],x=>x),
+      exp:`Forward 1 año dentro de 1 año = ${pc(k.f1224)} ${dn?"&lt;":"&gt;"} spot a 1 año ${pc(k.r12)}: bajo la hipótesis de expectativas, el mercado descuenta <b>${dn?"bajas":"subas"}</b>.`},
+     {q:"f) ¿De qué magnitud es el cambio esperado en la tasa spot a un año? (en puntos porcentuales, con signo)",type:"num",v:ch*100,alt:[chs*100],tol:.012,unit:"pp",
+      exp:`${pc(k.f1224)} − ${pc(k.r12)} = <b>${nf(ch*100,2)} pp</b> (${nf(chs*100,2)} pp con la convención simple).`},
+     {q:`g) Esperás que la tasa a 1 año dentro de un año sea ${pc(exr)}. ¿Qué hacés con los Treasuries a 1 y 2 años?`,type:"mc",
+      ...mc(exr<k.f1224?"Comprar el de 2 años y vender el de 1 año":"Vender el de 2 años y comprar el de 1 año",[exr<k.f1224?"Vender el de 2 años y comprar el de 1 año":"Comprar el de 2 años y vender el de 1 año","Comprar ambos en igual monto","No hacer nada: la curva ya refleja tu expectativa"],x=>x),
+      exp:`Tu tasa esperada (${pc(exr)}) ${exr<k.f1224?"es menor":"es mayor"} que la forward (${pc(k.f1224)}). ${exr<k.f1224?"Si la tasa termina más baja, el bono a 2 años se valoriza más que lo que descuenta el mercado: <b>long 2 años, short 1 año</b>.":"Si la tasa termina más alta, el bono a 2 años pierde: <b>short 2 años, long 1 año</b> (y renovás a la tasa más alta)."}`}]}}
+return{G,mc,nf,pc,mon,P,R,sh,parteB1,parteB2,d360,
+  list:()=>Object.values(G),make:(id,o)=>G[id].make(o||{}).map(x=>Object.assign({gen:id,mod:G[id].mod,topic:G[id].topic},x))};
+})();
+if(typeof module!=="undefined")module.exports=IMC_G;
+/* IMC · app: lecciones, práctica adaptativa, simulacro en formato del final y progreso.
+   Guarda registros inmutables en la colección "game": {cid, kind, ..., xp, at}. */
+const IMC=(()=>{
+const {G,parteB1,parteB2,nf,pc,sh}=IMC_G;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MOD=Object.fromEntries(IMC_MODS.map(m=>[m.n,m])),BANK=Object.fromEntries(IMC_BANK.map(b=>[b.id,b])),LES=Object.fromEntries(IMC_LESSONS.map(l=>[l.id,l]));
+const LS={get(k,d){try{const v=localStorage.getItem("imc-ui:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("imc-ui:"+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("imc-ui:"+k)}catch(e){}}};
+const GOAL=150,L="ABCDE",PTS=1.4;
+let log=[],col=null,writing=Promise.resolve();
+
+/* ───────── registros y marcador ───────── */
+function save(r){r=Object.assign({at:Date.now()},r);log.push(r);if(col)writing=writing.then(()=>col.add(r)).catch(()=>setSync("No se pudo guardar el último resultado.",true));renderStats();return r}
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
+const xpTot=()=>log.reduce((s,r)=>s+(r.xp||0),0);
+const level=x=>Math.floor(Math.sqrt(x/40))+1;
+function streak(){const days=new Set(log.filter(r=>r.xp>0).map(r=>dayKey(r.at)));let n=0;const d=new Date();if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);while(days.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderStats(){const x=xpTot(),h=log.filter(r=>dayKey(r.at)===dayKey(Date.now())).reduce((s,r)=>s+(r.xp||0),0);
+  $("s-lvl").textContent=level(x);$("s-xp").textContent=nf(x,0);$("s-streak").textContent=streak();$("s-day").textContent=(h>=GOAL?"✓ ":"")+h+"/"+GOAL;$("s-dm").style.width=Math.min(100,h/GOAL*100)+"%"}
+function setSync(t,w){const s=$("sync");s.textContent=t;s.className=w?"warn":""}
+let tt=0;function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
+const answers=()=>log.filter(r=>r.kind==="q");
+function accBy(f){const m={};answers().forEach(r=>{const k=f(r);if(k==null)return;(m[k]=m[k]||{n:0,c:0}).n++;if(r.correct)m[k].c++});return m}
+function lastByKey(){const m={};answers().slice().sort((a,b)=>a.at-b.at).forEach(r=>m[r.qk]=r);return m}
+const readSet=()=>new Set(log.filter(r=>r.kind==="lesson").map(r=>r.les));
+
+/* ───────── ítems ───────── */
+const LETTERREF=/(^|\s)[A-D](\s|,|$)|anteriores/;
+function fromBank(b,shuffle=true){let idx=b.o.map((_,i)=>i);if(shuffle&&!b.o.some(o=>LETTERREF.test(o)))idx=sh(idx);
+  return{qk:"b:"+b.id,src:"bank",id:b.id,mod:b.mod,topic:b.t,q:esc(b.q),opts:idx.map(i=>b.o[i]),key:idx.indexOf(b.k),cat:b.cat!=null?b.o[b.cat]:null,exp:b.e,nota:b.nota||"",ex:b.ex||0}}
+function fromGen(id,i,o){const arr=IMC_G.make(id,o),k=i!=null?i:Math.floor(Math.random()*arr.length),x=arr[k];
+  return Object.assign({qk:"g:"+id,src:"gen",id,calc:true,ex:0},x)}
+function genGroup(id,o){return IMC_G.make(id,o).map(x=>Object.assign({qk:"g:"+id,src:"gen",id,calc:true,ex:0},x))}
+function parseNum(s,v){s=String(s).trim().replace(/[\s$%]/g,"").replace(/−/g,"-");if(!s)return NaN;
+  const hasD=s.includes("."),hasC=s.includes(",");
+  if(hasD&&hasC){s=s.lastIndexOf(",")>s.lastIndexOf(".")?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"")}
+  else if(hasC)s=s.replace(/\./g,"").replace(",",".");
+  else if(hasD&&/^-?\d{1,3}(\.\d{3})+$/.test(s)&&Math.abs(v)>=1000)s=s.replace(/\./g,"");
+  return parseFloat(s)}
+const numOk=(x,n)=>isFinite(x)&&[n.v,...(n.alt||[])].some(v=>Math.abs(x-v)<=n.tol);
+const fmtNum=n=>n.unit==="%"?nf(n.v,2)+"%":n.unit==="$"?(n.v<0?"−$":"$")+nf(Math.abs(n.v),2):n.unit==="pp"?nf(n.v,2)+" pp":nf(n.v,Math.abs(n.v)>=1000?0:2)+(n.unit?" "+n.unit:"");
+
+/* Pregunta con corrección inmediata (lecciones y práctica). done(ok, respuesta, confianza) */
+function renderQ(el,it,o){
+  const tags=`<span class="tag">M${it.mod} · ${esc(it.topic)}</span>${it.ex?`<span class="tag ex">Final 04/09/2024 · P${it.ex}</span>`:""}${it.calc?`<span class="tag">números nuevos</span>`:""}`;
+  const useNum=o.numMode&&it.num;el.__it=it;
+  el.innerHTML=`${o.head||""}<div>${tags}</div><p class="q">${it.q}</p>
+   <div class="conf" role="group" aria-label="Confianza antes de responder"><span class="mu">Antes de responder:</span><button class="chip" data-c="seguro" aria-pressed="false">Seguro</button><button class="chip" data-c="dudo" aria-pressed="false">Dudo</button><button class="chip" data-c="adivino" aria-pressed="false">Adivino</button></div>
+   ${useNum?`<div class="num"><input id="numin" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta${it.num.unit?" en "+esc(it.num.unit):""}" placeholder="${it.num.unit==="%"?"ej. 12,34":"tu número"}"><span class="mu">${esc(it.num.unit||"")}</span><button class="btn pri" id="numgo">Comprobar</button></div>`
+    :`<div class="opts">${it.opts.map((t,i)=>`<button class="opt" data-i="${i}"><span class="L">${L[i]}</span><span>${t}</span></button>`).join("")}</div>`}
+   <div class="fbbox"></div>`;
+  let conf=null,doneF=false;
+  el.querySelectorAll(".conf .chip").forEach(b=>b.onclick=()=>{if(doneF)return;conf=b.dataset.c;el.querySelectorAll(".conf .chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
+  function finish(ok,ans,shown){doneF=true;el.querySelectorAll(".conf .chip").forEach(b=>b.disabled=true);
+    const fb=document.createElement("div");fb.className="fb "+(ok?"ok":"no");
+    fb.innerHTML=`<b>${ok?"Bien.":"No."}</b> ${ok?"":`Correcta: <b>${shown}</b>. `}${it.exp}`+(it.cat?`<div class="nota"><b>Ojo con la clave oficial:</b> marcó «${it.cat}». ${it.nota}</div>`:it.nota?`<div class="nota">${it.nota}</div>`:"");
+    el.querySelector(".fbbox").appendChild(fb);o.done(ok,ans,conf)}
+  if(useNum){const inp=el.querySelector("#numin"),go=()=>{const x=parseNum(inp.value,it.num.v);if(!isFinite(x)){inp.focus();return}inp.disabled=true;el.querySelector("#numgo").disabled=true;finish(numOk(x,it.num),inp.value,fmtNum(it.num))};
+    el.querySelector("#numgo").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};}
+  else el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(doneF)return;const i=+b.dataset.i,ok=i===it.key;
+    el.querySelectorAll(".opt").forEach(x=>{x.disabled=true;x.classList.remove("arm");if(+x.dataset.i===it.key)x.classList.add("good")});if(!ok)b.classList.add("wrong");
+    finish(ok,it.opts[i],L[it.key]+") "+it.opts[it.key])});
+}
+function recordQ(it,ok,ans,conf,src,extra){const xp=ok?(it.calc?15:10):2;
+  return save(Object.assign({cid:"q:"+it.qk,kind:"q",qk:it.qk,src,mod:it.mod,topic:it.topic,title:String(it.q).replace(/<[^>]+>/g,"").slice(0,140),correct:ok,answer:String(ans).replace(/<[^>]+>/g,"").slice(0,120),conf:conf||null,ex:it.ex||0,xp},extra||{})).xp}
+
+/* ───────── Aprender ───────── */
+let lview=null;
+function renderLearn(){const v=$("v-learn");if(lview)return renderLesson(lview);
+  const rd=readSet(),acc=accBy(r=>r.les||null),next=IMC_LESSONS.find(l=>!rd.has(l.id));
+  v.innerHTML=`<div class="card"><h2>Cómo usar la app</h2><p class="sm mu">Recursás desde cero: seguí las lecciones en orden (cada una termina con preguntas y cálculos con números nuevos). En «Practicar» la mezcla insiste en tus temas flojos. «Simulacro» reproduce el final: 50 preguntas que restan si las errás + 2 ejercicios de desarrollo.</p>
+   ${next?`<button class="btn pri" data-l="${next.id}">Seguí por acá: ${esc(next.t)}</button>`:`<p><b>Leíste todas las lecciones.</b> Ahora: simulacros y repaso de errores.</p>`}</div>`+
+   IMC_MODS.map(m=>{const ls=IMC_LESSONS.filter(l=>l.mod===m.n),dn=ls.filter(l=>rd.has(l.id)).length;
+    return`<div class="card"><div class="row" style="justify-content:space-between"><h2>Módulo ${m.n} · ${esc(m.t)}</h2><span class="xs mu">${dn}/${ls.length} leídas</span></div><p class="sm mu" style="margin:0 0 4px">${esc(m.c)}</p>
+     ${ls.map(l=>{const a=acc[l.id];return`<button class="les" data-l="${l.id}"><span>${esc(l.t)}</span><span class="st${rd.has(l.id)?" done":""}">${rd.has(l.id)?"✓ leída":"sin leer"}${a?` · ${a.c}/${a.n}`:""}</span></button>`}).join("")}</div>`}).join("");
+  v.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lview=b.dataset.l;renderLesson(lview);window.scrollTo(0,0)})}
+function lessonItems(l){return sh([...l.qs.map(id=>fromBank(BANK[id])),...sh(l.gens).slice(0,3).map(g=>fromGen(g))])}
+function renderLesson(id){const l=LES[id],v=$("v-learn"),m=MOD[l.mod],ix=IMC_LESSONS.indexOf(l),nx=IMC_LESSONS[ix+1];
+  v.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="btn" id="l-back">‹ Módulos</button></div>
+   <article class="card lesson"><div class="eyebrow">Módulo ${m.n} · ${esc(m.t)}</div><h2>${esc(l.t)}</h2>${l.b}
+   <div class="row" style="margin-top:12px"><button class="btn pri" id="l-go">Practicar esta lección (${l.qs.length+Math.min(3,l.gens.length)})</button>${nx?`<button class="btn" id="l-next">Siguiente lección ›</button>`:""}</div></article><div id="l-quiz"></div>`;
+  $("l-back").onclick=()=>{lview=null;renderLearn()};if(nx)$("l-next").onclick=()=>{lview=nx.id;renderLesson(nx.id);window.scrollTo(0,0)};
+  $("l-go").onclick=()=>{const items=lessonItems(l);let k=0,ok=0;const box=$("l-quiz");$("l-go").disabled=true;
+    const step=()=>{if(k>=items.length){const first=!readSet().has(l.id);save({cid:"lesson:"+l.id,kind:"lesson",les:l.id,mod:l.mod,title:l.t,score:ok+"/"+items.length,xp:first?20:5});
+        box.innerHTML=`<div class="card"><h3>Lección completa: ${ok}/${items.length}</h3><p class="sm mu">${ok===items.length?"Impecable.":ok>=items.length*.6?"Bien. Lo que erraste vuelve en «Repasar errores».":"Releé la lección y volvé a intentarlo: estas preguntas cambian números en cada intento."}</p><div class="row">${nx?`<button class="btn pri" id="q-next">Siguiente lección ›</button>`:""}<button class="btn" id="q-again">Repetir</button></div></div>`;
+        if(nx)$("q-next").onclick=()=>{lview=nx.id;renderLesson(nx.id);window.scrollTo(0,0)};$("q-again").onclick=()=>renderLesson(l.id);renderStats();return}
+      const it=items[k],c=document.createElement("div");c.className="card";box.appendChild(c);
+      renderQ(c,it,{head:`<div class="xs mu">Pregunta ${k+1} de ${items.length}</div>`,numMode:false,done:(g,ans,conf)=>{if(g)ok++;recordQ(it,g,ans,conf,"lesson",{les:l.id});
+        const nb=document.createElement("div");nb.className="row";nb.style.marginTop="10px";nb.innerHTML=`<button class="btn pri">${k+1<items.length?"Siguiente":"Terminar"}</button>`;c.appendChild(nb);
+        nb.querySelector("button").onclick=()=>{nb.remove();k++;step();box.lastElementChild&&box.lastElementChild.scrollIntoView({block:"start",behavior:"smooth"})}}})};
+    step();box.firstElementChild.scrollIntoView({block:"start",behavior:"smooth"})}}
+
+/* ───────── Practicar ───────── */
+let pk=LS.get("pk","mix"),recent=[],pcur=null;
+function candidates(){const mod=+$("f-mod").value,last=lastByKey(),out=[];
+  const okMod=m=>!mod||m===mod;
+  const bank=IMC_BANK.filter(b=>okMod(b.mod)),gens=IMC_G.list().filter(g=>okMod(g.mod));
+  if(pk==="teo")bank.forEach(b=>out.push({k:"b:"+b.id,t:b.t,mk:()=>fromBank(b)}));
+  else if(pk==="calc")gens.forEach(g=>out.push({k:"g:"+g.id,t:g.topic,mk:()=>fromGen(g.id)}));
+  else if(pk==="exam"){bank.filter(b=>b.ex).forEach(b=>out.push({k:"b:"+b.id,t:b.t,mk:()=>fromBank(b)}));
+    [...new Set(IMC_EXAM24.filter(e=>e.g).map(e=>e.g))].filter(g=>okMod(G[g].mod)).forEach(g=>out.push({k:"g:"+g,t:G[g].topic,mk:()=>fromGen(g)}))}
+  else{bank.forEach(b=>out.push({k:"b:"+b.id,t:b.t,mk:()=>fromBank(b)}));gens.forEach(g=>out.push({k:"g:"+g.id,t:g.topic,w:2.2,mk:()=>fromGen(g.id)}))}
+  if(pk==="err"){const all=[];bank.forEach(b=>all.push({k:"b:"+b.id,t:b.t,mk:()=>fromBank(b)}));gens.forEach(g=>all.push({k:"g:"+g.id,t:g.topic,mk:()=>fromGen(g.id)}));return all.filter(c=>last[c.k]&&!last[c.k].correct)}
+  return out}
+function pickPractice(){const cs=candidates();if(!cs.length)return null;const acc=accBy(r=>r.topic),last=lastByKey();
+  let pool=cs.filter(c=>!recent.includes(c.k));if(!pool.length)pool=cs;
+  const w=pool.map(c=>{const a=acc[c.t]||{n:0,c:0},p=(a.c+1)/(a.n+2);return(c.w||1)*(.5+2*(1-p)+(last[c.k]?0:.8)+(last[c.k]&&!last[c.k].correct?1.5:0))});
+  let r=Math.random()*w.reduce((s,x)=>s+x,0);for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i]}return pool[pool.length-1]}
+function showPractice(){const card=$("play-card"),c=pickPractice();
+  if(!c){card.innerHTML=pk==="err"?`<p><b>No tenés errores pendientes</b> en este filtro. Cada pregunta que erres vuelve acá hasta que la aciertes.</p>`:`<p>No hay preguntas con este filtro.</p>`;return}
+  const it=c.mk();pcur=it;recent=[c.k,...recent.filter(x=>x!==c.k)].slice(0,12);
+  renderQ(card,it,{numMode:$("f-num").checked,done:(ok,ans,conf)=>{const xp=recordQ(it,ok,ans,conf,"practice");
+    const nb=document.createElement("div");nb.className="row";nb.style.marginTop="10px";nb.innerHTML=`<button class="btn pri" id="p-next">Siguiente ›</button><span class="sm mu">+${xp} XP</span>`;card.appendChild(nb);
+    $("p-next").onclick=()=>{showPractice();card.scrollIntoView({block:"start",behavior:"smooth"})};$("p-next").focus({preventScroll:true})}})}
+function initPractice(){const s=$("f-mod");s.innerHTML=`<option value="0">Todos los módulos</option>`+IMC_MODS.map(m=>`<option value="${m.n}">${m.n}. ${esc(m.t)}</option>`).join("");
+  s.value=LS.get("pm","0");s.onchange=()=>{LS.set("pm",s.value);showPractice()};
+  $("f-num").checked=LS.get("pn",false);$("f-num").onchange=()=>{LS.set("pn",$("f-num").checked);showPractice()};
+  document.querySelectorAll("#v-play .chip[data-k]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.k===pk));b.onclick=()=>{pk=b.dataset.k;LS.set("pk",pk);document.querySelectorAll("#v-play .chip[data-k]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));showPractice()}})}
+
+/* ───────── Simulacro ───────── */
+let EX=LS.get("exam",null),exTimer=0;
+function buildExam(mode){let A;
+  if(mode==="f24"){const grp={};A=IMC_EXAM24.map((e,n)=>{let it;if(e.b)it=fromBank(BANK[e.b]);else if(e.i!=null){grp[e.g]=grp[e.g]||genGroup(e.g,e.o);it=grp[e.g][e.i]}else it=fromGen(e.g,null,e.o);return Object.assign(it,{n:n+1})})}
+  else{const per={1:6,2:9,3:10,4:7,5:6,6:2},teo=[];IMC_MODS.forEach(m=>teo.push(...sh(IMC_BANK.filter(b=>b.mod===m.n)).slice(0,per[m.n]).map(b=>fromBank(b))));
+    const calc=sh(IMC_G.list()).slice(0,50-teo.length).map(g=>fromGen(g.id));A=sh([...teo,...calc]).map((it,n)=>Object.assign(it,{n:n+1}))}
+  return{mode,t0:Date.now(),stage:"A",cur:0,A,ansA:A.map(()=>null),B:[parteB1(),parteB2()],ansB:[[],[]]}}
+const keep=()=>LS.set("exam",EX);
+function renderExam(){const v=$("v-exam");clearInterval(exTimer);
+  if(!EX){const hist=log.filter(r=>r.kind==="exam").sort((a,b)=>b.at-a.at);
+    v.innerHTML=`<div class="card"><h2>Simulacro de final</h2><p class="sm">Formato del final de IMC: <b>Parte A</b>, 50 preguntas de opción múltiple de 1,40 puntos; <b>cada error resta 1,40</b> y en blanco vale 0 (70 puntos). <b>Parte B</b>, 2 ejercicios de 15 puntos (30). Aprobás con <b>50 o más</b> en total y <b>al menos 15 en la práctica</b>.</p>
+     <p class="sm mu">Con 4 opciones, adivinar al azar resta en promedio 0,70 por pregunta. Respondé solo si podés descartar dos opciones y te inclinás por una.</p>
+     <div class="opts"><button class="btn pri" id="e-f24">Final del 04/09/2024, mismas preguntas con números nuevos</button><button class="btn" id="e-mix">Simulacro mezclado (todo el programa)</button></div></div>
+     ${hist.length?`<div class="card"><h3>Simulacros anteriores</h3><table><tr><th>Fecha</th><th>Tipo</th><th>A</th><th>B</th><th>Total</th></tr>${hist.slice(0,10).map(h=>`<tr><td>${new Date(h.at).toLocaleDateString("es-AR")}</td><td>${h.mode==="f24"?"Final 04/09/24":"Mezclado"}</td><td>${nf(h.a,1)}</td><td>${nf(h.b,1)}</td><td class="${h.pass?"pass":"fail"}">${nf(h.total,1)}</td></tr>`).join("")}</table></div>`:""}`;
+    $("e-f24").onclick=()=>{EX=buildExam("f24");keep();renderExam()};$("e-mix").onclick=()=>{EX=buildExam("mix");keep();renderExam()};return}
+  if(EX.stage==="A")return renderA();if(EX.stage==="B")return renderB();return renderResult()}
+function clock(el){const f=()=>{const s=Math.floor((Date.now()-EX.t0)/1000);el.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};f();exTimer=setInterval(f,1000)}
+function renderA(){const v=$("v-exam"),k=EX.cur,it=EX.A[k],a=EX.ansA[k],n=EX.ansA.filter(x=>x!=null).length;
+  v.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>Parte A · ${k+1} de 50</b><span class="sm mu">Respondidas ${n} · en blanco ${50-n} · <span id="clk"></span></span></div>
+   <div style="margin-top:8px"><span class="tag">M${it.mod} · ${esc(it.topic)}</span>${EX.mode==="f24"?`<span class="tag ex">P${it.n}</span>`:""}</div><p class="q">${it.q}</p>
+   <div class="opts">${it.opts.map((t,i)=>`<button class="opt${a===i?" sel":""}" data-free="1" data-i="${i}" aria-pressed="${a===i}"><span class="L">${L[i]}</span><span>${t}</span></button>`).join("")}</div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="a-prev"${k?"":" disabled"}>‹ Anterior</button><button class="btn" id="a-blank"${a==null?" disabled":""}>Dejar en blanco</button><button class="btn pri" id="a-next">${k<49?"Siguiente ›":"Ir a la Parte B ›"}</button></div>
+   <div class="grid" aria-label="Preguntas">${EX.A.map((_,i)=>`<button class="cell${EX.ansA[i]!=null?" ans":""}${i===k?" cur":""}" data-j="${i}" aria-label="Pregunta ${i+1}${EX.ansA[i]!=null?", respondida":""}">${i+1}</button>`).join("")}</div>
+   <div class="row"><button class="btn" id="a-toB">Pasar a la Parte B</button><button class="btn" id="a-quit">Abandonar simulacro</button></div></div>`;
+  clock($("clk"));
+  v.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;EX.ansA[k]=EX.ansA[k]===i?null:i;keep();renderA()});
+  const go=j=>{EX.cur=j;keep();renderA()};
+  $("a-prev").onclick=()=>go(k-1);$("a-blank").onclick=()=>{EX.ansA[k]=null;keep();renderA()};
+  $("a-next").onclick=()=>k<49?go(k+1):toB();$("a-toB").onclick=toB;
+  v.querySelectorAll(".cell").forEach(b=>b.onclick=()=>go(+b.dataset.j));
+  $("a-quit").onclick=()=>{if(confirm("¿Abandonar el simulacro? No se guarda el resultado.")){EX=null;LS.del("exam");renderExam()}}}
+function toB(){EX.stage="B";keep();renderExam();window.scrollTo(0,0)}
+function renderB(){const v=$("v-exam");
+  v.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="btn" id="b-back">‹ Volver a la Parte A</button><span class="sm mu">Tiempo: <span id="clk"></span></span></div>`+EX.B.map((ex,e)=>`<div class="card"><h3>${esc(ex.t)} <span class="mu sm">(15 puntos)</span></h3><div class="datos">${ex.intro}</div>
+   ${ex.parts.map((p,j)=>{const a=EX.ansB[e][j];return`<div class="part"><p style="margin:0 0 8px">${p.q}</p>${p.type==="num"?`<div class="num"><input data-e="${e}" data-j="${j}" inputmode="decimal" autocomplete="off" aria-label="Respuesta ${esc(p.q.slice(0,2))}" value="${a!=null?esc(a):""}"><span class="mu">${esc(p.unit)}</span></div>`
+     :`<div class="opts">${p.opts.map((t,i)=>`<button class="opt${a===i?" sel":""}" data-free="1" data-e="${e}" data-j="${j}" data-i="${i}" aria-pressed="${a===i}"><span class="L">${L[i]}</span><span>${t}</span></button>`).join("")}</div>`}</div>`}).join("")}</div>`).join("")+
+   `<div class="card"><button class="btn pri" id="b-done">Entregar examen</button> <span class="sm mu">Corregís todo junto, como en el final.</span></div>`;
+  clock($("clk"));
+  v.querySelectorAll("input[data-e]").forEach(inp=>inp.oninput=()=>{EX.ansB[+inp.dataset.e][+inp.dataset.j]=inp.value;keep()});
+  v.querySelectorAll(".opt[data-e]").forEach(b=>b.onclick=()=>{const e=+b.dataset.e,j=+b.dataset.j,i=+b.dataset.i;EX.ansB[e][j]=EX.ansB[e][j]===i?null:i;keep();
+    v.querySelectorAll(`.opt[data-e="${e}"][data-j="${j}"]`).forEach(x=>{const s=+x.dataset.i===EX.ansB[e][j];x.classList.toggle("sel",s);x.setAttribute("aria-pressed",String(s))})});
+  $("b-back").onclick=()=>{EX.stage="A";keep();renderExam()};
+  $("b-done").onclick=()=>{const blanks=EX.ansA.filter(x=>x==null).length;if(!confirm(`¿Entregar? Parte A: ${50-blanks} respondidas, ${blanks} en blanco.`))return;grade();EX.stage="done";keep();renderExam();window.scrollTo(0,0)}}
+function grade(){let c=0,w=0;EX.A.forEach((it,i)=>{const a=EX.ansA[i];if(a==null)return;if(a===it.key)c++;else w++});
+  const bp=EX.B.map((ex,e)=>{const each=15/ex.parts.length;return ex.parts.map((p,j)=>{const a=EX.ansB[e][j];const ok=p.type==="num"?a!=null&&a!==""&&numOk(parseNum(a,p.v),p):a===p.key;return ok?each:0})});
+  const A=+(PTS*(c-w)).toFixed(2),B1=+bp[0].reduce((s,x)=>s+x,0).toFixed(2),B2=+bp[1].reduce((s,x)=>s+x,0).toFixed(2),B=+(B1+B2).toFixed(2),T=+(A+B).toFixed(2),pass=T>=50&&B>=15;
+  EX.res={c,w,bl:50-c-w,A,B1,B2,B,T,pass,bp,min:Math.round((Date.now()-EX.t0)/60000)};
+  EX.A.forEach((it,i)=>{const a=EX.ansA[i];if(a==null)return;recordQ(it,a===it.key,it.opts[a],null,"exam",{xp:0})});
+  EX.B.forEach((ex,e)=>ex.parts.forEach((p,j)=>{const a=EX.ansB[e][j];if(a==null||a==="")return;save({cid:"q:pb"+(e+1)+String.fromCharCode(97+j),kind:"q",qk:"pb"+(e+1)+String.fromCharCode(97+j),src:"exam",mod:3,topic:e?"Curva y forwards":"Medidas de riesgo",title:p.q.slice(0,140),correct:bp[e][j]>0,answer:p.type==="num"?String(a):p.opts[a],xp:0})}));
+  save({cid:"exam:"+EX.mode,kind:"exam",mode:EX.mode,title:EX.mode==="f24"?"Simulacro final 04/09/2024":"Simulacro mezclado",a:A,b:B,b1:B1,b2:B2,total:T,pass,right:c,wrong:w,blank:50-c-w,min:EX.res.min,xp:Math.max(10,Math.round(T/2))});
+  toast(`Simulacro: ${nf(T,1)} puntos (+${Math.max(10,Math.round(T/2))} XP)`)}
+function renderResult(){const v=$("v-exam"),r=EX.res;
+  const why=r.pass?"Aprobado":r.B<15?"Desaprobado: menos de 15 en la práctica":"Desaprobado: menos de 50 en total";
+  v.innerHTML=`<div class="card"><div class="eyebrow">${EX.mode==="f24"?"Final 04/09/2024 · números nuevos":"Simulacro mezclado"} · ${r.min} min</div><div class="score ${r.pass?"pass":"fail"}">${nf(r.T,1)} / 100</div><p><b>${why}</b></p>
+   <table><tr><td>Parte A</td><td>${r.c} bien · ${r.w} mal · ${r.bl} en blanco</td><td><b>${nf(r.A,1)}</b> / 70</td></tr><tr><td>Parte B · Ejercicio 1</td><td></td><td><b>${nf(r.B1,1)}</b> / 15</td></tr><tr><td>Parte B · Ejercicio 2</td><td></td><td><b>${nf(r.B2,1)}</b> / 15</td></tr></table>
+   ${r.w?`<p class="sm mu">Los ${r.w} errores te restaron ${nf(r.w*PTS,1)} puntos. ${r.w>r.c/3?"Son muchos: dejá en blanco lo que no puedas razonar.":""}</p>`:""}
+   <div class="row"><button class="btn pri" id="r-new">Nuevo simulacro</button></div></div>
+   <div class="card"><h3>Parte A: revisión</h3><div class="grid">${EX.A.map((it,i)=>{const a=EX.ansA[i];return`<button class="cell ${a==null?"blank":a===it.key?"good":"wrong"}" data-j="${i}" aria-label="Pregunta ${i+1}: ${a==null?"en blanco":a===it.key?"bien":"mal"}">${i+1}</button>`}).join("")}</div><div id="r-one"></div></div>
+   <div class="card"><h3>Parte B: revisión</h3>${EX.B.map((ex,e)=>`<h3 style="margin-top:10px">${esc(ex.t)}</h3><div class="datos">${ex.intro}</div>${ex.parts.map((p,j)=>{const a=EX.ansB[e][j],ok=r.bp[e][j]>0;
+     return`<div class="part"><p style="margin:0">${p.q}</p><p class="sm" style="margin:4px 0"><span class="${ok?"pass":"fail"}">${ok?"✓":"✗"}</span> Tu respuesta: ${a==null||a===""?"—":p.type==="num"?esc(a):esc(p.opts[a])} · Correcta: <b>${p.type==="num"?fmtNum(p):esc(p.opts[p.key])}</b></p><div class="fb ${ok?"ok":"no"}">${p.exp}</div></div>`}).join("")}`).join("")}</div>`;
+  const one=j=>{const it=EX.A[j],a=EX.ansA[j];$("r-one").innerHTML=`<div class="part"><div class="xs mu">Pregunta ${j+1}</div><p class="q">${it.q}</p><div class="opts">${it.opts.map((t,i)=>`<div class="opt ${i===it.key?"good":i===a?"wrong":""}"><span class="L">${L[i]}</span><span>${t}</span></div>`).join("")}</div><div class="fb ${a===it.key?"ok":"no"}">${a==null?"En blanco. ":""}${it.exp}${it.cat?`<div class="nota"><b>Clave oficial:</b> «${it.cat}». ${it.nota}</div>`:it.nota?`<div class="nota">${it.nota}</div>`:""}</div></div>`};
+  v.querySelectorAll("#v-exam .grid .cell").forEach(b=>b.onclick=()=>{one(+b.dataset.j);$("r-one").scrollIntoView({block:"nearest",behavior:"smooth"})});
+  const first=EX.A.findIndex((it,i)=>EX.ansA[i]!==it.key);one(first<0?0:first);
+  $("r-new").onclick=()=>{EX=null;LS.del("exam");renderExam()}}
+
+/* ───────── Progreso ───────── */
+function renderProg(){const v=$("v-prog"),as=answers(),ok=as.filter(r=>r.correct).length,rd=readSet(),byM=accBy(r=>r.mod),byT=accBy(r=>r.topic),byC=accBy(r=>r.conf),ex=log.filter(r=>r.kind==="exam").sort((a,b)=>a.at-b.at);
+  const bar=(lab,a)=>`<div class="bar"><span>${lab}</span><span class="meter"><i style="width:${a&&a.n?a.c/a.n*100:0}%"></i></span><span>${a&&a.n?Math.round(a.c/a.n*100)+"%":"—"}</span></div>`;
+  const weak=Object.entries(byT).filter(([,a])=>a.n>=3).sort((x,y)=>x[1].c/x[1].n-y[1].c/y[1].n).slice(0,6);
+  v.innerHTML=`<div class="card"><h2>Resumen</h2><table><tr><td>Preguntas respondidas</td><td><b>${as.length}</b></td></tr><tr><td>Acierto general</td><td><b>${as.length?Math.round(ok/as.length*100)+"%":"—"}</b></td></tr><tr><td>Lecciones leídas</td><td><b>${rd.size}/${IMC_LESSONS.length}</b></td></tr><tr><td>Simulacros</td><td><b>${ex.length}</b>${ex.length?` · último ${nf(ex[ex.length-1].total,1)} · mejor ${nf(Math.max(...ex.map(e=>e.total)),1)}`:""}</td></tr></table></div>
+   <div class="card"><h2>Acierto por módulo</h2>${IMC_MODS.map(m=>bar(`${m.n}. ${esc(m.t)} <span class="xs mu">(${(byM[m.n]||{n:0}).n})</span>`,byM[m.n])).join("")}</div>
+   <div class="card"><h2>Temas más flojos</h2>${weak.length?weak.map(([t,a])=>bar(`${esc(t)} <span class="xs mu">(${a.n})</span>`,a)).join(""):`<p class="sm mu">Aparecen cuando respondas al menos 3 preguntas de un tema.</p>`}</div>
+   <div class="card"><h2>Calibración</h2><p class="sm mu">Cuánto acertás según la confianza que marcaste antes de responder. En el final, una respuesta mal resta lo mismo que suma una bien: si «Adivino» acierta menos del 50%, en el examen dejalas en blanco.</p>
+    ${bar("Seguro",byC.seguro)}${bar("Dudo",byC.dudo)}${bar("Adivino",byC.adivino)}</div>
+   ${ex.length?`<div class="card"><h2>Simulacros</h2><table><tr><th>Fecha</th><th>Tipo</th><th>A</th><th>B</th><th>Total</th></tr>${ex.slice().reverse().map(h=>`<tr><td>${new Date(h.at).toLocaleDateString("es-AR")}</td><td>${h.mode==="f24"?"Final 04/09/24":"Mezclado"}</td><td>${nf(h.a,1)}</td><td>${nf(h.b,1)}</td><td class="${h.pass?"pass":"fail"}">${nf(h.total,1)}</td></tr>`).join("")}</table></div>`:""}`}
+
+/* ───────── pestañas y arranque ───────── */
+const TABS=["learn","play","exam","prog"];let tab=LS.get("tab","learn");
+function setTab(t){if(!TABS.includes(t))t="learn";tab=t;TABS.forEach(x=>{$("v-"+x).hidden=x!==t;$("t-"+x).setAttribute("aria-selected",String(x===t))});LS.set("tab",t);
+  if(t==="learn")renderLearn();else if(t==="play")showPractice();else if(t==="exam")renderExam();else renderProg()}
+TABS.forEach(t=>$("t-"+t).onclick=()=>setTab(t));
+document.querySelector("nav.tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=TABS.indexOf(tab),j=(i+(e.key==="ArrowRight"?1:3))%4;setTab(TABS[j]);$("t-"+TABS[j]).focus()});
+document.addEventListener("keydown",e=>{if(tab!=="play"||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const i="1234".indexOf(e.key)>=0?"1234".indexOf(e.key):"abcd".indexOf(e.key.toLowerCase());
+  if(i<0||e.metaKey||e.ctrlKey||e.altKey)return;const b=document.querySelectorAll("#play-card .opt")[i];if(b&&!b.disabled)b.click()});
+initPractice();renderStats();setTab(tab);
+(async()=>{const use=window.claude&&window.claude.use;const db=use?await window.claude.use("db").catch(()=>null):null;
+  if(!db){setSync("En esta vista el progreso no se guarda: se pierde al cerrar la página.",true);return}
+  col=db.collection("game");const timer=setTimeout(()=>setSync("Todavía no se pudo leer el progreso guardado.",true),10000);
+  col.onSnapshot(snap=>{clearTimeout(timer);setSync("El progreso se guarda en tu cuenta.");
+    const remote=((snap&&snap.docs)||[]).map(d=>typeof d.data==="function"?d.data():d).filter(r=>r&&r.cid&&typeof r.at==="number"),keys=new Set(remote.map(r=>r.cid+"|"+r.at));
+    log=[...remote,...log.filter(r=>!keys.has(r.cid+"|"+r.at))];renderStats();if(tab==="prog")renderProg();if(tab==="learn"&&!lview)renderLearn();if(tab==="exam"&&!EX)renderExam()},
+   ()=>{clearTimeout(timer);setSync("No se pudo conectar al guardado del progreso.",true)})})();
+/* Pantalla táctil: el primer toque marca la opción y el segundo la confirma (no aplica al simulacro, donde la respuesta se puede cambiar). */
+(function(){if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))return;let armed=null;
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".opt");if(!b||b.disabled||b.hasAttribute("data-free")||b.tagName!=="BUTTON")return;
+  if(armed===b){b.classList.remove("arm");armed=null;return}
+  e.stopPropagation();e.preventDefault();if(armed)armed.classList.remove("arm");armed=b;b.classList.add("arm")},true)})();
+return{get log(){return log},save,setTab,buildExam,parseNum,numOk,get EX(){return EX},set EX(x){EX=x}};
+})();
+
+</script>

@@ -23,7 +23,14 @@ with sync_playwright() as p:
         ctx=b.new_context(viewport={'width':w,'height':820},timezone_id="America/Argentina/Buenos_Aires");pg=ctx.new_page();pg.add_init_script(MOCK)
         pg.on("pageerror",lambda x:errs.append(f"JS {w} {x}"));pg.on("console",lambda m:errs.append(f"console {w} {m.text}") if m.type=="error" else None)
         pg.goto(URL);pg.wait_for_timeout(1200)
-        chk(f"{w} arranca en Valuación",pg.get_attribute('[data-s="val"]',"aria-pressed")=="true")
+        chk(f"{w} arranca en IMC",pg.get_attribute('[data-s="imc"]',"aria-pressed")=="true")
+        I=[f for f in pg.frames if f!=pg.main_frame and f.evaluate("typeof IMC==='object'")][0]
+        chk(f"{w} IMC renderiza",I.locator("#v-learn .les").count()==21)
+        chk(f"{w} IMC conectada",I.evaluate("document.getElementById('sync').textContent").startswith("El progreso se guarda"))
+        I.evaluate("IMC.save({cid:'imctest',kind:'q',qk:'b:x01',mod:6,topic:'CAPM',correct:true,xp:10})");pg.wait_for_timeout(100)
+        chk(f"{w} IMC escribe en 'imc'","imctest" in pg.evaluate("JSON.parse(localStorage.getItem('mk_imc')||'[]').map(r=>r.cid)"))
+        chk(f"{w} tres materias",pg.locator("#subj button").count()==3)
+        pg.click('[data-s="val"]');pg.wait_for_timeout(1500)
         fv=pg.frame_locator('iframe[title="Valuación"]')
         chk(f"{w} Valuación renderiza",("Aprender" in fv.locator("#tabs").inner_text()),"")
         V=[f for f in pg.frames if f!=pg.main_frame and f.evaluate("typeof refreshHead==='function'")][0]
@@ -37,6 +44,7 @@ with sync_playwright() as p:
         F=[f for f in pg.frames if f!=pg.main_frame and f.evaluate("typeof revState==='function'")][0]
         chk(f"{w} FOS carga su historial desde 'fos'",F.evaluate("log.length")>=len(HIST),F.evaluate("log.length"))
         chk(f"{w} FOS no ve registros de Valuación",F.evaluate("log.some(r=>r.cid==='hubtest1')")==False)
+        chk(f"{w} FOS no ve registros de IMC",F.evaluate("log.some(r=>r.cid==='imctest')")==False)
         F.evaluate("setTab('play')");F.evaluate("award(cur||{id:'x',k:'build',t:'CDS',title:'t'},true,true,'hub')");pg.wait_for_timeout(100)
         chk(f"{w} FOS escribe en 'fos'",pg.evaluate("JSON.parse(localStorage.getItem('mk_fos')).some(r=>r.answer==='hub')"))
         chk(f"{w} Valuación no recibe el registro de FOS",V.evaluate("logs.some(r=>r.answer==='hub')")==False)
