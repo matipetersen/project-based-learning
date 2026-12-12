@@ -25,7 +25,7 @@ with sync_playwright() as p:
         pg.goto(URL);pg.wait_for_timeout(1200)
         chk(f"{w} arranca en IMC",pg.get_attribute('[data-s="imc"]',"aria-pressed")=="true")
         I=[f for f in pg.frames if f!=pg.main_frame and f.evaluate("typeof IMC==='object'")][0]
-        chk(f"{w} IMC renderiza",I.locator("#v-learn .les").count()==21)
+        chk(f"{w} IMC renderiza",I.locator("#v-learn .les").count()==24)
         chk(f"{w} IMC conectada",I.evaluate("document.getElementById('sync').textContent").startswith("El progreso se guarda"))
         I.evaluate("IMC.save({cid:'imctest',kind:'q',qk:'b:x01',mod:6,topic:'CAPM',correct:true,xp:10})");pg.wait_for_timeout(100)
         chk(f"{w} IMC escribe en 'imc'","imctest" in pg.evaluate("JSON.parse(localStorage.getItem('mk_imc')||'[]').map(r=>r.cid)"))

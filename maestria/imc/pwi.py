@@ -18,7 +18,7 @@ with sync_playwright() as p:
         pg.on("pageerror",lambda e:errs.append(f"JS {w} {e}"));pg.on("console",lambda m:errs.append(f"console {w} {m.text}") if m.type=="error" else None)
         pg.goto("file://"+H+"/out.html");pg.wait_for_timeout(400)
         chk(f"{w} sync",pg.inner_text("#sync").startswith("El progreso se guarda"),pg.inner_text("#sync"))
-        chk(f"{w} lecciones",pg.locator("#v-learn .les").count()==21,pg.locator("#v-learn .les").count())
+        chk(f"{w} lecciones",pg.locator("#v-learn .les").count()==24,pg.locator("#v-learn .les").count())
         chk(f"{w} sin scroll (aprender)",pg.evaluate("document.documentElement.scrollWidth")<=w)
         pg.locator("#v-learn .les").first.click();pg.wait_for_timeout(100)
         chk(f"{w} lección abre","Sistema financiero" in pg.inner_text("#v-learn"))

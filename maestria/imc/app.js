@@ -121,7 +121,7 @@ function initPractice(){const s=$("f-mod");s.innerHTML=`<option value="0">Todos 
 let EX=LS.get("exam",null),exTimer=0;
 function buildExam(mode){let A;
   if(mode==="f24"){const grp={};A=IMC_EXAM24.map((e,n)=>{let it;if(e.b)it=fromBank(BANK[e.b]);else if(e.i!=null){grp[e.g]=grp[e.g]||genGroup(e.g,e.o);it=grp[e.g][e.i]}else it=fromGen(e.g,null,e.o);return Object.assign(it,{n:n+1})})}
-  else{const per={1:6,2:9,3:10,4:7,5:6,6:2},teo=[];IMC_MODS.forEach(m=>teo.push(...sh(IMC_BANK.filter(b=>b.mod===m.n)).slice(0,per[m.n]).map(b=>fromBank(b))));
+  else{const per={1:6,2:8,3:9,4:6,5:7,6:5},teo=[];IMC_MODS.forEach(m=>teo.push(...sh(IMC_BANK.filter(b=>b.mod===m.n)).slice(0,per[m.n]).map(b=>fromBank(b))));
     const calc=sh(IMC_G.list()).slice(0,50-teo.length).map(g=>fromGen(g.id));A=sh([...teo,...calc]).map((it,n)=>Object.assign(it,{n:n+1}))}
   return{mode,t0:Date.now(),stage:"A",cur:0,A,ansA:A.map(()=>null),B:[parteB1(),parteB2()],ansB:[[],[]]}}
 const keep=()=>LS.set("exam",EX);

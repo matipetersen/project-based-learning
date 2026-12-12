@@ -24,7 +24,7 @@ with sync_playwright() as p:
         chk(f"{name} sw registrado",pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>!!r)"))
         chk(f"{name} sin scroll horizontal (inicio)",pg.evaluate("document.documentElement.scrollWidth")<=W)
         if name=="iPhone":pg.screenshot(path=os.path.join(DOCS,"..","maestria","out","p_home.png"))
-        chk(f"{name} IMC lecciones 0/21",pg.inner_text("#c-imc .n strong")=="0/21",pg.inner_text("#c-imc .n strong"))
+        chk(f"{name} IMC lecciones 0/24",pg.inner_text("#c-imc .n strong")=="0/24",pg.inner_text("#c-imc .n strong"))
         # IMC
         pg.click("#c-imc");pg.wait_for_timeout(800)
         chk(f"{name} IMC conectada",pg.inner_text("#sync").startswith("El progreso se guarda en este dispositivo"),pg.inner_text("#sync"))
@@ -34,7 +34,7 @@ with sync_playwright() as p:
         if name=="iPhone":pg.screenshot(path=os.path.join(DOCS,"..","maestria","out","p_imc.png"))
         pg.reload();pg.wait_for_timeout(600);chk(f"{name} IMC persiste",pg.evaluate("IMC.log.some(r=>r.les==='m1a')"))
         pg.click(".mfin-top");pg.wait_for_timeout(500)
-        chk(f"{name} IMC lecciones 1/21",pg.inner_text("#c-imc .n strong")=="1/21",pg.inner_text("#c-imc .n strong"))
+        chk(f"{name} IMC lecciones 1/24",pg.inner_text("#c-imc .n strong")=="1/24",pg.inner_text("#c-imc .n strong"))
         # Valuación
         pg.click("#c-val");pg.wait_for_timeout(800)
         chk(f"{name} Valuación conectada",pg.evaluate("dbOk")==True)

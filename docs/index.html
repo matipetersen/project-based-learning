@@ -48,7 +48,7 @@ function draw(){var now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),
  $("today").textContent=now.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"});
  Object.keys(S).forEach(function(k){var e=S[k].exam,n=e?Math.round((new Date(e[0],e[1],e[2])-t0)/864e5):null,c=$("c-"+k),o=rd(k),rs=Object.keys(o).map(function(i){return o[i]}),
   hoy=rs.filter(function(r){return r&&day(r.at)===day(Date.now())&&r.xp>0&&["mission","ach","why","cfg","freeze"].indexOf(r.kind)<0}).reduce(function(a,r){return a+r.xp},0);
-  if(n===null){var ls={};rs.forEach(function(r){if(r&&r.kind==="lesson")ls[r.les]=1});c.querySelector(".n strong").textContent=Object.keys(ls).length+"/21";c.querySelector(".n small").textContent="lecciones"}
+  if(n===null){var ls={};rs.forEach(function(r){if(r&&r.kind==="lesson")ls[r.les]=1});c.querySelector(".n strong").textContent=Object.keys(ls).length+"/24";c.querySelector(".n small").textContent="lecciones"}
   else{c.querySelector(".n strong").textContent=n>0?n:n===0?"Hoy":"✓";c.querySelector(".n small").textContent=n>1?"días":n===1?"día":n===0?"rendís":"rendido"}
   c.querySelector(".s").textContent=rs.length?("Hoy: "+hoy+" XP · "+rs.length+" registros guardados"):"Sin progreso en este dispositivo todavía"})}
 draw();addEventListener("pageshow",draw);addEventListener("focus",draw);

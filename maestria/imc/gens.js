@@ -169,6 +169,7 @@ def("scen",5,"Riesgo y retorno","Escenarios: retorno, volatilidad y Sharpe",(o={
   const p=o.p??P(SC),rb=o.rb??R(.05,.18,.01),rg=o.rg??+(rb+R(.03,.15,.01)).toFixed(2),rm=o.rm??R(-.2,0,.01),rf=o.rf??R(.01,.05,.005),r=[rb,rg,rm];
   const E=p.reduce((s,x,k)=>s+x*r[k],0),V=p.reduce((s,x,k)=>s+x*(r[k]-E)**2,0),sd=Math.sqrt(V),sh=(E-rf)/sd,avg=(rb+rg+rm)/3,
     sdu=Math.sqrt(r.reduce((s,x)=>s+(x-avg)**2,0)/3);
+  if(o.rb==null&&E-rf<.02)return G.scen.make(o);
   const dat=`El activo A tiene tres escenarios: base (prob. ${pc(p[0],0)}, retorno ${pc(rb,0)}), bueno (${pc(p[1],0)}, ${pc(rg,0)}) y malo (${pc(p[2],0)}, ${pc(rm,0)}).`;
   return[{q:`${dat} ¿Cuál es el retorno esperado a un año?`,...mc(E,[avg,rb,p[0]*rb+p[1]*rg],x=>pc(x)),num:pnum(E),
     exp:`E[r] = Σ prob × retorno = ${pc(p[0],0)}×${pc(rb,0)} + ${pc(p[1],0)}×${pc(rg,0)} + ${pc(p[2],0)}×(${pc(rm,0)}) = <b>${pc(E)}</b>.`},
@@ -187,17 +188,51 @@ def("port2",5,"Diversificación","Volatilidad de una cartera de dos activos",(o=
   return[{q:`Armás una cartera con ${pc(w,0)} en A (σ ${pc(s1,0)}) y ${pc(w2,0)} en B (σ ${pc(s2,0)}). La correlación entre ambos es ${nf(rho,2)}. ¿Cuál es la volatilidad de la cartera?`,
     ...mc(v,[w*s1+w2*s2,Math.sqrt(w*w*s1*s1+w2*w2*s2*s2),Math.sqrt(w*w*s1*s1+w2*w2*s2*s2+w*w2*rho*s1*s2)],x=>pc(x)),num:pnum(v,.03),
     exp:`σ<sub>p</sub> = √(w²σ<sub>A</sub>² + (1−w)²σ<sub>B</sub>² + 2w(1−w)ρσ<sub>A</sub>σ<sub>B</sub>) = <b>${pc(v)}</b>.<br>El promedio ponderado (${pc(w*s1+w2*s2)}) solo vale con ρ = 1: con ρ &lt; 1 diversificar reduce riesgo.`}]});
+def("mpr",6,"CAPM","Market price of risk",(o={})=>{
+  const rm=o.rm??R(.07,.12,.0025),rf=o.rf??R(.02,.05,.0025),sm=o.sm??R(.14,.22,.005),v=(rm-rf)/(sm*sm);
+  return[{q:`El mercado tiene retorno esperado ${pc(rm)}, volatilidad ${pc(sm,1)} y la tasa libre es ${pc(rf)}. ¿Cuál es el “market price of risk” del CAPM?`,
+    ...mc(v,[(rm-rf)/sm,rm/(sm*sm),(rm-rf)/(sm*sm)/2],x=>nf(x,2)),num:{v,tol:.011,unit:""},
+    exp:`Market price of risk = (E[r<sub>M</sub>] − r<sub>f</sub>)/Var(M) = ${pc(rm-rf)}/${nf(sm*sm,4)} = <b>${nf(v,2)}</b>.<br>No es el Sharpe del mercado (que divide por el <i>desvío</i>: ${nf((rm-rf)/sm,2)}).`}]});
 def("capm",6,"CAPM","Retorno requerido (CAPM)",(o={})=>{
   const rf=o.rf??R(.02,.05,.0025),b=o.b??R(.4,1.8,.05),rm=o.rm??+(rf+R(.04,.08,.0025)).toFixed(4),v=rf+b*(rm-rf);
   return[{q:`Tasa libre de riesgo ${pc(rf)}, retorno esperado del mercado ${pc(rm)} y beta ${nf(b,2)}. Según el CAPM, ¿qué retorno exigís a la acción?`,
     ...mc(v,[rf+b*rm,b*rm,rm+b*(rm-rf)],x=>pc(x)),num:pnum(v),
     exp:`E[r] = r<sub>f</sub> + β × (E[r<sub>M</sub>] − r<sub>f</sub>) = ${pc(rf)} + ${nf(b,2)} × (${pc(rm)} − ${pc(rf)}) = <b>${pc(v)}</b>. La prima de mercado se multiplica por beta; la tasa libre no.`}]});
-def("alloc",5,"Asignación de capital","Cuánto poner en el activo riesgoso",(o={})=>{
-  const A=o.A??P([2,3,4,5]),E=o.E??R(.08,.15,.005),rf=o.rf??R(.02,.05,.005),s=o.s??R(.15,.3,.01),v=(E-rf)/(A*s*s);
-  return[{q:`Un inversor con aversión al riesgo A = ${A} (utilidad U = E[r] − ½·A·σ²) puede combinar un portafolio riesgoso (E[r] ${pc(E,1)}, σ ${pc(s,0)}) con la tasa libre de ${pc(rf,1)}. ¿Qué proporción pone en el riesgoso?`,
-    ...mc(v,[(E-rf)/(A*s),E/(A*s*s),(E-rf)/(s*s)],x=>pc(x,1)),num:pnum(v,.06),
-    exp:`y* = (E[r] − r<sub>f</sub>)/(A × σ²) = (${pc(E,1)} − ${pc(rf,1)})/(${A} × ${nf(s*s,4)}) = <b>${pc(v,1)}</b>.${v>1?" Más de 100%: se endeuda a la tasa libre para invertir más.":""} Con más aversión (A mayor), menos riesgo.`}]});
-def("var",5,"VaR","Valor a riesgo paramétrico",(o={})=>{
+def("alloc",5,"Asignación de capital","Utilidad y cuánto poner en el riesgoso",(o={})=>{
+  const A=o.A??P([1,2,3,4]),E=o.E??R(.08,.15,.005),rf=o.rf??R(.02,.05,.005),s=o.s??R(.15,.3,.01),v=(E-rf)/(2*A*s*s),w=o.w??P([0,1]),
+    E2=o.E2??+(E-R(.02,.05,.005)).toFixed(3),s2=o.s2??+(s*R(.4,.7,.05)).toFixed(3),u1=E-A*s*s,u2=E2-A*s2*s2;
+  if(w===0)return[{q:`Con la función de utilidad del curso, U = E[r] − A·σ², y A = ${A}: el portafolio X tiene E[r] ${pc(E,1)} y σ ${pc(s,1)}; el Y, E[r] ${pc(E2,1)} y σ ${pc(s2,1)}. ¿Cuál elige y con qué utilidad?`,
+    ...mc(`${u1>=u2?"X":"Y"}, con U = ${pc(Math.max(u1,u2),2)}`,[`${u1>=u2?"Y":"X"}, con U = ${pc(Math.min(u1,u2),2)}`,`X, con U = ${pc(E-A*s,2)}`,`${E-.5*A*s*s>=E2-.5*A*s2*s2?"X":"Y"}, con U = ${pc(Math.max(E-.5*A*s*s,E2-.5*A*s2*s2),2)}`],x=>x),num:null,
+    exp:`U(X) = ${pc(E,1)} − ${A} × (${pc(s,1)})² = ${pc(E,1)} − ${pc(A*s*s,2)} = ${pc(u1,2)}.<br>U(Y) = ${pc(E2,1)} − ${A} × (${pc(s2,1)})² = ${pc(u2,2)}.<br>Elige el de mayor utilidad: <b>${u1>=u2?"X":"Y"}</b>. Ojo: el curso usa U = E[r] − A·σ² (sin el ½ de Bodie-Kane-Marcus); restá A por la <i>varianza</i>, no por el desvío.`}];
+  return[{q:`Un inversor con A = ${A} (utilidad del curso: U = E[r] − A·σ²) combina un portafolio riesgoso (E[r] ${pc(E,1)}, σ ${pc(s,0)}) con la tasa libre de ${pc(rf,1)}. ¿Qué proporción pone en el riesgoso?`,
+    ...mc(v,[(E-rf)/(A*s*s),(E-rf)/(2*A*s),E/(2*A*s*s)],x=>pc(x,1)),num:pnum(v,.06),
+    exp:`U(w) = r<sub>f</sub> + w(E[r] − r<sub>f</sub>) − A·w²σ². Derivando e igualando a cero: w* = (E[r] − r<sub>f</sub>)/(2·A·σ²) = (${pc(E,1)} − ${pc(rf,1)})/(2 × ${A} × ${nf(s*s,4)}) = <b>${pc(v,1)}</b>.${v>1?" Más de 100%: se endeuda a la tasa libre.":""}<br>Con la versión de libro (U = E − ½Aσ²) da ${pc((E-rf)/(A*s*s),1)}: la diferencia es solo la escala de A.`}]});
+def("cal",5,"Asignación de capital","Capital Allocation Line",(o={})=>{
+  const rf=o.rf??R(.02,.05,.005),E=o.E??R(.08,.14,.005),s=o.s??R(.1,.25,.01),w=o.w??R(.2,1.4,.1),ep=w*E+(1-w)*rf,sp=w*s,k=o.k??P([0,1,2]);
+  if(k===0)return[{q:`Ponés ${pc(w,0)} en un portafolio riesgoso R (E[r] ${pc(E,1)}, σ ${pc(s,0)}) y el resto en el activo libre (${pc(rf,1)}). ¿Cuál es la volatilidad de tu cartera?`,
+    ...mc(sp,[Math.sqrt(w)*s,w*s+(1-w)*rf,s],x=>pc(x,1)),num:pnum(sp,.06),exp:`El libre no tiene varianza ni covaría: σ<sub>P</sub> = w × σ<sub>R</sub> = ${pc(w,0)} × ${pc(s,0)} = <b>${pc(sp,1)}</b>.${w>1?" Con w &gt; 1 te endeudás a r<sub>f</sub> y el riesgo sube más que proporcionalmente al capital propio.":""}`}];
+  if(k===1)return[{q:`Ponés ${pc(w,0)} en un portafolio riesgoso R (E[r] ${pc(E,1)}, σ ${pc(s,0)}) y el resto en el activo libre (${pc(rf,1)}). ¿Cuál es el retorno esperado?`,
+    ...mc(ep,[w*E,(E+rf)/2,w*(E-rf)],x=>pc(x,2)),num:pnum(ep,.03),exp:`E[r<sub>P</sub>] = w·E[r<sub>R</sub>] + (1 − w)·r<sub>f</sub> = ${pc(w,0)} × ${pc(E,1)} + ${pc(1-w,0)} × ${pc(rf,1)} = <b>${pc(ep,2)}</b>.`}];
+  return[{q:`Un portafolio riesgoso R tiene E[r] ${pc(E,1)} y σ ${pc(s,0)}; la tasa libre es ${pc(rf,1)}. ¿Cuál es la pendiente de la CAL que genera R?`,
+    ...mc((E-rf)/s,[E/s,(E-rf)/(s*s),s/(E-rf)],x=>nf(x,2)),num:{v:(E-rf)/s,tol:.011,unit:""},exp:`Pendiente = (E[r<sub>R</sub>] − r<sub>f</sub>)/σ<sub>R</sub> = (${pc(E,1)} − ${pc(rf,1)})/${pc(s,0)} = <b>${nf((E-rf)/s,2)}</b>: es el <b>Sharpe ratio</b> de R. El portafolio óptimo (ORP) es el que da la CAL más empinada.`}]});
+def("cov2",5,"Diversificación","Covarianza y correlación con escenarios",(o={})=>{
+  const p=o.p??P(SC),a=o.a??[R(.08,.16,.01),R(.2,.36,.01),R(-.15,-.05,.01)],b=o.b??[R(.06,.1,.01),R(-.08,0,.01),R(.12,.22,.01)];
+  const Ea=p.reduce((t,x,k)=>t+x*a[k],0),Eb=p.reduce((t,x,k)=>t+x*b[k],0),cv=p.reduce((t,x,k)=>t+x*(a[k]-Ea)*(b[k]-Eb),0),
+    sa=Math.sqrt(p.reduce((t,x,k)=>t+x*(a[k]-Ea)**2,0)),sb=Math.sqrt(p.reduce((t,x,k)=>t+x*(b[k]-Eb)**2,0)),rho=cv/(sa*sb),k=o.k??P([0,1]);
+  const dat=`Escenarios: soft landing (prob. ${pc(p[0],0)}), aceleración (${pc(p[1],0)}) y recesión (${pc(p[2],0)}). Acción cíclica A: ${a.map(x=>pc(x,0)).join(" / ")}; acción defensiva B: ${b.map(x=>pc(x,0)).join(" / ")}.`;
+  if(k===0)return[{q:`${dat} ¿Cuál es la covarianza entre A y B?`,...mc(cv,[-cv,p.reduce((t,x,k)=>t+x*a[k]*b[k],0),cv/3],x=>nf(x*1e4,1)+" (%²)"),num:{v:cv*1e4,tol:.6,unit:"%²"},
+    exp:`E[A] = ${pc(Ea,2)}, E[B] = ${pc(Eb,2)}. Cov = Σ p·(A − E[A])(B − E[B]) = ${p.map((x,k)=>`${pc(x,0)}×(${nf((a[k]-Ea)*100,2)})×(${nf((b[k]-Eb)*100,2)})`).join(" + ")} = <b>${nf(cv*1e4,1)} %²</b> (= ${pc(cv,2)} en decimales). Negativa: cuando A está arriba de su media, B está abajo.`}];
+  return[{q:`${dat} ¿Cuál es el coeficiente de correlación entre A y B?`,...mc(rho,[-rho,cv/(sa+sb)*10,rho/2],x=>nf(x,2)),num:{v:rho,tol:.011,unit:""},
+    exp:`Cov = ${nf(cv*1e4,1)} %²; σ<sub>A</sub> = ${pc(sa,1)}; σ<sub>B</sub> = ${pc(sb,1)}. ρ = Cov/(σ<sub>A</sub>·σ<sub>B</sub>) = <b>${nf(rho,2)}</b>. Entre −1 y 1: a diferencia de la covarianza, se puede comparar entre pares de activos.`}]});
+def("annual",5,"Riesgo y retorno","Retornos logarítmicos y anualización",(o={})=>{
+  const k=o.k??P([0,1]);
+  if(k===0){const p0=o.p0??R(80,400,.01),p1=o.p1??+(p0*P([R(.85,.98,.001),R(1.02,1.15,.001)])).toFixed(2),v=Math.log(p1/p0);
+    return[{q:`Un ETF cerró el mes anterior a $${nf(p0,2)} y este mes a $${nf(p1,2)} (sin dividendos). ¿Cuál es el retorno logarítmico mensual?`,...mc(v,[p1/p0-1+(Math.abs(p1/p0-1-v)<5e-5?.001:0),Math.log(p0/p1),(p1-p0)/p1],x=>pc(x,2)),num:pnum(v,.011),
+      exp:`r = ln(P<sub>t</sub>/P<sub>t−1</sub>) = ln(${nf(p1,2)}/${nf(p0,2)}) = <b>${pc(v,2)}</b>. Es casi igual al retorno simple (${pc(p1/p0-1,2)}) para variaciones chicas; los log se suman en el tiempo.`}]}
+  const m=o.m??R(.004,.015,.0005),sd=o.sd??R(.03,.09,.001),w=o.w??P([0,1]),v=w?sd*Math.sqrt(12):m*12;
+  return[{q:`Con retornos mensuales, la media es ${pc(m,2)} y el desvío estándar ${pc(sd,2)}. ¿Cuál es ${w?"la volatilidad anual":"el retorno medio anual"}?`,...mc(v,w?[sd*12,sd*Math.sqrt(252),sd]:[m*Math.sqrt(12),Math.pow(1+m,12)-1+.002,m],x=>pc(x,2)),num:pnum(v,.02),
+    exp:w?`La varianza escala con el tiempo; el desvío, con la raíz: σ<sub>anual</sub> = σ<sub>mensual</sub> × √12 = ${pc(sd,2)} × 3,464 = <b>${pc(v,2)}</b>. (Con datos diarios: × √252.)`:`La media escala con el tiempo: ${pc(m,2)} × 12 = <b>${pc(v,2)}</b> (×252 con datos diarios).`}]});
+def("var",5,"VaR","VaR paramétrico (complemento)",(o={})=>{
   const V=o.V??P([1e6,5e6,1e7]),s=o.s??R(.15,.45,.01),d=o.d??P([1,10,20]),c=o.c??P([[.95,1.645],[.99,2.326]]),v=c[1]*s*Math.sqrt(d/252)*V,c2=c[0]===.95?2.326:1.645;
   return[{q:`Cartera de ${mon(V,0)} con volatilidad anual ${pc(s,0)} (retorno medio ≈ 0, normal, 252 días hábiles). ¿Cuál es el VaR a ${d} día${d>1?"s":""} con ${pc(c[0],0)} de confianza?`,
     ...mc(v,[c[1]*s*d/252*V,c[1]*s*V,c2*s*Math.sqrt(d/252)*V],x=>mon(x,0)),num:{v,tol:Math.max(1,v*2e-3),unit:"$"},
