@@ -17,7 +17,7 @@ with sync_playwright() as p:
         pg.on("pageerror",lambda x:errs.append(f"JS {name} {x}"));pg.on("requestfailed",lambda r:print("FAILED",name,r.url[:90],r.failure));pg.on("console",lambda m:errs.append(f"console {name} {m.text}") if m.type=="error" else None)
         W=pg.viewport_size["width"]
         pg.goto(URL);pg.wait_for_timeout(600)
-        chk(f"{name} lanzador",pg.locator("a.subj").count()==3)
+        chk(f"{name} lanzador",pg.locator("a.subj").count()==4)
         chk(f"{name} cuenta regresiva",pg.inner_text("#c-val .n strong").strip().isdigit() or pg.inner_text("#c-val .n strong").strip() in ("Hoy","✓"),pg.inner_text("#c-val .n strong"))
         chk(f"{name} manifest",pg.evaluate("fetch('manifest.webmanifest').then(r=>r.json()).then(j=>j.display)")=="standalone")
         pg.wait_for_function("navigator.serviceWorker&&navigator.serviceWorker.controller!==undefined",timeout=5000)
@@ -35,6 +35,18 @@ with sync_playwright() as p:
         pg.reload();pg.wait_for_timeout(600);chk(f"{name} IMC persiste",pg.evaluate("IMC.log.some(r=>r.les==='m1a')"))
         pg.click(".mfin-top");pg.wait_for_timeout(500)
         chk(f"{name} IMC lecciones 1/24",pg.inner_text("#c-imc .n strong")=="1/24",pg.inner_text("#c-imc .n strong"))
+        # TFI
+        chk(f"{name} TFI lecciones 0/25",pg.inner_text("#c-tfi .n strong")=="0/25",pg.inner_text("#c-tfi .n strong"))
+        pg.click("#c-tfi");pg.wait_for_timeout(800)
+        chk(f"{name} TFI conectada",pg.inner_text("#sync").startswith("El progreso se guarda en este dispositivo"),pg.inner_text("#sync"))
+        pg.evaluate("TFI.save({cid:'lesson:m1a',kind:'lesson',les:'m1a',mod:1,title:'t',xp:20})")
+        chk(f"{name} TFI guarda local",pg.evaluate("Object.values(JSON.parse(localStorage.getItem('mfin:tfi'))).some(r=>r.les==='m1a')"))
+        chk(f"{name} TFI no toca IMC",pg.evaluate("Object.values(JSON.parse(localStorage.getItem('mfin:imc'))).length")==1)
+        chk(f"{name} sin scroll horizontal (tfi)",pg.evaluate("document.documentElement.scrollWidth")<=W)
+        if name=="iPhone":pg.screenshot(path=os.path.join(DOCS,"..","maestria","out","p_tfi.png"))
+        pg.reload();pg.wait_for_timeout(600);chk(f"{name} TFI persiste",pg.evaluate("TFI.log.some(r=>r.les==='m1a')"))
+        pg.click(".mfin-top");pg.wait_for_timeout(500)
+        chk(f"{name} TFI lecciones 1/25",pg.inner_text("#c-tfi .n strong")=="1/25",pg.inner_text("#c-tfi .n strong"))
         # Valuación
         pg.click("#c-val");pg.wait_for_timeout(800)
         chk(f"{name} Valuación conectada",pg.evaluate("dbOk")==True)
@@ -63,7 +75,7 @@ with sync_playwright() as p:
             ids=json.load(open(BACKUP));have=pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('mfin:val')))")
             chk(f"{name} importa todo Valuación",all(r["cid"] in have for r in ids["val"]),m1)
             chk(f"{name} importa todo FOS","189 de FOS" in m1,m1)
-            chk(f"{name} reimportar no duplica","0 registros nuevos de Valuación y 0 de FOS" in m2,m2)
+            import re;chk(f"{name} reimportar no duplica",re.findall(r"(\d+) (?:registros nuevos )?de",m2) and all(x=="0" for x in re.findall(r"(\d+) (?:registros nuevos )?de",m2)),m2)
             pg.click("#c-fos");pg.wait_for_timeout(900)
             chk(f"{name} FOS con historial importado",pg.evaluate("log.length")>=190,pg.evaluate("log.length"))
             RV="(()=>{const t=%d+2*864e5,st=revState(log,t);return Object.keys(st).filter(k=>st[k].ready).length})()"%max(r["at"] for r in ids["fos"])  # fijo a la fecha del respaldo (la ventana de repaso vence)
@@ -73,13 +85,14 @@ with sync_playwright() as p:
             pg.click(".mfin-top");pg.wait_for_timeout(400)
         # exportar
         with pg.expect_download() as d:pg.click("#exp")
-        j=json.load(open(d.value.path()));chk(f"{name} exporta",len(j["val"])>=1 and len(j["fos"])>=1 and len(j["imc"])>=1,(len(j["val"]),len(j["fos"]),len(j.get("imc",[]))))
+        j=json.load(open(d.value.path()));chk(f"{name} exporta",len(j["val"])>=1 and len(j["fos"])>=1 and len(j["imc"])>=1 and len(j["tfi"])>=1,(len(j["val"]),len(j["fos"]),len(j.get("imc",[])),len(j.get("tfi",[]))))
         # sin conexión
         pg.wait_for_timeout(500);ctx.set_offline(True)
         try:
-            pg.reload();pg.wait_for_timeout(500);chk(f"{name} inicio sin conexión",pg.locator("a.subj").count()==3)
+            pg.reload();pg.wait_for_timeout(500);chk(f"{name} inicio sin conexión",pg.locator("a.subj").count()==4)
             pg.click("#c-fos");pg.wait_for_timeout(900);chk(f"{name} FOS sin conexión",pg.evaluate("typeof revState")=="function")
             pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-imc");pg.wait_for_timeout(900);chk(f"{name} IMC sin conexión",pg.evaluate("typeof IMC")=="object")
+            pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-tfi");pg.wait_for_timeout(900);chk(f"{name} TFI sin conexión",pg.evaluate("typeof TFI")=="object")
         except Exception as e:errs.append(f"{name} offline {e}")
         ctx.set_offline(False);ctx.close()
     b.close()

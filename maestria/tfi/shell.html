@@ -1,0 +1,95 @@
+<title>TFI · Finanzas Internacionales</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: marcador arriba (nivel, XP, racha, meta), cuatro pestañas (Aprender, Practicar, Simulacro, Progreso), una columna de contenido. */
+:root{--bg:#f3f5f4;--card:#fff;--fg:#17201d;--mu:#5b6763;--ln:#d6dcda;--ac:#6a3fb5;--acs:#eee8f8;--ok:#1f7a4a;--oks:#e3f2e9;--bad:#a8402b;--bads:#f8e6e1;--warn:#8a5a00;--warns:#fbf0d9;--arm:#6a3fb5;
+ --mono:ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101413;--card:#181e1c;--fg:#e6ecea;--mu:#9aa8a3;--ln:#2c3532;--ac:#b49cf0;--acs:#2a2140;--ok:#62c98f;--oks:#16301f;--bad:#ec8f79;--bads:#38201a;--warn:#e3b35a;--warns:#33280f;--arm:#b49cf0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101413;--card:#181e1c;--fg:#e6ecea;--mu:#9aa8a3;--ln:#2c3532;--ac:#b49cf0;--acs:#2a2140;--ok:#62c98f;--oks:#16301f;--bad:#ec8f79;--bads:#38201a;--warn:#e3b35a;--warns:#33280f;--arm:#b49cf0;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right)) 96px max(16px,env(safe-area-inset-left))}
+h1{font-size:24px;line-height:1.15;margin:0}h2{font-size:19px;margin:0 0 6px}h3{font-size:16px;margin:0 0 4px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 10px}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.stat b{display:block;font-size:20px;line-height:1.1}.stat small{color:var(--mu);font-size:12px}
+.meter{height:6px;border-radius:3px;background:var(--ln);overflow:hidden;margin-top:4px;min-width:90px}.meter i{display:block;height:100%;background:var(--ac)}
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:4px;position:sticky;top:0;z-index:5;margin-bottom:12px}
+nav.tabs button{font:inherit;font-size:14px;font-weight:600;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--mu);cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--ac);color:var(--card)}
+button{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--fg);font-weight:600;cursor:pointer;text-align:center}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--card)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.opt:focus-visible,nav.tabs button:focus-visible,.chip:focus-visible,.les:focus-visible,.cell:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:12px}
+.mu{color:var(--mu)}.sm{font-size:14px}.xs{font-size:12px}
+.chip{min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid var(--ln);background:var(--card);cursor:pointer;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--acs);border-color:var(--ac);color:var(--fg);font-weight:600}
+select{font:inherit;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--fg);max-width:100%}
+.q{font-size:17px;margin:4px 0 12px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--acs);color:var(--fg);margin-right:6px}
+.tag.ex{background:var(--warns)}
+.tag.hd{background:transparent;border:1px solid var(--ac);color:var(--ac)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{-webkit-tap-highlight-color:transparent;display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--card);cursor:pointer;font-size:15px;line-height:1.4}
+.opt .L{font-weight:700;font-family:var(--mono);color:var(--mu);flex:none;width:1.2em}
+.opt.sel{border-color:var(--ac);background:var(--acs)}
+.opt.arm{border-color:var(--arm);box-shadow:0 0 0 2px var(--arm) inset}
+.opt.arm::after{content:"Tocá de nuevo para confirmar";margin-left:auto;font-size:12px;color:var(--arm);font-weight:600;align-self:center;white-space:nowrap}
+.opt.good{border-color:var(--ok);background:var(--oks)}.opt.wrong{border-color:var(--bad);background:var(--bads)}
+.opt:disabled{cursor:default;opacity:1}
+.fb{margin-top:12px;padding:12px;border-radius:10px;font-size:15px}
+.fb.ok{background:var(--oks)}.fb.no{background:var(--bads)}
+.nota{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--warns);font-size:14px}
+.conf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:14px}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.num input{font:inherit;font-size:17px;min-height:44px;width:12em;max-width:100%;padding:6px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--fg);font-variant-numeric:tabular-nums}
+.les{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;margin-top:6px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);cursor:pointer;text-align:left;font-size:15px}
+.les .st{font-size:12px;color:var(--mu);white-space:nowrap;font-variant-numeric:tabular-nums}
+.les .st.done{color:var(--ok);font-weight:600}
+.lesson p,.lesson li{font-size:16px}.lesson ul{padding-left:20px}
+.lesson .f{font-family:var(--mono);font-size:14px;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px;margin:10px 0;overflow-x:auto}
+.lesson .key{border-left:4px solid var(--ac);padding:6px 10px;background:var(--acs);border-radius:0 8px 8px 0}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar .meter{margin:0}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0}
+.cell{min-height:34px;border-radius:6px;border:1px solid var(--ln);background:var(--card);font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}
+.cell.ans{background:var(--acs);border-color:var(--ac)}.cell.cur{outline:2px solid var(--fg)}.cell.blank{background:var(--bg);color:var(--mu)}
+.cell.good{background:var(--oks);border-color:var(--ok)}.cell.wrong{background:var(--bads);border-color:var(--bad)}
+.score{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+#sync{font-size:12px;color:var(--mu);margin:6px 0 0}#sync.warn{color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;max-width:90vw;text-align:center}
+.part{border-top:1px solid var(--ln);padding-top:12px;margin-top:12px}
+.datos{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:15px}
+textarea{font:inherit;font-size:16px;width:100%;min-height:9em;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--fg);resize:vertical}
+textarea:focus-visible,.pt input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.chk{display:flex;flex-direction:column;gap:6px}.pt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;font-size:15px;cursor:pointer}.pt input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--ac)}
+[hidden]{display:none!important}
+@media (max-width:480px){.grid{grid-template-columns:repeat(5,1fr)}.bar{grid-template-columns:minmax(0,1fr) 80px 44px}.opt.arm::after{content:"Tocá de nuevo"}}
+</style>
+<div class="wrap">
+<header class="top"><div><div class="eyebrow">Tópicos de Finanzas Internacionales</div><h1>TFI</h1></div>
+<div class="stats" aria-live="polite"><div class="stat"><b id="s-lvl">1</b><small>nivel</small></div><div class="stat"><b id="s-xp">0</b><small>XP</small></div><div class="stat"><b id="s-streak">0</b><small>días seguidos</small></div><div class="stat"><b id="s-day">0/150</b><small>meta de hoy</small><div class="meter"><i id="s-dm" style="width:0"></i></div></div></div></header>
+<nav class="tabs" role="tablist" aria-label="Secciones">
+<button role="tab" id="t-learn" aria-selected="true" aria-controls="v-learn">Aprender</button><button role="tab" id="t-play" aria-selected="false" aria-controls="v-play">Practicar</button><button role="tab" id="t-exam" aria-selected="false" aria-controls="v-exam">Simulacro</button><button role="tab" id="t-prog" aria-selected="false" aria-controls="v-prog">Progreso</button></nav>
+<main>
+<section id="v-learn" role="tabpanel" aria-labelledby="t-learn"></section>
+<section id="v-play" role="tabpanel" aria-labelledby="t-play" hidden>
+ <div class="card"><div class="row"><label class="sm" for="f-mod">Módulo</label><select id="f-mod"></select></div>
+ <div class="row" style="margin-top:8px" role="group" aria-label="Tipo de pregunta"><button class="chip" data-k="mix" aria-pressed="true">Mezcla</button><button class="chip" data-k="teo" aria-pressed="false">Teoría</button><button class="chip" data-k="calc" aria-pressed="false">Cálculos</button><button class="chip" data-k="hard" aria-pressed="false">Cálculos exigentes</button><button class="chip" data-k="dev" aria-pressed="false">Desarrollo</button><button class="chip" data-k="err" aria-pressed="false">Repasar errores</button></div>
+ <label class="row sm" style="margin-top:8px"><input type="checkbox" id="f-num"> Responder los cálculos escribiendo el número</label></div>
+ <div class="card" id="play-card"></div></section>
+<section id="v-exam" role="tabpanel" aria-labelledby="t-exam" hidden></section>
+<section id="v-prog" role="tabpanel" aria-labelledby="t-prog" hidden></section>
+</main>
+<p id="sync">Conectando…</p>
+</div>
+<div id="toast" role="status" hidden></div>
+<script>
