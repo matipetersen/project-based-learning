@@ -36,7 +36,7 @@ with sync_playwright() as p:
         pg.click(".mfin-top");pg.wait_for_timeout(500)
         chk(f"{name} IMC lecciones 1/24",pg.inner_text("#c-imc .n strong")=="1/24",pg.inner_text("#c-imc .n strong"))
         # TFI
-        chk(f"{name} TFI lecciones 0/25",pg.inner_text("#c-tfi .n strong")=="0/25",pg.inner_text("#c-tfi .n strong"))
+        chk(f"{name} TFI rendida",pg.inner_text("#c-tfi .n strong")=="✓" and pg.inner_text("#c-tfi .n small")=="rendida",pg.inner_text("#c-tfi .n"))
         pg.click("#c-tfi");pg.wait_for_timeout(800)
         chk(f"{name} TFI conectada",pg.inner_text("#sync").startswith("El progreso se guarda en este dispositivo"),pg.inner_text("#sync"))
         pg.evaluate("TFI.save({cid:'lesson:m1a',kind:'lesson',les:'m1a',mod:1,title:'t',xp:20})")
@@ -46,7 +46,7 @@ with sync_playwright() as p:
         if name=="iPhone":pg.screenshot(path=os.path.join(DOCS,"..","maestria","out","p_tfi.png"))
         pg.reload();pg.wait_for_timeout(600);chk(f"{name} TFI persiste",pg.evaluate("TFI.log.some(r=>r.les==='m1a')"))
         pg.click(".mfin-top");pg.wait_for_timeout(500)
-        chk(f"{name} TFI lecciones 1/25",pg.inner_text("#c-tfi .n strong")=="1/25",pg.inner_text("#c-tfi .n strong"))
+        chk(f"{name} TFI rendida, guarda registros","1 registro" in pg.inner_text("#c-tfi .s") or "registros guardados" in pg.inner_text("#c-tfi .s"),pg.inner_text("#c-tfi .s"))
         # Valuación
         pg.click("#c-val");pg.wait_for_timeout(800)
         chk(f"{name} Valuación conectada",pg.evaluate("dbOk")==True)

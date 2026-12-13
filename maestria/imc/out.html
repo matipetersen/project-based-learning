@@ -68,6 +68,13 @@ th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--ln)}th{color
 #toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;max-width:90vw;text-align:center}
 .part{border-top:1px solid var(--ln);padding-top:12px;margin-top:12px}
 .datos{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:15px}
+.lv{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--ln);white-space:nowrap}
+.lv .dots{display:inline-flex;gap:2px}.lv .dots i{width:7px;height:7px;border-radius:50%;background:var(--ln)}.lv .dots i.on{background:var(--ac)}
+.lv3,.lv4{border-color:var(--ac);background:var(--acs)}
+details.dom{border-top:1px solid var(--ln);padding:8px 0}details.dom summary{display:grid;grid-template-columns:minmax(0,1fr) auto 90px;gap:8px;align-items:center;cursor:pointer;min-height:40px;font-size:14px}
+details.dom summary .meter{margin:0;min-width:0}
+.bar.tl{grid-template-columns:minmax(0,1fr) 90px 82px}.bar.tl span:last-child{text-align:left;white-space:nowrap}.bar.tl .meter{min-width:0}
+@media (max-width:480px){.bar.tl{grid-template-columns:minmax(0,1fr) 56px 80px}}
 [hidden]{display:none!important}
 @media (max-width:480px){.grid{grid-template-columns:repeat(5,1fr)}.bar{grid-template-columns:minmax(0,1fr) 80px 44px}.opt.arm::after{content:"Tocá de nuevo"}}
 </style>
@@ -80,7 +87,7 @@ th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--ln)}th{color
 <section id="v-learn" role="tabpanel" aria-labelledby="t-learn"></section>
 <section id="v-play" role="tabpanel" aria-labelledby="t-play" hidden>
  <div class="card"><div class="row"><label class="sm" for="f-mod">Módulo</label><select id="f-mod"></select></div>
- <div class="row" style="margin-top:8px" role="group" aria-label="Tipo de pregunta"><button class="chip" data-k="mix" aria-pressed="true">Mezcla</button><button class="chip" data-k="teo" aria-pressed="false">Teoría</button><button class="chip" data-k="calc" aria-pressed="false">Cálculos</button><button class="chip" data-k="hard" aria-pressed="false">Cálculos exigentes</button><button class="chip" data-k="err" aria-pressed="false">Repasar errores</button><button class="chip" data-k="exam" aria-pressed="false">Solo del final</button></div>
+ <div class="row" style="margin-top:8px" role="group" aria-label="Tipo de pregunta"><button class="chip" data-k="rev" aria-pressed="false">Repaso de hoy</button><button class="chip" data-k="mix" aria-pressed="true">Mezcla</button><button class="chip" data-k="teo" aria-pressed="false">Teoría</button><button class="chip" data-k="calc" aria-pressed="false">Cálculos</button><button class="chip" data-k="hard" aria-pressed="false">Cálculos exigentes</button><button class="chip" data-k="err" aria-pressed="false">Repasar errores</button><button class="chip" data-k="exam" aria-pressed="false">Solo del final</button></div>
  <label class="row sm" style="margin-top:8px"><input type="checkbox" id="f-num"> Responder los cálculos escribiendo el número</label></div>
  <div class="card" id="play-card"></div></section>
 <section id="v-exam" role="tabpanel" aria-labelledby="t-exam" hidden></section>
@@ -849,6 +856,27 @@ function accBy(f){const m={};answers().forEach(r=>{const k=f(r);if(k==null)retur
 function lastByKey(){const m={};answers().slice().sort((a,b)=>a.at-b.at).forEach(r=>m[r.qk]=r);return m}
 const readSet=()=>new Set(log.filter(r=>r.kind==="lesson").map(r=>r.les));
 
+/* ───────── repaso espaciado y dominio ─────────
+   Cada pregunta del banco ("b:id") y cada tipo de cálculo ("g:id") está en una caja. Acertar cuando ya tocaba repasar
+   la sube de caja y espacia el próximo repaso (1, 3, 7, 16, 35, 75, 150 días); errar la vuelve a 0 y queda para repasar ya.
+   Acertar antes de tiempo no suma (no premia el «estudio de último momento»); acertar marcando «Adivino» no la sube.
+   Si pasa mucho tiempo sin repasar, la caja efectiva baja (olvido): así el dominio refleja lo que recordás hoy. */
+const DAY=864e5,IV=[0,1,3,7,16,35,75,150];
+const ITEMS=[...IMC_BANK.map(b=>({qk:"b:"+b.id,mod:b.mod,t:b.t})),...IMC_G.list().map(g=>({qk:"g:"+g.id,mod:g.mod,t:g.topic}))];
+function srsState(){const st={};answers().slice().sort((a,b)=>a.at-b.at).forEach(r=>{if(!r.qk)return;const s=st[r.qk]||(st[r.qk]={box:0,due:0,n:0,last:0});s.n++;s.last=r.at;
+  if(!r.correct){s.box=0;s.due=r.at}
+  else if(r.conf==="adivino"){if(r.at>=s.due)s.due=r.at+DAY}
+  else if(r.at>=s.due){s.box=Math.min(s.box+1,IV.length-1);s.due=r.at+IV[s.box]*DAY*(r.conf==="dudo"?.6:1)}});return st}
+function effBox(s,now){if(!s||!s.box)return 0;const over=(now-s.due)/(IV[s.box]*DAY);return over>0?Math.max(0,s.box-Math.floor(Math.log2(1+over))):s.box}
+const LVL=["Sin empezar","Iniciado","En práctica","Sólido","Dominado"];
+function mastery(items,st,now){let seen=0,sum=0,due=0;items.forEach(q=>{const s=st[q.qk];if(!s)return;seen++;sum+=Math.min(effBox(s,now),5)/5;if(now>=s.due)due++});
+  const n=items.length||1,cov=seen/n,ret=sum/n;
+  const lv=!seen?0:cov>=.95&&ret>=.7?4:cov>=.85&&ret>=.4?3:cov>=.5&&ret>=.15?2:1;return{lv,cov,ret,due,seen,n:items.length}}
+const modItems=m=>ITEMS.filter(q=>q.mod===m);
+const modLevels=(st,now)=>Object.fromEntries(IMC_MODS.map(m=>[m.n,mastery(modItems(m.n),st,now).lv]));
+const dueCount=(st,now,mod)=>ITEMS.filter(q=>(!mod||q.mod===mod)&&st[q.qk]&&now>=st[q.qk].due).length;
+const lvBadge=lv=>`<span class="lv lv${lv}" title="Nivel de dominio"><span class="dots" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=lv?"on":""}"></i>`).join("")}</span>${LVL[lv]}</span>`;
+
 /* ───────── ítems ───────── */
 const LETTERREF=/(^|\s)[A-D](\s|,|$)|anteriores/;
 function fromBank(b,shuffle=true){let idx=b.o.map((_,i)=>i);if(shuffle&&!b.o.some(o=>LETTERREF.test(o)))idx=sh(idx);
@@ -887,19 +915,27 @@ function renderQ(el,it,o){
     el.querySelectorAll(".opt").forEach(x=>{x.disabled=true;x.classList.remove("arm");if(+x.dataset.i===it.key)x.classList.add("good")});if(!ok)b.classList.add("wrong");
     finish(ok,it.opts[i],L[it.key]+") "+it.opts[it.key])});
 }
-function recordQ(it,ok,ans,conf,src,extra){const xp=ok?(it.calc?15:10):2;
-  return save(Object.assign({cid:"q:"+it.qk,kind:"q",qk:it.qk,src,mod:it.mod,topic:it.topic,title:String(it.q).replace(/<[^>]+>/g,"").slice(0,140),correct:ok,answer:String(ans).replace(/<[^>]+>/g,"").slice(0,120),conf:conf||null,ex:it.ex||0,xp},extra||{})).xp}
+function recordQ(it,ok,ans,conf,src,extra){const xp=ok?(it.calc?15:10):2,quiet=src==="exam",b4=quiet?null:modLevels(srsState(),Date.now())[it.mod];
+  const r=save(Object.assign({cid:"q:"+it.qk,kind:"q",qk:it.qk,src,mod:it.mod,topic:it.topic,title:String(it.q).replace(/<[^>]+>/g,"").slice(0,140),correct:ok,answer:String(ans).replace(/<[^>]+>/g,"").slice(0,120),conf:conf||null,ex:it.ex||0,xp},extra||{}));
+  if(!quiet&&MOD[it.mod]){const now=modLevels(srsState(),Date.now())[it.mod];
+    if(now>b4&&now>=2){const cid="lvl:"+it.mod+":"+now,first=!log.some(x=>x.cid===cid),bonus=first?[0,0,20,40,80][now]:0;
+      save({cid,kind:"lvl",mod:it.mod,lv:now,title:`Módulo ${it.mod}: ${LVL[now]}`,xp:bonus});
+      toast(`Módulo ${it.mod} sube a «${LVL[now]}»${bonus?` · +${bonus} XP`:""}`)}}
+  return r.xp}
 
 /* ───────── Aprender ───────── */
 let lview=null;
 function renderLearn(){const v=$("v-learn");if(lview)return renderLesson(lview);
-  const rd=readSet(),acc=accBy(r=>r.les||null),next=IMC_LESSONS.find(l=>!rd.has(l.id));
-  v.innerHTML=`<div class="card"><h2>Cómo usar la app</h2><p class="sm mu">Recursás desde cero: seguí las lecciones en orden (cada una termina con preguntas y cálculos con números nuevos). En «Practicar» la mezcla insiste en tus temas flojos. «Simulacro» reproduce el final: 50 preguntas que restan si las errás + 2 ejercicios de desarrollo.</p>
-   ${next?`<button class="btn pri" data-l="${next.id}">Seguí por acá: ${esc(next.t)}</button>`:`<p><b>Leíste todas las lecciones.</b> Ahora: simulacros y repaso de errores.</p>`}</div>`+
-   IMC_MODS.map(m=>{const ls=IMC_LESSONS.filter(l=>l.mod===m.n),dn=ls.filter(l=>rd.has(l.id)).length;
-    return`<div class="card"><div class="row" style="justify-content:space-between"><h2>Módulo ${m.n} · ${esc(m.t)}</h2><span class="xs mu">${dn}/${ls.length} leídas</span></div><p class="sm mu" style="margin:0 0 4px">${esc(m.c)}</p>
+  const rd=readSet(),acc=accBy(r=>r.les||null),next=IMC_LESSONS.find(l=>!rd.has(l.id)),st=srsState(),now=Date.now(),nd=dueCount(st,now);
+  v.innerHTML=`<div class="card"><h2>Cómo usar la app</h2><p class="sm mu">Recursás desde cero: seguí las lecciones en orden (cada una termina con preguntas y cálculos con números nuevos). Lo que respondés vuelve en «Repaso de hoy» cada vez más espaciado: al día siguiente, a los 3 días, a la semana… Si lo errás, vuelve enseguida. «Simulacro» reproduce el final: 50 preguntas que restan si las errás + 2 ejercicios de desarrollo.</p>
+   ${nd?`<button class="btn pri" id="go-rev">Repaso de hoy: ${nd} ${nd===1?"pregunta":"preguntas"}</button> `:""}${next?`<button class="btn${nd?"":" pri"}" data-l="${next.id}">Seguí por acá: ${esc(next.t)}</button>`:`<p><b>Leíste todas las lecciones.</b> Ahora: repaso diario y simulacros.</p>`}</div>`+
+   IMC_MODS.map(m=>{const ls=IMC_LESSONS.filter(l=>l.mod===m.n),dn=ls.filter(l=>rd.has(l.id)).length,ms=mastery(modItems(m.n),st,now);
+    return`<div class="card"><div class="row" style="justify-content:space-between"><h2>Módulo ${m.n} · ${esc(m.t)}</h2><span class="xs mu">${dn}/${ls.length} leídas</span></div>
+     <div class="row" style="margin:2px 0 6px">${lvBadge(ms.lv)}<span class="meter" style="flex:1;max-width:160px;margin:0"><i style="width:${Math.round(ms.ret*100)}%"></i></span>${ms.due?`<span class="xs mu">${ms.due} para repasar</span>`:""}</div>
+     <p class="sm mu" style="margin:0 0 4px">${esc(m.c)}</p>
      ${ls.map(l=>{const a=acc[l.id];return`<button class="les" data-l="${l.id}"><span>${esc(l.t)}</span><span class="st${rd.has(l.id)?" done":""}">${rd.has(l.id)?"✓ leída":"sin leer"}${a?` · ${a.c}/${a.n}`:""}</span></button>`}).join("")}</div>`}).join("");
-  v.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lview=b.dataset.l;renderLesson(lview);window.scrollTo(0,0)})}
+  v.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lview=b.dataset.l;renderLesson(lview);window.scrollTo(0,0)});
+  if($("go-rev"))$("go-rev").onclick=()=>{setPk("rev");$("f-mod").value="0";LS.set("pm","0");setTab("play");window.scrollTo(0,0)}}
 function lessonItems(l){return sh([...l.qs.map(id=>fromBank(BANK[id])),...sh(l.gens).slice(0,3).map(g=>fromGen(g))])}
 function renderLesson(id){const l=LES[id],v=$("v-learn"),m=MOD[l.mod],ix=IMC_LESSONS.indexOf(l),nx=IMC_LESSONS[ix+1];
   v.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="btn" id="l-back">‹ Módulos</button></div>
@@ -927,14 +963,21 @@ function candidates(){const mod=+$("f-mod").value,last=lastByKey(),out=[];
   else if(pk==="exam"){bank.filter(b=>b.ex).forEach(b=>out.push({k:"b:"+b.id,t:b.t,mk:()=>fromBank(b)}));
     [...new Set(IMC_EXAM24.filter(e=>e.g).map(e=>e.g))].filter(g=>okMod(G[g].mod)).forEach(g=>out.push({k:"g:"+g,t:G[g].topic,mk:()=>fromGen(g)}))}
   else{bank.forEach(b=>out.push({k:"b:"+b.id,t:b.t,mk:()=>fromBank(b)}));gens.forEach(g=>out.push({k:"g:"+g.id,t:g.topic,w:2.2,mk:()=>fromGen(g.id)}))}
-  if(pk==="err"){const all=[];bank.forEach(b=>all.push({k:"b:"+b.id,t:b.t,mk:()=>fromBank(b)}));gens.forEach(g=>all.push({k:"g:"+g.id,t:g.topic,mk:()=>fromGen(g.id)}));return all.filter(c=>last[c.k]&&!last[c.k].correct)}
+  if(pk==="err"||pk==="rev"){const all=[];bank.forEach(b=>all.push({k:"b:"+b.id,t:b.t,mk:()=>fromBank(b)}));gens.forEach(g=>all.push({k:"g:"+g.id,t:g.topic,mk:()=>fromGen(g.id)}));
+    if(pk==="err")return all.filter(c=>last[c.k]&&!last[c.k].correct);
+    const st=srsState(),now=Date.now();return all.filter(c=>st[c.k]&&now>=st[c.k].due)}
   return out}
-function pickPractice(){const cs=candidates();if(!cs.length)return null;const acc=accBy(r=>r.topic),last=lastByKey();
+function pickPractice(){const cs=candidates();if(!cs.length)return null;const acc=accBy(r=>r.topic),last=lastByKey(),st=srsState(),now=Date.now();
   let pool=cs.filter(c=>!recent.includes(c.k));if(!pool.length)pool=cs;
-  const w=pool.map(c=>{const a=acc[c.t]||{n:0,c:0},p=(a.c+1)/(a.n+2);return(c.w||1)*(.5+2*(1-p)+(last[c.k]?0:.8)+(last[c.k]&&!last[c.k].correct?1.5:0))});
+  /* En «Repaso de hoy» van primero las más atrasadas. En el resto, lo que toca repasar pesa más y lo bien aprendido que todavía no vence, mucho menos. */
+  if(pk==="rev")return pool.slice().sort((a,b)=>{const f=c=>{const s=st[c.k];return s.box?(now-s.due)/(IV[s.box]*DAY):99};return f(b)-f(a)})[0];
+  const w=pool.map(c=>{const a=acc[c.t]||{n:0,c:0},p=(a.c+1)/(a.n+2),s=st[c.k];let x=(c.w||1)*(.5+2*(1-p)+(last[c.k]?0:.8)+(last[c.k]&&!last[c.k].correct?1.5:0));
+    if(s)x=now>=s.due?x+1.5:x*(s.box>=3?.15:s.box>=1?.4:1);return x});
   let r=Math.random()*w.reduce((s,x)=>s+x,0);for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i]}return pool[pool.length-1]}
+function nextDue(){const st=srsState(),now=Date.now(),mod=+$("f-mod").value,ds=ITEMS.filter(q=>(!mod||q.mod===mod)&&st[q.qk]&&st[q.qk].due>now).map(q=>st[q.qk].due);return ds.length?Math.min(...ds):null}
 function showPractice(){const card=$("play-card"),c=pickPractice();
-  if(!c){card.innerHTML=pk==="err"?`<p><b>No tenés errores pendientes</b> en este filtro. Cada pregunta que erres vuelve acá hasta que la aciertes.</p>`:`<p>No hay preguntas con este filtro.</p>`;return}
+  if(!c){if(pk==="rev"){const nx=nextDue();card.innerHTML=`<p><b>Nada para repasar ahora${+$("f-mod").value?" en este módulo":""}.</b> ${nx?`Lo próximo vence el ${new Date(nx).toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"numeric"})}.`:"Respondé preguntas en las lecciones o en «Mezcla» y van a volver acá cuando toque repasarlas."}</p><p class="sm mu">Repasar antes de tiempo no sube la pregunta de nivel: el espaciado es lo que fija la memoria.</p>`;return}
+    card.innerHTML=pk==="err"?`<p><b>No tenés errores pendientes</b> en este filtro. Cada pregunta que erres vuelve acá hasta que la aciertes.</p>`:`<p>No hay preguntas con este filtro.</p>`;return}
   const it=c.mk();pcur=it;recent=[c.k,...recent.filter(x=>x!==c.k)].slice(0,12);
   renderQ(card,it,{numMode:$("f-num").checked,done:(ok,ans,conf)=>{const xp=recordQ(it,ok,ans,conf,"practice");
     const nb=document.createElement("div");nb.className="row";nb.style.marginTop="10px";nb.innerHTML=`<button class="btn pri" id="p-next">Siguiente ›</button><span class="sm mu">+${xp} XP</span>`;card.appendChild(nb);
@@ -942,7 +985,8 @@ function showPractice(){const card=$("play-card"),c=pickPractice();
 function initPractice(){const s=$("f-mod");s.innerHTML=`<option value="0">Todos los módulos</option>`+IMC_MODS.map(m=>`<option value="${m.n}">${m.n}. ${esc(m.t)}</option>`).join("");
   s.value=LS.get("pm","0");s.onchange=()=>{LS.set("pm",s.value);showPractice()};
   $("f-num").checked=LS.get("pn",false);$("f-num").onchange=()=>{LS.set("pn",$("f-num").checked);showPractice()};
-  document.querySelectorAll("#v-play .chip[data-k]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.k===pk));b.onclick=()=>{pk=b.dataset.k;LS.set("pk",pk);document.querySelectorAll("#v-play .chip[data-k]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));showPractice()}})}
+  document.querySelectorAll("#v-play .chip[data-k]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.k===pk));b.onclick=()=>{setPk(b.dataset.k);showPractice()}})}
+function setPk(k){pk=k;LS.set("pk",pk);recent=[];document.querySelectorAll("#v-play .chip[data-k]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.k===k)))}
 
 /* ───────── Simulacro ───────── */
 let EX=LS.get("exam",null),exTimer=0;
@@ -1015,7 +1059,14 @@ function renderResult(){const v=$("v-exam"),r=EX.res;
 function renderProg(){const v=$("v-prog"),as=answers(),ok=as.filter(r=>r.correct).length,rd=readSet(),byM=accBy(r=>r.mod),byT=accBy(r=>r.topic),byC=accBy(r=>r.conf),ex=log.filter(r=>r.kind==="exam").sort((a,b)=>a.at-b.at);
   const bar=(lab,a)=>`<div class="bar"><span>${lab}</span><span class="meter"><i style="width:${a&&a.n?a.c/a.n*100:0}%"></i></span><span>${a&&a.n?Math.round(a.c/a.n*100)+"%":"—"}</span></div>`;
   const weak=Object.entries(byT).filter(([,a])=>a.n>=3).sort((x,y)=>x[1].c/x[1].n-y[1].c/y[1].n).slice(0,6);
-  v.innerHTML=`<div class="card"><h2>Resumen</h2><table><tr><td>Preguntas respondidas</td><td><b>${as.length}</b></td></tr><tr><td>Acierto general</td><td><b>${as.length?Math.round(ok/as.length*100)+"%":"—"}</b></td></tr><tr><td>Lecciones leídas</td><td><b>${rd.size}/${IMC_LESSONS.length}</b></td></tr><tr><td>Simulacros</td><td><b>${ex.length}</b>${ex.length?` · último ${nf(ex[ex.length-1].total,1)} · mejor ${nf(Math.max(...ex.map(e=>e.total)),1)}`:""}</td></tr></table></div>
+  const st=srsState(),now=Date.now(),wk=ITEMS.filter(q=>st[q.qk]&&st[q.qk].due>now&&st[q.qk].due<=now+7*DAY).length,nd=dueCount(st,now);
+  const dom=IMC_MODS.map(m=>{const its=modItems(m.n),ms=mastery(its,st,now),tops=[...new Set(its.map(q=>q.t))];
+    return`<details class="dom"><summary><span>${m.n}. ${esc(m.t)}</span>${lvBadge(ms.lv)}<span class="meter"><i style="width:${Math.round(ms.ret*100)}%"></i></span></summary>
+     <p class="xs mu" style="margin:4px 0">Vistas ${ms.seen}/${ms.n} · retención ${Math.round(ms.ret*100)}% · ${ms.due} para repasar hoy</p>
+     ${tops.map(t=>{const mt=mastery(its.filter(q=>q.t===t),st,now);return`<div class="bar tl"><span>${esc(t)} <span class="xs mu">(${mt.seen}/${mt.n})</span></span><span class="meter"><i style="width:${Math.round(mt.ret*100)}%"></i></span><span class="xs">${LVL[mt.lv]}</span></div>`}).join("")}</details>`}).join("");
+  v.innerHTML=`<div class="card"><h2>Dominio</h2><p class="sm mu">El nivel sube cuando respondés bien <b>después de dejar pasar tiempo</b>, no por repetir el mismo día. «Sólido»: viste casi todo y lo recordás a los 3 días o más. «Dominado»: lo recordás a una o dos semanas. Si dejás de repasar, baja solo.</p>
+   <p class="sm">Para repasar hoy: <b>${nd}</b> · próximos 7 días: <b>${wk}</b></p>${dom}</div>
+   <div class="card"><h2>Resumen</h2><table><tr><td>Preguntas respondidas</td><td><b>${as.length}</b></td></tr><tr><td>Acierto general</td><td><b>${as.length?Math.round(ok/as.length*100)+"%":"—"}</b></td></tr><tr><td>Lecciones leídas</td><td><b>${rd.size}/${IMC_LESSONS.length}</b></td></tr><tr><td>Simulacros</td><td><b>${ex.length}</b>${ex.length?` · último ${nf(ex[ex.length-1].total,1)} · mejor ${nf(Math.max(...ex.map(e=>e.total)),1)}`:""}</td></tr></table></div>
    <div class="card"><h2>Acierto por módulo</h2>${IMC_MODS.map(m=>bar(`${m.n}. ${esc(m.t)} <span class="xs mu">(${(byM[m.n]||{n:0}).n})</span>`,byM[m.n])).join("")}</div>
    <div class="card"><h2>Temas más flojos</h2>${weak.length?weak.map(([t,a])=>bar(`${esc(t)} <span class="xs mu">(${a.n})</span>`,a)).join(""):`<p class="sm mu">Aparecen cuando respondas al menos 3 preguntas de un tema.</p>`}</div>
    <div class="card"><h2>Calibración</h2><p class="sm mu">Cuánto acertás según la confianza que marcaste antes de responder. En el final, una respuesta mal resta lo mismo que suma una bien: si «Adivino» acierta menos del 50%, en el examen dejalas en blanco.</p>
@@ -1043,7 +1094,7 @@ initPractice();renderStats();setTab(tab);
  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".opt");if(!b||b.disabled||b.hasAttribute("data-free")||b.tagName!=="BUTTON")return;
   if(armed===b){b.classList.remove("arm");armed=null;return}
   e.stopPropagation();e.preventDefault();if(armed)armed.classList.remove("arm");armed=b;b.classList.add("arm")},true)})();
-return{get log(){return log},save,setTab,buildExam,parseNum,numOk,get EX(){return EX},set EX(x){EX=x}};
+return{get log(){return log},set log(x){log=x},save,setTab,srsState,effBox,mastery,modItems,modLevels,dueCount,ITEMS,IV,DAY,buildExam,parseNum,numOk,get EX(){return EX},set EX(x){EX=x}};
 })();
 
 </script>

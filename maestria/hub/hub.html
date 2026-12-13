@@ -1,7 +1,7 @@
 <title>Finales MFIN</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Layout: una barra fija de 4 materias arriba; debajo, la app elegida ocupa el resto de la pantalla en su propio marco. */
+/* Layout: una barra fija de 4 materias arriba (las por rendir primero) y el botón de fechas y resultados; debajo, la app elegida ocupa el resto de la pantalla en su propio marco. */
 :root{--bg:#eef0f3;--bar:#ffffff;--fg:#16191d;--mu:#5d6672;--ln:#d5dae1;--val:#2f6fed;--fos:#8e1f2f;--imc:#0f7a64;--tfi:#6a3fb5;--on:#ffffff;--warn:#9a6400}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--bar:#1a1d22;--fg:#e9ecf0;--mu:#9aa4b1;--ln:#2e343d;--val:#6b9bff;--fos:#e0707f;--imc:#4cc2a4;--tfi:#b49cf0;--on:#0f1114;--warn:#e0b04a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#111317;--bar:#1a1d22;--fg:#e9ecf0;--mu:#9aa4b1;--ln:#2e343d;--val:#6b9bff;--fos:#e0707f;--imc:#4cc2a4;--tfi:#b49cf0;--on:#0f1114;--warn:#e0b04a;color-scheme:dark}
@@ -20,12 +20,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #subj button[aria-pressed="true"] small{color:inherit;opacity:.85}
 #subj button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 #note{flex-basis:100%;font-size:12px;color:var(--warn)}
+#cfg{flex:none;display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;border:1px solid var(--ln);border-radius:10px;background:transparent;color:var(--fg);cursor:pointer}#cfg:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#ask{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}#ask button{font:inherit;font-size:13px;font-weight:600;min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid var(--warn);background:transparent;color:var(--fg);cursor:pointer}#ask[hidden]{display:none}
+#subj button.rend b{opacity:.75}
 #frames{flex:1;min-height:0;position:relative}
 #frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
-@media (max-width:420px){#brand{display:none}#subj{flex:1;gap:4px}#subj button{flex:1;min-width:0;padding:4px 8px}#subj button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
+@media (max-width:420px){#brand{display:none}#subj{flex:1;gap:4px}#subj button{flex:1 1 auto;min-width:0;padding:4px 6px}#subj button b,#subj button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#subj button b{font-size:13px}#subj button small{display:block;width:0;min-width:100%}}
 </style>
-<header id="bar"><span id="brand">Finales MFIN</span><nav id="subj" aria-label="Materia"></nav><div id="note" hidden></div></header>
+<header id="bar"><span id="brand">Finales MFIN</span><nav id="subj" aria-label="Materia"></nav><button type="button" id="cfg" aria-label="Fechas y resultados" title="Fechas y resultados"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><div id="ask" hidden></div><div id="note" hidden></div></header>
 <main id="frames"></main>
+<script>__MATERIAS__</script>
 <script type="application/json" id="src-imc">__IMC__</script>
 <script type="application/json" id="src-tfi">__TFI__</script>
 <script type="application/json" id="src-val">__VAL__</script>
@@ -34,22 +38,31 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 (()=>{
 /* Cada app corre en su marco con su propio espacio de nombres. Usa el mismo window.claude de esta página,
    pero su colección "game" se traduce a la colección de la materia ("imc", "tfi", "val" o "fos"). */
-const S={imc:{n:"IMC",exam:null,dia:"Recursada"},tfi:{n:"TFI",exam:null,dia:"Nueva"},val:{n:"Valuación",exam:[2026,11,11],dia:"Vie 11/12"},fos:{n:"FOS",exam:[2026,11,12],dia:"Sáb 12/12"}};
+const S={imc:{n:"IMC",dia:"Recursada"},tfi:{n:"TFI",dia:"Sin fecha"},val:{n:"Valuación",dia:"Sin fecha"},fos:{n:"FOS",dia:"Sin fecha"}},MM=MFIN_MAT;
+/* Estado, fecha, nota y «cómo te fue» de cada materia: colección "meta" de la base (un documento por materia); sin base, en este navegador. */
+let ST=MM.full(null),metaDb=null;
 window.__hubClaude=key=>({use:async name=>{const c=window.claude&&await window.claude.use(name);if(name!=="db"||!c)return c;
   const map=p=>p==="game"?key:key+"_"+p;return{collection:p=>c.collection(map(p)),doc:p=>c.doc(key+"_"+p)}}});
 const nav=document.getElementById("subj"),frames=document.getElementById("frames"),note=document.getElementById("note"),made={};
-const left=k=>{const[y,m,d]=S[k].exam,t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),b=new Date(y,m,d);return Math.round((b-a)/864e5)};
-const when=k=>{if(!S[k].exam)return S[k].dia;const n=left(k);return n>1?`${S[k].dia} · faltan ${n} días`:n===1?`${S[k].dia} · es mañana`:n===0?"Hoy rendís":"Rendido"};
-Object.keys(S).forEach(k=>{const b=document.createElement("button");b.type="button";b.dataset.s=k;b.innerHTML="<b></b><small></small>";
-  b.querySelector("b").textContent=S[k].n;b.querySelector("small").textContent=when(k);b.onclick=()=>show(k);nav.appendChild(b)});
+const ask=document.getElementById("ask");let cur=null;
+function drawBar(){const ord=MM.order(ST);ord.forEach(k=>{let b=nav.querySelector(`[data-s="${k}"]`);
+    if(!b){b=document.createElement("button");b.type="button";b.dataset.s=k;b.innerHTML="<b></b><small></small>";b.querySelector("b").textContent=S[k].n;b.onclick=()=>show(k)}
+    b.querySelector("small").textContent=MM.short(ST[k],S[k].dia);b.classList.toggle("rend",ST[k].estado==="rend");nav.appendChild(b)});
+  const due=ord.filter(k=>MM.ask(ST[k]));ask.hidden=!due.length;ask.innerHTML="";
+  due.forEach(k=>{const b=document.createElement("button");b.type="button";b.textContent=`¿Cómo te fue en ${S[k].n}? Anotalo`;b.onclick=()=>MM.open(ST,saveMeta,k,true);ask.appendChild(b)})}
+function saveMeta(k,r){const p=metaDb?metaDb.doc(k).set(r):new Promise((ok,no)=>{try{const o=JSON.parse(localStorage.getItem("mfin-meta")||"{}");o[k]=r;localStorage.setItem("mfin-meta",JSON.stringify(o));ok()}catch(e){no(e)}});
+  return p.then(()=>{ST[k]=r;drawBar()})}
+try{ST=MM.full(JSON.parse(localStorage.getItem("mfin-meta")||"null"))}catch(e){}
+drawBar();document.getElementById("cfg").onclick=()=>MM.open(ST,saveMeta);
 function frame(k){if(made[k])return made[k];const html=JSON.parse(document.getElementById("src-"+k).textContent);
   const pre=`<script>try{window.claude=parent.__hubClaude(${JSON.stringify(k)})}catch(e){}<\/script>`;
   const f=document.createElement("iframe");f.title=S[k].n;f.srcdoc=html.replace(/<head>/i,"<head>"+pre);frames.appendChild(f);made[k]=f;return f}
-function show(k){if(!S[k])k="imc";const f=frame(k);Object.keys(made).forEach(x=>made[x].hidden=x!==k);
+function show(k){if(!S[k])k=MM.order(ST)[0];cur=k;const f=frame(k);Object.keys(made).forEach(x=>made[x].hidden=x!==k);
   [...nav.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===k)));
   try{localStorage.setItem("mfin-subj",k)}catch(e){}if(location.hash!=="#"+k)history.replaceState(null,"","#"+k);try{f.contentWindow.focus()}catch(e){}}
-let k0=location.hash.slice(1);if(!S[k0]){try{k0=localStorage.getItem("mfin-subj")}catch(e){}}show(S[k0]?k0:"imc");
+let k0=location.hash.slice(1);if(!S[k0]){try{k0=localStorage.getItem("mfin-subj")}catch(e){}}show(S[k0]?k0:MM.order(ST)[0]);
 addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(S[k])show(k)});
-(async()=>{const db=window.claude&&await window.claude.use("db");if(!db){note.textContent="En esta vista el progreso no se guarda: abrí la app desde claude.ai con tu cuenta.";note.hidden=false}})();
+(async()=>{const db=window.claude&&await window.claude.use("db");if(!db){note.textContent="En esta vista el progreso no se guarda: abrí la app desde claude.ai con tu cuenta.";note.hidden=false;return}
+  try{metaDb=db.collection("meta");metaDb.onSnapshot(s=>{const o={};((s&&s.docs)||[]).forEach(d=>{const r=typeof d.data==="function"?d.data():d;if(r&&MM.N[r.k])o[r.k]=MM.newer(o[r.k],r)});ST=MM.full(o);drawBar()},()=>{})}catch(e){metaDb=null}})();
 })();
 </script>
