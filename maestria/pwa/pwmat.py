@@ -19,7 +19,8 @@ with sync_playwright() as p:
         pg.on("pageerror",lambda x:errs.append(f"JS {name} {x}"));pg.on("console",lambda m:errs.append(f"console {name} {m.text}") if m.type=="error" else None)
         W=pg.viewport_size["width"];pg.goto(URL);pg.wait_for_timeout(400)
         cards=lambda:pg.eval_on_selector_all("a.subj","as=>as.map(a=>a.id.slice(2))")
-        chk(f"{name} orden inicial",cards()==["imc","fos","val","tfi"],cards())
+        chk(f"{name} orden inicial",cards()==["pye","imc","fos","val","tfi"],cards())
+        chk(f"{name} PyE lecciones",(pg.inner_text("#c-pye .n strong"),pg.inner_text("#c-pye .n small"))==("0/26","lecciones"))
         n=lambda k:(pg.inner_text(f"#c-{k} .n strong"),pg.inner_text(f"#c-{k} .n small"))
         chk(f"{name} IMC lecciones",n("imc")==("0/24","lecciones"),n("imc"))
         chk(f"{name} rendidas con ✓",all(n(k)==("✓","rendida") for k in ("val","fos","tfi")),[n(k) for k in ("val","fos","tfi")])
@@ -32,7 +33,7 @@ with sync_playwright() as p:
         pg.click("#mat");pg.click('dialog.mm [data-k="tfi"]');pg.fill("#mm-f","2026-12-09");pg.fill("#mm-n","9");pg.fill("#mm-c","Muy conceptual, mucho Diamond-Dybvig");pg.click("#mm-s");pg.wait_for_timeout(150);pg.click("#mm-x")
         chk(f"{name} TFI nota en tarjeta",n("tfi")==("9","nota"),n("tfi"))
         chk(f"{name} TFI cómo fue en tarjeta","Diamond-Dybvig" in pg.inner_text("#c-tfi .s"),pg.inner_text("#c-tfi .s"))
-        chk(f"{name} orden con fechas",cards()==["imc","fos","val","tfi"],cards())
+        chk(f"{name} orden con fechas",cards()==["imc","pye","fos","val","tfi"],cards())
         chk(f"{name} sin scroll horizontal",pg.evaluate("document.documentElement.scrollWidth")<=W)
         # IMC con fecha pasada: aviso
         pg.click("#mat");pg.click('dialog.mm [data-k="imc"]');pg.fill("#mm-f",past.isoformat());pg.click("#mm-s");pg.wait_for_timeout(150);pg.click("#mm-x")

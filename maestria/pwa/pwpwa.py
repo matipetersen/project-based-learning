@@ -14,10 +14,10 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     for name,kw in (("iPhone",dict(**p.devices["iPhone 13"])),("desktop",dict(viewport={'width':1000,'height':850}))):
         ctx=b.new_context(timezone_id="America/Argentina/Buenos_Aires",accept_downloads=True,**kw);pg=ctx.new_page()
-        pg.on("pageerror",lambda x:errs.append(f"JS {name} {x}"));pg.on("requestfailed",lambda r:print("FAILED",name,r.url[:90],r.failure));pg.on("console",lambda m:errs.append(f"console {name} {m.text}") if m.type=="error" else None)
+        pg.on("pageerror",lambda x:errs.append(f"JS {name} {x}"));pg.on("requestfailed",lambda r:print("FAILED",name,r.url[:90],r.failure) if "fonts.g" in r.url else errs.append(f"FAILED {name} {r.url[:90]} {r.failure}"));pg.on("console",lambda m:errs.append(f"console {name} {m.text}") if m.type=="error" else None)
         W=pg.viewport_size["width"]
         pg.goto(URL);pg.wait_for_timeout(600)
-        chk(f"{name} lanzador",pg.locator("a.subj").count()==4)
+        chk(f"{name} lanzador",pg.locator("a.subj").count()==5)
         chk(f"{name} cuenta regresiva",pg.inner_text("#c-val .n strong").strip().isdigit() or pg.inner_text("#c-val .n strong").strip() in ("Hoy","✓"),pg.inner_text("#c-val .n strong"))
         chk(f"{name} manifest",pg.evaluate("fetch('manifest.webmanifest').then(r=>r.json()).then(j=>j.display)")=="standalone")
         pg.wait_for_function("navigator.serviceWorker&&navigator.serviceWorker.controller!==undefined",timeout=5000)
@@ -35,6 +35,17 @@ with sync_playwright() as p:
         pg.reload();pg.wait_for_timeout(600);chk(f"{name} IMC persiste",pg.evaluate("IMC.log.some(r=>r.les==='m1a')"))
         pg.click(".mfin-top");pg.wait_for_timeout(500)
         chk(f"{name} IMC lecciones 1/24",pg.inner_text("#c-imc .n strong")=="1/24",pg.inner_text("#c-imc .n strong"))
+        # PyE
+        chk(f"{name} PyE lecciones 0/26",pg.inner_text("#c-pye .n strong")=="0/26",pg.inner_text("#c-pye .n strong"))
+        pg.click("#c-pye");pg.wait_for_timeout(800)
+        chk(f"{name} PyE conectada",pg.inner_text("#sync").startswith("El progreso se guarda en este dispositivo"),pg.inner_text("#sync"))
+        pg.evaluate("PYE.save({cid:'lesson:m1a',kind:'lesson',les:'m1a',mod:1,title:'t',xp:20})")
+        chk(f"{name} PyE guarda local",pg.evaluate("Object.values(JSON.parse(localStorage.getItem('mfin:pye'))).some(r=>r.les==='m1a')"))
+        chk(f"{name} PyE no toca IMC",pg.evaluate("Object.values(JSON.parse(localStorage.getItem('mfin:imc'))).length")==1)
+        chk(f"{name} sin scroll horizontal (pye)",pg.evaluate("document.documentElement.scrollWidth")<=W)
+        if name=="iPhone":pg.screenshot(path=os.path.join(DOCS,"..","maestria","out","p_pye.png"))
+        pg.click(".mfin-top");pg.wait_for_timeout(500)
+        chk(f"{name} PyE lecciones 1/26",pg.inner_text("#c-pye .n strong")=="1/26",pg.inner_text("#c-pye .n strong"))
         # TFI
         chk(f"{name} TFI rendida",pg.inner_text("#c-tfi .n strong")=="✓" and pg.inner_text("#c-tfi .n small")=="rendida",pg.inner_text("#c-tfi .n"))
         pg.click("#c-tfi");pg.wait_for_timeout(800)
@@ -89,11 +100,13 @@ with sync_playwright() as p:
         # sin conexión
         pg.wait_for_timeout(500);ctx.set_offline(True)
         try:
-            pg.reload();pg.wait_for_timeout(500);chk(f"{name} inicio sin conexión",pg.locator("a.subj").count()==4)
+            pg.reload();pg.wait_for_timeout(500);chk(f"{name} inicio sin conexión",pg.locator("a.subj").count()==5)
             pg.click("#c-fos");pg.wait_for_timeout(900);chk(f"{name} FOS sin conexión",pg.evaluate("typeof revState")=="function")
             pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-imc");pg.wait_for_timeout(900);chk(f"{name} IMC sin conexión",pg.evaluate("typeof IMC")=="object")
             pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-tfi");pg.wait_for_timeout(900);chk(f"{name} TFI sin conexión",pg.evaluate("typeof TFI")=="object")
+            pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-pye");pg.wait_for_timeout(900);chk(f"{name} PyE sin conexión",pg.evaluate("typeof PYE")=="object")
         except Exception as e:errs.append(f"{name} offline {e}")
         ctx.set_offline(False);ctx.close()
     b.close()
-srv.shutdown();print(ok,"ok");print("ERRS",[e for e in errs if "net::ERR_INTERNET_DISCONNECTED" not in e and "fonts.g" not in e])
+srv.shutdown();print(ok,"ok");# los fallos de red se registran por URL (requestfailed): las fuentes de Google sin conexión son esperables
+print("ERRS",[e for e in errs if "net::ERR_INTERNET_DISCONNECTED" not in e and "fonts.g" not in e and "Failed to load resource: net::ERR_FAILED" not in e])

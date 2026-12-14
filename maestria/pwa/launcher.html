@@ -4,8 +4,8 @@ __PWAHEAD__
 <title>Finales MFIN</title>
 <style>
 /* Layout: una columna; arriba el nombre, las tarjetas de materia (por rendir primero, rendidas después), fechas y resultados, abajo respaldo. */
-:root{--bg:#eef0f3;--card:#fff;--fg:#16191d;--mu:#5d6672;--ln:#d5dae1;--val:#2f6fed;--fos:#8e1f2f;--imc:#0f7a64;--tfi:#6a3fb5;--ok:#1f7a4a;--warn:#9a6400}
-@media (prefers-color-scheme:dark){:root{--bg:#111317;--card:#1a1d22;--fg:#e9ecf0;--mu:#9aa4b1;--ln:#2e343d;--val:#6b9bff;--fos:#e0707f;--imc:#4cc2a4;--tfi:#b49cf0;--ok:#4cc27f;--warn:#e0b04a;color-scheme:dark}}
+:root{--bg:#eef0f3;--card:#fff;--fg:#16191d;--mu:#5d6672;--ln:#d5dae1;--val:#2f6fed;--fos:#8e1f2f;--imc:#0f7a64;--tfi:#6a3fb5;--pye:#b5530f;--ok:#1f7a4a;--warn:#9a6400}
+@media (prefers-color-scheme:dark){:root{--bg:#111317;--card:#1a1d22;--fg:#e9ecf0;--mu:#9aa4b1;--ln:#2e343d;--val:#6b9bff;--fos:#e0707f;--imc:#4cc2a4;--tfi:#b49cf0;--pye:#f0a060;--ok:#4cc27f;--warn:#e0b04a;color-scheme:dark}}
 *{box-sizing:border-box}html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
  padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
@@ -32,6 +32,7 @@ button:focus-visible,.filebtn:focus-within{outline:3px solid var(--val);outline-
 #install[hidden]{display:none}
 </style></head><body><main>
 <div><div class="eyebrow">Maestría en Finanzas · UTDT</div><h1>Finales MFIN</h1><p class="sub" id="today"></p></div>
+<a class="subj" href="pye.html" style="--c:var(--pye)" id="c-pye"><b>Probabilidad y Estadística</b><span class="d"></span><span class="s"></span><span class="n"><strong></strong><small>lecciones</small></span></a>
 <a class="subj" href="imc.html" style="--c:var(--imc)" id="c-imc"><b>Instrumentos de Mercado de Capitales</b><span class="d"></span><span class="s"></span><span class="n"><strong></strong><small>lecciones</small></span></a>
 <a class="subj" href="tfi.html" style="--c:var(--tfi)" id="c-tfi"><b>Tópicos de Finanzas Internacionales</b><span class="d"></span><span class="s"></span><span class="n"><strong></strong><small>lecciones</small></span></a>
 <a class="subj" href="valuacion.html" style="--c:var(--val)" id="c-val"><b>Valuación</b><span class="d"></span><span class="s"></span><span class="n"><strong></strong><small></small></span></a>
@@ -47,7 +48,7 @@ button:focus-visible,.filebtn:focus-within{outline:3px solid var(--val);outline-
 <script>__MATERIAS__</script>
 <script>
 (function(){
-var S={imc:{les:24},tfi:{les:25},val:{},fos:{}},MM=MFIN_MAT,$=function(i){return document.getElementById(i)};
+var S={pye:{les:26},imc:{les:24},tfi:{les:25},val:{},fos:{}},MM=MFIN_MAT,$=function(i){return document.getElementById(i)};
 function rd(k){try{return JSON.parse(localStorage.getItem("mfin:"+k)||"{}")||{}}catch(e){return{}}}
 function wr(k,o){try{localStorage.setItem("mfin:"+k,JSON.stringify(o));return true}catch(e){return false}}
 function day(t){var d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()}
@@ -74,17 +75,17 @@ draw();addEventListener("pageshow",draw);addEventListener("focus",draw);
 var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))$("install").hidden=false;
 function say(t,ok){var m=$("msg");m.textContent=t;m.className=ok?"ok":"no"}
-$("exp").onclick=function(){var data=JSON.stringify({app:"finales-mfin",v:1,at:Date.now(),val:Object.values(rd("val")),fos:Object.values(rd("fos")),imc:Object.values(rd("imc")),tfi:Object.values(rd("tfi")),meta:rd("meta")});
+$("exp").onclick=function(){var data=JSON.stringify({app:"finales-mfin",v:1,at:Date.now(),val:Object.values(rd("val")),fos:Object.values(rd("fos")),imc:Object.values(rd("imc")),tfi:Object.values(rd("tfi")),pye:Object.values(rd("pye")),meta:rd("meta")});
  var name="respaldo-mfin-"+new Date().toISOString().slice(0,10)+".json",blob=new Blob([data],{type:"application/json"});
  try{var f=new File([blob],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Respaldo Finales MFIN"}).then(function(){say("Respaldo listo.",true)},function(){});return}}catch(e){}
  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);say("Respaldo descargado: "+name,true)};
 $("imp").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rdr=new FileReader();
  rdr.onload=function(){var j;try{j=JSON.parse(rdr.result)}catch(e){say("Ese archivo no es un respaldo válido.",false);return}
-  if(!j||(!Array.isArray(j.val)&&!Array.isArray(j.fos)&&!Array.isArray(j.imc)&&!Array.isArray(j.tfi))){say("Ese archivo no es un respaldo de Finales MFIN.",false);return}
-  var n={val:0,fos:0,imc:0,tfi:0},ok=true;["val","fos","imc","tfi"].forEach(function(k){var o=rd(k);(j[k]||[]).forEach(function(r){if(!r||!r.cid||typeof r.at!=="number")return;
+  if(!j||(!Array.isArray(j.val)&&!Array.isArray(j.fos)&&!Array.isArray(j.imc)&&!Array.isArray(j.tfi)&&!Array.isArray(j.pye))){say("Ese archivo no es un respaldo de Finales MFIN.",false);return}
+  var n={val:0,fos:0,imc:0,tfi:0,pye:0},ok=true;["val","fos","imc","tfi","pye"].forEach(function(k){var o=rd(k);(j[k]||[]).forEach(function(r){if(!r||!r.cid||typeof r.at!=="number")return;
    var id=k==="val"?String(r.cid):String(r.cid)+"|"+r.at;if(k==="val"&&o[id]&&r.kind==="cfg"&&(o[id].at||0)>r.at)return;if(!o[id]||k==="val"&&r.kind==="cfg"){if(!o[id])n[k]++;o[id]=r}});ok=wr(k,o)&&ok});
   var mt=rd("meta"),nm=0;if(j.meta&&typeof j.meta==="object")MM.ORD.forEach(function(k){var r=j.meta[k];if(r&&typeof r.at==="number"&&(!mt[k]||typeof mt[k].at!=="number"||r.at>mt[k].at)){mt[k]=r;nm++}});if(nm)ok=wr("meta",mt)&&ok;
-  var ps=[n.val+" registros nuevos de Valuación",n.fos+" de FOS"];if(n.imc||Array.isArray(j.imc))ps.push(n.imc+" de IMC");if(n.tfi||Array.isArray(j.tfi))ps.push(n.tfi+" de TFI");
+  var ps=[n.val+" registros nuevos de Valuación",n.fos+" de FOS"];if(n.imc||Array.isArray(j.imc))ps.push(n.imc+" de IMC");if(n.tfi||Array.isArray(j.tfi))ps.push(n.tfi+" de TFI");if(n.pye||Array.isArray(j.pye))ps.push(n.pye+" de PyE");
   say(ok?("Importado: "+ps.slice(0,-1).join(", ")+" y "+ps[ps.length-1]+"."+(nm?" También "+(nm===1?"1 dato":nm+" datos")+" de fechas y notas.":"")):"No hay espacio para guardar el respaldo en este dispositivo.",ok);draw()};
  rdr.readAsText(f);this.value=""};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
