@@ -3,9 +3,9 @@
    Cada materia es un registro {k, estado:"pend"|"rend", fecha:"AAAA-MM-DD"|"", nota, com, at}; gana el de «at» más nuevo.
    Sin registro guardado vale el estado inicial de DEF. */
 var MFIN_MAT=(function(){
-var ORD=["pye","imc","tfi","val","fos"];
-var N={pye:{c:"PyE",l:"Probabilidad y Estadística"},imc:{c:"IMC",l:"Instrumentos de Mercado de Capitales"},tfi:{c:"TFI",l:"Tópicos de Finanzas Internacionales"},val:{c:"Valuación",l:"Valuación"},fos:{c:"FOS",l:"Futuros, Opciones y Swaps"}};
-var DEF={pye:{estado:"pend",fecha:""},imc:{estado:"pend",fecha:""},tfi:{estado:"rend",fecha:""},val:{estado:"rend",fecha:"2026-12-11"},fos:{estado:"rend",fecha:"2026-12-12"}};
+var ORD=["fc","cf","pye","imc","tfi","val","fos"];
+var N={fc:{c:"FC",l:"Finanzas Corporativas"},cf:{c:"CF",l:"Contabilidad Financiera"},pye:{c:"PyE",l:"Probabilidad y Estadística"},imc:{c:"IMC",l:"Instrumentos de Mercado de Capitales"},tfi:{c:"TFI",l:"Tópicos de Finanzas Internacionales"},val:{c:"Valuación",l:"Valuación"},fos:{c:"FOS",l:"Futuros, Opciones y Swaps"}};
+var DEF={fc:{estado:"pend",fecha:""},cf:{estado:"pend",fecha:""},pye:{estado:"pend",fecha:""},imc:{estado:"pend",fecha:""},tfi:{estado:"rend",fecha:""},val:{estado:"rend",fecha:"2026-12-11"},fos:{estado:"rend",fecha:"2026-12-12"}};
 var DS=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],DL=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 function okDate(f){return typeof f==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(f)&&!isNaN(new Date(f+"T12:00").getTime())}
 function str(s,n){return typeof s==="string"?s.slice(0,n):typeof s==="number"?String(s):""}

@@ -17,7 +17,7 @@ with sync_playwright() as p:
         pg.on("pageerror",lambda x:errs.append(f"JS {name} {x}"));pg.on("requestfailed",lambda r:print("FAILED",name,r.url[:90],r.failure) if "fonts.g" in r.url else errs.append(f"FAILED {name} {r.url[:90]} {r.failure}"));pg.on("console",lambda m:errs.append(f"console {name} {m.text}") if m.type=="error" else None)
         W=pg.viewport_size["width"]
         pg.goto(URL);pg.wait_for_timeout(600)
-        chk(f"{name} lanzador",pg.locator("a.subj").count()==5)
+        chk(f"{name} lanzador",pg.locator("a.subj").count()==7)
         chk(f"{name} cuenta regresiva",pg.inner_text("#c-val .n strong").strip().isdigit() or pg.inner_text("#c-val .n strong").strip() in ("Hoy","✓"),pg.inner_text("#c-val .n strong"))
         chk(f"{name} manifest",pg.evaluate("fetch('manifest.webmanifest').then(r=>r.json()).then(j=>j.display)")=="standalone")
         pg.wait_for_function("navigator.serviceWorker&&navigator.serviceWorker.controller!==undefined",timeout=5000)
@@ -46,6 +46,18 @@ with sync_playwright() as p:
         if name=="iPhone":pg.screenshot(path=os.path.join(DOCS,"..","maestria","out","p_pye.png"))
         pg.click(".mfin-top");pg.wait_for_timeout(500)
         chk(f"{name} PyE lecciones 1/26",pg.inner_text("#c-pye .n strong")=="1/26",pg.inner_text("#c-pye .n strong"))
+        # FC y CF
+        for k,G,nl in (("fc","FC",26),("cf","CF",24)):
+            chk(f"{name} {G} lecciones 0/{nl}",pg.inner_text(f"#c-{k} .n strong")==f"0/{nl}",pg.inner_text(f"#c-{k} .n strong"))
+            pg.click(f"#c-{k}");pg.wait_for_timeout(800)
+            chk(f"{name} {G} conectada",pg.inner_text("#sync").startswith("El progreso se guarda en este dispositivo"),pg.inner_text("#sync"))
+            les=pg.evaluate(f"{G}_LESSONS[0].id");pg.evaluate(f"{G}.save({{cid:'lesson:'+{G}_LESSONS[0].id,kind:'lesson',les:{G}_LESSONS[0].id,mod:1,title:'t',xp:20}})")
+            chk(f"{name} {G} guarda local",pg.evaluate(f"Object.values(JSON.parse(localStorage.getItem('mfin:{k}'))).some(r=>r.les==='{les}')"))
+            chk(f"{name} {G} no toca IMC",pg.evaluate("Object.values(JSON.parse(localStorage.getItem('mfin:imc'))).length")==1)
+            chk(f"{name} sin scroll horizontal ({k})",pg.evaluate("document.documentElement.scrollWidth")<=W)
+            if name=="iPhone":pg.screenshot(path=os.path.join(DOCS,"..","maestria","out",f"p_{k}.png"))
+            pg.click(".mfin-top");pg.wait_for_timeout(500)
+            chk(f"{name} {G} lecciones 1/{nl}",pg.inner_text(f"#c-{k} .n strong")==f"1/{nl}",pg.inner_text(f"#c-{k} .n strong"))
         # TFI
         chk(f"{name} TFI rendida",pg.inner_text("#c-tfi .n strong")=="✓" and pg.inner_text("#c-tfi .n small")=="rendida",pg.inner_text("#c-tfi .n"))
         pg.click("#c-tfi");pg.wait_for_timeout(800)
@@ -96,15 +108,17 @@ with sync_playwright() as p:
             pg.click(".mfin-top");pg.wait_for_timeout(400)
         # exportar
         with pg.expect_download() as d:pg.click("#exp")
-        j=json.load(open(d.value.path()));chk(f"{name} exporta",len(j["val"])>=1 and len(j["fos"])>=1 and len(j["imc"])>=1 and len(j["tfi"])>=1,(len(j["val"]),len(j["fos"]),len(j.get("imc",[])),len(j.get("tfi",[]))))
+        j=json.load(open(d.value.path()));chk(f"{name} exporta",len(j["val"])>=1 and len(j["fos"])>=1 and len(j["imc"])>=1 and len(j["tfi"])>=1 and len(j["fc"])>=1 and len(j["cf"])>=1,(len(j["val"]),len(j["fos"]),len(j.get("imc",[])),len(j.get("tfi",[]))))
         # sin conexión
         pg.wait_for_timeout(500);ctx.set_offline(True)
         try:
-            pg.reload();pg.wait_for_timeout(500);chk(f"{name} inicio sin conexión",pg.locator("a.subj").count()==5)
+            pg.reload();pg.wait_for_timeout(500);chk(f"{name} inicio sin conexión",pg.locator("a.subj").count()==7)
             pg.click("#c-fos");pg.wait_for_timeout(900);chk(f"{name} FOS sin conexión",pg.evaluate("typeof revState")=="function")
             pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-imc");pg.wait_for_timeout(900);chk(f"{name} IMC sin conexión",pg.evaluate("typeof IMC")=="object")
             pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-tfi");pg.wait_for_timeout(900);chk(f"{name} TFI sin conexión",pg.evaluate("typeof TFI")=="object")
             pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-pye");pg.wait_for_timeout(900);chk(f"{name} PyE sin conexión",pg.evaluate("typeof PYE")=="object")
+            pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-fc");pg.wait_for_timeout(900);chk(f"{name} FC sin conexión",pg.evaluate("typeof FC")=="object")
+            pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-cf");pg.wait_for_timeout(900);chk(f"{name} CF sin conexión",pg.evaluate("typeof CF")=="object")
         except Exception as e:errs.append(f"{name} offline {e}")
         ctx.set_offline(False);ctx.close()
     b.close()

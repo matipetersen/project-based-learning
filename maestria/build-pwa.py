@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Arma la web app instalable (PWA) en <repo>/docs/ para GitHub Pages:
-index.html (materias + respaldo), pye.html, imc.html, tfi.html, valuacion.html, fos.html, manifest, service worker e íconos.
+index.html (materias + respaldo), fc.html, cf.html, pye.html, imc.html, tfi.html, valuacion.html, fos.html, manifest, service worker e íconos.
 El progreso queda en el dispositivo (localStorage) vía pwa/shim.js; nada personal va al repo."""
 import os,re,json,hashlib,subprocess
 from PIL import Image,ImageDraw,ImageFont
@@ -9,15 +9,17 @@ subprocess.run(["sh",os.path.join(H,"valuacion","build.sh")],check=True)
 subprocess.run(["sh",os.path.join(H,"imc","build.sh")],check=True)
 subprocess.run(["sh",os.path.join(H,"tfi","build.sh")],check=True)
 subprocess.run(["sh",os.path.join(H,"pye","build.sh")],check=True)
+subprocess.run(["sh",os.path.join(H,"fc","build.sh")],check=True)
+subprocess.run(["sh",os.path.join(H,"cf","build.sh")],check=True)
 os.makedirs(OUT,exist_ok=True)
 rd=lambda p:open(os.path.join(H,p),encoding="utf-8").read()
 def wr(n,s,b=False):
     with open(os.path.join(OUT,n),"wb" if b else "w",**({} if b else {"encoding":"utf-8"})) as f:f.write(s)
-# íconos: fondo tinta, "MF" y cinco franjas (naranja PyE, verde IMC, violeta TFI, azul Valuación, bordó FOS)
+# íconos: fondo tinta, "MF" y siete franjas (cian FC, magenta CF, naranja PyE, verde IMC, violeta TFI, azul Valuación, bordó FOS)
 def icon(n):
     im=Image.new("RGB",(n,n),"#16191d");d=ImageDraw.Draw(im)
     y=int(n*.80)
-    for i,c in enumerate(("#b5530f","#0f7a64","#6a3fb5","#2f6fed","#8e1f2f")):d.rectangle([i*n//5,y,(i+1)*n//5,n],fill=c)
+    for i,c in enumerate(("#0e7490","#a3326e","#b5530f","#0f7a64","#6a3fb5","#2f6fed","#8e1f2f")):d.rectangle([i*n//7,y,(i+1)*n//7,n],fill=c)
     f=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",int(n*.40))
     w=d.textlength("MF",font=f);d.text(((n-w)/2,n*.18),"MF",font=f,fill="#ffffff");return im
 for n in (180,192,512):icon(n).save(os.path.join(OUT,f"icon-{n}.png"))
@@ -62,12 +64,14 @@ fos=app("fos/desafios-fos.html","fos",[("El progreso se guarda en tu cuenta. En 
 imc=app("imc/out.html","imc",[("El progreso se guarda en tu cuenta.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
 tfi=app("tfi/out.html","tfi",[("El progreso se guarda en tu cuenta.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
 pye=app("pye/out.html","pye",[("El progreso se guarda en tu cuenta.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
-wr("valuacion.html",val);wr("fos.html",fos);wr("imc.html",imc);wr("tfi.html",tfi);wr("pye.html",pye)
+fc=app("fc/out.html","fc",[("El progreso se guarda en tu cuenta.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
+cf=app("cf/out.html","cf",[("El progreso se guarda en tu cuenta.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
+wr("fc.html",fc);wr("cf.html",cf);wr("valuacion.html",val);wr("fos.html",fos);wr("imc.html",imc);wr("tfi.html",tfi);wr("pye.html",pye)
 MAT=rd("hub/materias.js").replace("</","<\\/")
 wr("index.html",rd("pwa/launcher.html").replace("__PWAHEAD__",HEAD).replace("__MATERIAS__",MAT))
 wr("manifest.webmanifest",json.dumps({"name":"Finales MFIN","short_name":"MFIN","lang":"es","start_url":"./index.html","scope":"./",
    "display":"standalone","background_color":"#16191d","theme_color":"#16191d",
    "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]},ensure_ascii=False,indent=1))
-ver=hashlib.sha1((val+fos+imc+tfi+pye+rd("pwa/launcher.html")+MAT).encode()).hexdigest()[:10]
+ver=hashlib.sha1((val+fos+imc+tfi+pye+fc+cf+rd("pwa/launcher.html")+MAT).encode()).hexdigest()[:10]
 wr("sw.js",rd("pwa/sw.js").replace("__VER__",ver));wr(".nojekyll","")
 print("PWA OK:",OUT,"versión",ver,{f:round(os.path.getsize(os.path.join(OUT,f))/1024) for f in sorted(os.listdir(OUT))})

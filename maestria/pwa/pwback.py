@@ -48,7 +48,11 @@ with sync_playwright() as p:
     pg.goto(BASE+"pye.html");pg.wait_for_timeout(800);pg.add_style_tag(content=":root{--mfin-sab:34px!important}");sweep(pg,"PyE aprender")
     pg.evaluate("PYE.setTab('play')");pg.wait_for_timeout(100);pg.locator("#play-card .opt").first.click();pg.wait_for_timeout(80);sweep(pg,"PyE practicar")
     pg.evaluate("PYE.setTab('exam')");pg.click("#e-mix");pg.wait_for_timeout(100);sweep(pg,"PyE simulacro")
-    for page in ("fos.html","valuacion.html","imc.html","tfi.html","pye.html"):
+    for k,G in (("fc","FC"),("cf","CF")):
+        pg.goto(BASE+k+".html");pg.wait_for_timeout(800);pg.add_style_tag(content=":root{--mfin-sab:34px!important}");sweep(pg,G+" aprender")
+        pg.evaluate(G+".setTab('play')");pg.wait_for_timeout(100);pg.locator("#play-card .opt").first.click();pg.wait_for_timeout(80);sweep(pg,G+" practicar")
+        pg.evaluate(G+".setTab('exam')");pg.click("#e-mix");pg.wait_for_timeout(100);sweep(pg,G+" simulacro")
+    for page in ("fos.html","valuacion.html","imc.html","tfi.html","pye.html","fc.html","cf.html"):
         pg.goto(BASE+page);pg.wait_for_timeout(600);pg.evaluate("window.scrollTo(0,0)")
         t=pg.locator(".mfin-top");chk(f"{page}: enlace fijo arriba visible",t.is_visible());tb=t.bounding_box();chk(f"{page}: enlace táctil ≥ 44 px",tb["height"]>=44,tb)
         pg.click(".mfin-top");pg.wait_for_timeout(300);chk(f"{page}: el enlace vuelve a Materias",pg.url.endswith("index.html"),pg.url)
