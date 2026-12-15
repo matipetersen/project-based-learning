@@ -23,7 +23,8 @@ with sync_playwright() as p:
         ctx=b.new_context(viewport={'width':w,'height':820},timezone_id="America/Argentina/Buenos_Aires");pg=ctx.new_page();pg.add_init_script(MOCK)
         pg.on("pageerror",lambda x:errs.append(f"JS {w} {x}"));pg.on("console",lambda m:errs.append(f"console {w} {m.text}") if m.type=="error" else None)
         pg.goto(URL);pg.wait_for_timeout(1200)
-        chk(f"{w} arranca en FC",pg.get_attribute('[data-s="fc"]',"aria-pressed")=="true")
+        chk(f"{w} arranca en PyE",pg.get_attribute('[data-s="pye"]',"aria-pressed")=="true")
+        pg.click('[data-s="fc"]');pg.wait_for_timeout(1200)
         F=[f for f in pg.frames if f!=pg.main_frame and f.evaluate("typeof FC==='object'")][0]
         chk(f"{w} FC renderiza",F.locator("#v-learn .les").count()==26)
         chk(f"{w} FC conectada",F.evaluate("document.getElementById('sync').textContent").startswith("El progreso se guarda"))

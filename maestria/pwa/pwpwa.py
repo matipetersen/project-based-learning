@@ -48,7 +48,7 @@ with sync_playwright() as p:
         chk(f"{name} PyE lecciones 1/26",pg.inner_text("#c-pye .n strong")=="1/26",pg.inner_text("#c-pye .n strong"))
         # FC y CF
         for k,G,nl in (("fc","FC",26),("cf","CF",24)):
-            chk(f"{name} {G} lecciones 0/{nl}",pg.inner_text(f"#c-{k} .n strong")==f"0/{nl}",pg.inner_text(f"#c-{k} .n strong"))
+            chk(f"{name} {G} rendida",pg.inner_text(f"#c-{k} .n strong")=="✓",pg.inner_text(f"#c-{k} .n strong"))
             pg.click(f"#c-{k}");pg.wait_for_timeout(800)
             chk(f"{name} {G} conectada",pg.inner_text("#sync").startswith("El progreso se guarda en este dispositivo"),pg.inner_text("#sync"))
             les=pg.evaluate(f"{G}_LESSONS[0].id");pg.evaluate(f"{G}.save({{cid:'lesson:'+{G}_LESSONS[0].id,kind:'lesson',les:{G}_LESSONS[0].id,mod:1,title:'t',xp:20}})")
@@ -57,7 +57,7 @@ with sync_playwright() as p:
             chk(f"{name} sin scroll horizontal ({k})",pg.evaluate("document.documentElement.scrollWidth")<=W)
             if name=="iPhone":pg.screenshot(path=os.path.join(DOCS,"..","maestria","out",f"p_{k}.png"))
             pg.click(".mfin-top");pg.wait_for_timeout(500)
-            chk(f"{name} {G} lecciones 1/{nl}",pg.inner_text(f"#c-{k} .n strong")==f"1/{nl}",pg.inner_text(f"#c-{k} .n strong"))
+            chk(f"{name} {G} rendida, guarda registros","registro" in pg.inner_text(f"#c-{k} .s"),pg.inner_text(f"#c-{k} .s"))
         # TFI
         chk(f"{name} TFI rendida",pg.inner_text("#c-tfi .n strong")=="✓" and pg.inner_text("#c-tfi .n small")=="rendida",pg.inner_text("#c-tfi .n"))
         pg.click("#c-tfi");pg.wait_for_timeout(800)
