@@ -78,5 +78,5 @@ function open(st,save,k0,rend0){
   if(k0&&N[k0])form(k0,rend0);else list();
   if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}}
 }
-return{ORD:ORD,N:N,full:full,newer:newer,days:days,fmt:fmt,ask:ask,short:short,order:order,summ:summ,open:open};
+return{CSS:CSS,ORD:ORD,N:N,full:full,newer:newer,days:days,fmt:fmt,ask:ask,short:short,order:order,summ:summ,open:open};
 })();

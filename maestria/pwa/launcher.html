@@ -41,6 +41,7 @@ button:focus-visible,.filebtn:focus-within{outline:3px solid var(--val);outline-
 <a class="subj" href="fos.html" style="--c:var(--fos)" id="c-fos"><b>Futuros, Opciones y Swaps</b><span class="d"></span><span class="s"></span><span class="n"><strong></strong><small></small></span></a>
 <div id="cards"></div>
 <section class="box"><h2>Fechas y resultados</h2><p>Marcá cada materia como por rendir o rendida y su fecha. Cuando rindas, anotá la nota y cómo te fue.</p><div id="ask" hidden></div><div class="row"><button type="button" id="mat">Editar fechas y notas</button></div></section>
+<section class="box"><h2>Bibliografía</h2><p>Lo que pide cada cátedra (programa, textos y papers citados), separado de lo que sugiero yo.</p><div class="row"><button type="button" id="bibl">Ver bibliografía</button></div></section>
 <section class="box" id="install" hidden><h2>Instalala en el iPhone</h2><p>En Safari tocá <b>Compartir</b> y después <b>Agregar a pantalla de inicio</b>. Se abre a pantalla completa y funciona sin conexión.</p></section>
 <section class="box"><h2>Respaldo del progreso</h2>
 <p>El progreso se guarda en este dispositivo. Exportá un respaldo cada tanto; si cambiás de teléfono o borrás Safari, lo importás y seguís donde estabas. Importar suma registros, nunca borra.</p>
@@ -73,6 +74,7 @@ function draw(){var now=new Date(),st=meta(),box=$("cards");
  var due=MM.order(st).filter(function(k){return MM.ask(st[k])}),a=$("ask");a.hidden=!due.length;a.innerHTML="";
  due.forEach(function(k){var b=document.createElement("button");b.type="button";b.textContent="¿Cómo te fue en "+MM.N[k].c+"? Anotalo";b.onclick=function(){MM.open(meta(),saveMeta,k,true)};a.appendChild(b)})}
 $("mat").onclick=function(){MM.open(meta(),saveMeta)};
+$("bibl").onclick=function(){MFIN_BIB.open(MM.order(meta())[0])};
 draw();addEventListener("pageshow",draw);addEventListener("focus",draw);
 var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))$("install").hidden=false;

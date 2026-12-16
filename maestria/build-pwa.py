@@ -67,7 +67,7 @@ pye=app("pye/out.html","pye",[("El progreso se guarda en tu cuenta.","El progres
 fc=app("fc/out.html","fc",[("El progreso se guarda en tu cuenta.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
 cf=app("cf/out.html","cf",[("El progreso se guarda en tu cuenta.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
 wr("fc.html",fc);wr("cf.html",cf);wr("valuacion.html",val);wr("fos.html",fos);wr("imc.html",imc);wr("tfi.html",tfi);wr("pye.html",pye)
-MAT=rd("hub/materias.js").replace("</","<\\/")
+MAT=(rd("hub/materias.js")+"\n"+rd("hub/biblio.js")).replace("</","<\\/")
 wr("index.html",rd("pwa/launcher.html").replace("__PWAHEAD__",HEAD).replace("__MATERIAS__",MAT))
 wr("manifest.webmanifest",json.dumps({"name":"Finales MFIN","short_name":"MFIN","lang":"es","start_url":"./index.html","scope":"./",
    "display":"standalone","background_color":"#16191d","theme_color":"#16191d",
