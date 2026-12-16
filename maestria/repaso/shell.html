@@ -1,0 +1,99 @@
+<title>Repaso de verano · MFIN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: una columna. Inicio: sesión del día, materias que entran, hilos entre materias, cuánto recordás de cada una, calendario.
+   Sesión: una pregunta por pantalla con su materia, la explicación al responder y un resumen al final. */
+:root{--bg:#f3f4f0;--card:#fff;--fg:#1b1f17;--mu:#5d6558;--ln:#d8dcd2;--ac:#556b2f;--acs:#e8eedc;--ok:#1f7a4a;--oks:#e3f2e9;--bad:#a8402b;--bads:#f8e6e1;--warn:#8a5a00;--warns:#fbf0d9;
+ --val:#2f6fed;--fos:#8e1f2f;--imc:#0f7a64;--tfi:#6a3fb5;--pye:#b5530f;--fc:#0e7490;--cf:#a3326e;--mono:ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111310;--card:#1a1d18;--fg:#e8ebe4;--mu:#9ca594;--ln:#2f342b;--ac:#a9c46c;--acs:#263019;--ok:#62c98f;--oks:#16301f;--bad:#ec8f79;--bads:#38201a;--warn:#e3b35a;--warns:#33280f;
+ --val:#6b9bff;--fos:#e0707f;--imc:#4cc2a4;--tfi:#b49cf0;--pye:#f0a060;--fc:#5cc0dd;--cf:#e88ab8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111310;--card:#1a1d18;--fg:#e8ebe4;--mu:#9ca594;--ln:#2f342b;--ac:#a9c46c;--acs:#263019;--ok:#62c98f;--oks:#16301f;--bad:#ec8f79;--bads:#38201a;--warn:#e3b35a;--warns:#33280f;
+ --val:#6b9bff;--fos:#e0707f;--imc:#4cc2a4;--tfi:#b49cf0;--pye:#f0a060;--fc:#5cc0dd;--cf:#e88ab8;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right)) 96px max(16px,env(safe-area-inset-left))}
+h1{font-size:26px;line-height:1.15;margin:2px 0 0;text-wrap:balance}h2{font-size:18px;margin:0 0 6px}h3{font-size:15px;margin:0 0 4px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;font-variant-numeric:tabular-nums}
+.stat{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:8px 10px;min-width:0}
+.stat b{display:block;font-size:22px;line-height:1.1}.stat small{color:var(--mu);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--fg);font-weight:600;cursor:pointer;text-align:center}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--card)}
+.btn.big{min-height:52px;font-size:17px;padding:10px 22px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.th:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:12px}
+.card>p{margin:0 0 10px}
+.mu{color:var(--mu)}.sm{font-size:14px}.xs{font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:20px;border:1px solid var(--ln);background:var(--card);cursor:pointer;font-size:14px;font-weight:600}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--ac));flex:none}
+.chip[aria-pressed="false"]{color:var(--mu);font-weight:500}.chip[aria-pressed="false"] i{background:transparent;border:2px solid var(--ln)}
+.chip[aria-pressed="true"]{border-color:var(--c,var(--ac));box-shadow:0 0 0 1px var(--c,var(--ac)) inset}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;min-width:48px;padding:4px 12px;border:0;background:var(--card);cursor:pointer;font-weight:600;color:var(--mu)}
+.seg button+button{border-left:1px solid var(--ln)}.seg button[aria-pressed="true"]{background:var(--acs);color:var(--fg)}
+.seg button:focus-visible{outline:3px solid var(--ac);outline-offset:-3px}
+.ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.th{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--card);cursor:pointer;min-height:44px}
+.th b{font-size:15px}.th .dots{display:flex;gap:4px;flex-wrap:wrap}.th .dots span{font-size:11px;font-weight:600;padding:0 6px;border-radius:8px;border:1px solid var(--c);color:var(--fg)}
+.th small{color:var(--mu);font-size:12px}
+.mat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0 10px 10px;border-left:4px solid var(--c);border-bottom:1px solid var(--ln)}
+.mat:last-child{border-bottom:0}.mat b{font-size:15px}.mat .pc{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.mat .sub{grid-column:1/-1;font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--ln);overflow:hidden;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.bar .sn{background:var(--c);opacity:.35}.bar .fi{background:var(--c)}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:3px;overflow-x:auto;padding-bottom:4px}
+.cal i{width:14px;height:14px;border-radius:3px;background:var(--ln);opacity:.55}
+.cal i.f{background:transparent;border:1px dashed var(--ln);opacity:1}.cal i.d1{background:var(--ac);opacity:.45}.cal i.d2{background:var(--ac);opacity:1}
+.cal i.t{outline:2px solid var(--fg);outline-offset:0}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:6px}.leg span{display:inline-flex;align-items:center;gap:4px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:10px;border:1px solid var(--c);margin-right:6px}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.tag.g{border-color:var(--ln);color:var(--mu);font-weight:500}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.prog{height:6px;border-radius:3px;background:var(--ln);overflow:hidden;margin:0 0 12px}.prog i{display:block;height:100%;background:var(--ac);transition:width .2s}
+.q{font-size:17px;margin:8px 0 12px}
+.q table{border-collapse:collapse;font-size:14px;margin:6px 0;display:block;overflow-x:auto}.q td,.q th{border:1px solid var(--ln);padding:3px 8px;text-align:right}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{-webkit-tap-highlight-color:transparent;display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--card);cursor:pointer;font-size:15px;line-height:1.4}
+.opt .L{font-weight:700;font-family:var(--mono);color:var(--mu);flex:none;width:1.2em}
+.opt.arm{border-color:var(--ac);background:var(--acs)}
+.opt.good{border-color:var(--ok);background:var(--oks)}.opt.wrong{border-color:var(--bad);background:var(--bads)}
+.opt:disabled{cursor:default;opacity:1}
+.fb{margin-top:12px;padding:12px;border-radius:10px;font-size:15px}.fb.ok{background:var(--oks)}.fb.no{background:var(--bads)}
+.fb .nota{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--warns);font-size:14px}
+.next{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;font-variant-numeric:tabular-nums}
+.res span{border-left:4px solid var(--c);padding-left:8px}
+#sync{font-size:12px;color:var(--mu);margin-top:8px}#sync.warn{color:var(--warn)}
+.hint{font-size:12px;color:var(--mu);margin-top:8px}
+[hidden]{display:none!important}
+@media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:23px}}
+</style>
+<div class="wrap">
+ <section id="home">
+  <div class="eyebrow">Maestría en Finanzas · UTDT</div>
+  <h1>Repaso de verano</h1>
+  <p class="sm mu" style="margin:4px 0 0">Unos minutos por día para no perder lo que ya rendiste. Mezcla las materias y te trae primero lo que estás por olvidar.</p>
+  <div class="stats" id="stats"></div>
+  <div class="card" id="today"></div>
+  <div class="card"><h2>Materias que entran</h2><p class="sm mu">Tocá para sacar o poner una materia. IMC todavía no la cursaste: si la prendés, entran preguntas nuevas como adelanto.</p><div class="row" id="subs"></div></div>
+  <div class="card"><h2>Hilos entre materias</h2><p class="sm mu">El mismo tema visto desde varias materias. Una sesión de 10 preguntas sobre un hilo.</p><div class="ths" id="threads"></div></div>
+  <div class="card"><h2>Cuánto recordás</h2><p class="sm mu">Barra clara: preguntas que ya viste. Barra llena: las firmes, que acertaste después de al menos una semana sin verlas.</p><div id="mats"></div></div>
+  <div class="card"><h2>Tu verano</h2><div class="cal" id="cal" role="img"></div>
+   <div class="leg"><span><i style="background:var(--ac)"></i>Sesión completa</span><span><i style="background:var(--ac);opacity:.45"></i>Algo de repaso</span><span><i style="background:var(--ln);opacity:.55"></i>Sin repaso</span></div>
+   <p class="sm mu" id="plan" style="margin:10px 0 0"></p></div>
+  <div id="sync">Conectando…</div>
+ </section>
+ <section id="play" hidden>
+  <div class="top2"><button type="button" class="btn" id="quit">‹ Salir</button><span class="sm mu" id="pn"></span></div>
+  <div class="prog"><i id="pbar" style="width:0"></i></div>
+  <div class="card" id="qcard"></div>
+ </section>
+ <section id="done" hidden><div class="card" id="dcard"></div></section>
+</div>
+<div id="toast" role="status" aria-live="polite" class="sr" style="position:absolute;left:-9999px"></div>
+<script>

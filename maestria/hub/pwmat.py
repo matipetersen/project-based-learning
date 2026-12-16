@@ -24,7 +24,7 @@ with sync_playwright() as p:
         pg.on("pageerror",lambda x:errs.append(f"JS {w} {x}"));pg.on("console",lambda m:errs.append(f"console {w} {m.text}") if m.type=="error" and "favicon" not in (m.location or {}).get("url","") else None)
         pg.on("dialog",lambda d:(errs.append(f"alert {w} {d.message}"),d.dismiss()))
         pg.goto(URL);pg.wait_for_timeout(1000)
-        order=pg.eval_on_selector_all("#subj button","bs=>bs.map(b=>b.dataset.s)")
+        order=pg.eval_on_selector_all('#subj button:not([data-s="rep"])',"bs=>bs.map(b=>b.dataset.s)")
         chk(f"{w} orden: por rendir primero",order==["pye","imc","fos","val","fc","cf","tfi"],order)
         lab=lambda k:pg.inner_text(f'#subj [data-s="{k}"] small')
         chk(f"{w} etiquetas FC y CF",(lab("fc"),lab("cf"))==("Rendida","Rendida"))
@@ -68,7 +68,7 @@ with sync_playwright() as p:
         chk(f"{w} el aviso abre IMC en «Rendida»",pg.is_checked('dialog.mm input[value="rend"]') and "Instrumentos" in pg.inner_text("#mm-h"))
         pg.fill("#mm-n","7");pg.fill("#mm-c","Mucho de bonos");pg.click("#mm-s");pg.wait_for_timeout(250);pg.click("#mm-x")
         chk(f"{w} aviso desaparece",pg.locator("#ask").is_hidden())
-        order=pg.eval_on_selector_all("#subj button","bs=>bs.map(b=>b.dataset.s)")
+        order=pg.eval_on_selector_all('#subj button:not([data-s="rep"])',"bs=>bs.map(b=>b.dataset.s)")
         chk(f"{w} todo rendido: la más reciente primero",order==["pye"]+[k for k,_ in sorted({"imc":past.isoformat(),"val":"2026-12-11","fos":"2026-12-12"}.items(),key=lambda x:x[1],reverse=True)]+["fc","cf","tfi"],order)
         meta=pg.evaluate("JSON.parse(localStorage.getItem('mk_meta')||'[]')")
         chk(f"{w} base: un doc por materia editada",sorted(r["__id"] for r in meta)==["fos","imc"] and all(r["__id"]==r["k"] for r in meta),meta)
@@ -82,7 +82,7 @@ with sync_playwright() as p:
         chk(f"{w} persiste tras recargar",(lab("imc"),lab("fos"))==("Rendida · 7","Rendida · 8"),(lab("imc"),lab("fos"),pg.evaluate("Object.keys(localStorage)")))
         # volver a «por rendir» sin fecha
         pg.click("#cfg");pg.click('dialog.mm [data-k="imc"]');pg.check('dialog.mm input[value="pend"]');pg.fill("#mm-f","");pg.click("#mm-s");pg.wait_for_timeout(250);pg.click("#mm-x")
-        chk(f"{w} vuelve a por rendir sin fecha",lab("imc")=="Recursada" and pg.eval_on_selector_all("#subj button","bs=>bs.slice(0,2).map(b=>b.dataset.s).join()")=="pye,imc",lab("imc"))
+        chk(f"{w} vuelve a por rendir sin fecha",lab("imc")=="Recursada" and pg.eval_on_selector_all('#subj button:not([data-s="rep"])',"bs=>bs.slice(0,2).map(b=>b.dataset.s).join()")=="pye,imc",lab("imc"))
         chk(f"{w} sin scroll horizontal",pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         # la app de la materia sigue funcionando dentro del marco
         fr=pg.frame_locator("#frames iframe:not([hidden])")

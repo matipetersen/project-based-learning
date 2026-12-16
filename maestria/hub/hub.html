@@ -1,10 +1,10 @@
 <title>Finales MFIN</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Layout: una barra fija de 7 materias arriba (las por rendir primero) y el botón de fechas y resultados; debajo, la app elegida ocupa el resto de la pantalla en su propio marco. */
-:root{--bg:#eef0f3;--bar:#ffffff;--fg:#16191d;--mu:#5d6672;--ln:#d5dae1;--val:#2f6fed;--fos:#8e1f2f;--imc:#0f7a64;--tfi:#6a3fb5;--pye:#b5530f;--fc:#0e7490;--cf:#a3326e;--on:#ffffff;--warn:#9a6400}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--bar:#1a1d22;--fg:#e9ecf0;--mu:#9aa4b1;--ln:#2e343d;--val:#6b9bff;--fos:#e0707f;--imc:#4cc2a4;--tfi:#b49cf0;--pye:#f0a060;--fc:#5cc0dd;--cf:#e88ab8;--on:#0f1114;--warn:#e0b04a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#111317;--bar:#1a1d22;--fg:#e9ecf0;--mu:#9aa4b1;--ln:#2e343d;--val:#6b9bff;--fos:#e0707f;--imc:#4cc2a4;--tfi:#b49cf0;--pye:#f0a060;--fc:#5cc0dd;--cf:#e88ab8;--on:#0f1114;--warn:#e0b04a;color-scheme:dark}
+/* Layout: una barra fija arriba con el repaso de todas las materias y las 7 materias (las por rendir primero) y el botón de fechas y resultados; debajo, la app elegida ocupa el resto de la pantalla en su propio marco. */
+:root{--bg:#eef0f3;--bar:#ffffff;--fg:#16191d;--mu:#5d6672;--ln:#d5dae1;--val:#2f6fed;--fos:#8e1f2f;--imc:#0f7a64;--tfi:#6a3fb5;--pye:#b5530f;--fc:#0e7490;--cf:#a3326e;--rep:#556b2f;--on:#ffffff;--warn:#9a6400}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--bar:#1a1d22;--fg:#e9ecf0;--mu:#9aa4b1;--ln:#2e343d;--val:#6b9bff;--fos:#e0707f;--imc:#4cc2a4;--tfi:#b49cf0;--pye:#f0a060;--fc:#5cc0dd;--cf:#e88ab8;--rep:#a9c46c;--on:#0f1114;--warn:#e0b04a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111317;--bar:#1a1d22;--fg:#e9ecf0;--mu:#9aa4b1;--ln:#2e343d;--val:#6b9bff;--fos:#e0707f;--imc:#4cc2a4;--tfi:#b49cf0;--pye:#f0a060;--fc:#5cc0dd;--cf:#e88ab8;--rep:#a9c46c;--on:#0f1114;--warn:#e0b04a;color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bar)}
@@ -20,6 +20,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #subj button[aria-pressed="true"][data-s="pye"]{background:var(--pye);border-color:var(--pye);color:var(--on)}
 #subj button[aria-pressed="true"][data-s="fc"]{background:var(--fc);border-color:var(--fc);color:var(--on)}
 #subj button[aria-pressed="true"][data-s="cf"]{background:var(--cf);border-color:var(--cf);color:var(--on)}
+#subj button[aria-pressed="true"][data-s="rep"]{background:var(--rep);border-color:var(--rep);color:var(--on)}
+#subj button[data-s="rep"]{border-color:var(--rep)}
 #subj button[aria-pressed="true"] small{color:inherit;opacity:.85}
 #subj button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 #note{flex-basis:100%;font-size:12px;color:var(--warn)}
@@ -34,6 +36,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <header id="bar"><span id="brand">Finales MFIN</span><nav id="subj" aria-label="Materia"></nav><button type="button" id="bibb" class="ib" aria-label="Bibliografía" title="Bibliografía"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></button><button type="button" id="cfg" aria-label="Fechas y resultados" title="Fechas y resultados"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><div id="ask" hidden></div><div id="note" hidden></div></header>
 <main id="frames"></main>
 <script>__MATERIAS__</script>
+<script type="application/json" id="src-rep">__REP__</script>
 <script type="application/json" id="src-fc">__FC__</script>
 <script type="application/json" id="src-cf">__CF__</script>
 <script type="application/json" id="src-pye">__PYE__</script>
@@ -44,15 +47,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <script>
 (()=>{
 /* Cada app corre en su marco con su propio espacio de nombres. Usa el mismo window.claude de esta página,
-   pero su colección "game" se traduce a la colección de la materia ("fc", "cf", "pye", "imc", "tfi", "val" o "fos"). */
-const S={fc:{n:"FC",dia:"Sin fecha"},cf:{n:"CF",dia:"Sin fecha"},pye:{n:"PyE",dia:"Sin fecha"},imc:{n:"IMC",dia:"Recursada"},tfi:{n:"TFI",dia:"Sin fecha"},val:{n:"Valuación",sh:"Val",dia:"Sin fecha"},fos:{n:"FOS",dia:"Sin fecha"}},MM=MFIN_MAT;
+   pero su colección "game" se traduce a la colección de la materia ("rep", "fc", "cf", "pye", "imc", "tfi", "val" o "fos"). */
+const S={rep:{n:"Repaso",dia:"7 materias"},fc:{n:"FC",dia:"Sin fecha"},cf:{n:"CF",dia:"Sin fecha"},pye:{n:"PyE",dia:"Sin fecha"},imc:{n:"IMC",dia:"Recursada"},tfi:{n:"TFI",dia:"Sin fecha"},val:{n:"Valuación",sh:"Val",dia:"Sin fecha"},fos:{n:"FOS",dia:"Sin fecha"}},MM=MFIN_MAT;
 /* Estado, fecha, nota y «cómo te fue» de cada materia: colección "meta" de la base (un documento por materia); sin base, en este navegador. */
 let ST=MM.full(null),metaDb=null;
 window.__hubClaude=key=>({use:async name=>{const c=window.claude&&await window.claude.use(name);if(name!=="db"||!c)return c;
   const map=p=>p==="game"?key:key+"_"+p;return{collection:p=>c.collection(map(p)),doc:p=>c.doc(key+"_"+p)}}});
 const nav=document.getElementById("subj"),frames=document.getElementById("frames"),note=document.getElementById("note"),made={};
 const ask=document.getElementById("ask");let cur=null;
-function drawBar(){const ord=MM.order(ST);ord.forEach(k=>{let b=nav.querySelector(`[data-s="${k}"]`);
+function drawBar(){const ord=MM.order(ST);let rb=nav.querySelector('[data-s="rep"]');
+  if(!rb){rb=document.createElement("button");rb.type="button";rb.dataset.s="rep";rb.innerHTML='<b>Repaso</b><small>7 materias</small>';rb.onclick=()=>show("rep");nav.prepend(rb)}
+  ord.forEach(k=>{let b=nav.querySelector(`[data-s="${k}"]`);
     if(!b){b=document.createElement("button");b.type="button";b.dataset.s=k;b.innerHTML='<b><span class="nl"></span><span class="ns"></span></b><small></small>';b.querySelector(".nl").textContent=S[k].n;b.querySelector(".ns").textContent=S[k].sh||S[k].n;b.onclick=()=>show(k)}
     b.querySelector("small").textContent=MM.short(ST[k],S[k].dia);b.classList.toggle("rend",ST[k].estado==="rend");nav.appendChild(b)});
   const due=ord.filter(k=>MM.ask(ST[k]));ask.hidden=!due.length;ask.innerHTML="";

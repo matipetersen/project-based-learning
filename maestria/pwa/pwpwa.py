@@ -17,7 +17,7 @@ with sync_playwright() as p:
         pg.on("pageerror",lambda x:errs.append(f"JS {name} {x}"));pg.on("requestfailed",lambda r:print("FAILED",name,r.url[:90],r.failure) if "fonts.g" in r.url else errs.append(f"FAILED {name} {r.url[:90]} {r.failure}"));pg.on("console",lambda m:errs.append(f"console {name} {m.text}") if m.type=="error" else None)
         W=pg.viewport_size["width"]
         pg.goto(URL);pg.wait_for_timeout(600)
-        chk(f"{name} lanzador",pg.locator("a.subj").count()==7)
+        chk(f"{name} lanzador",pg.locator("a.subj").count()==8)
         chk(f"{name} cuenta regresiva",pg.inner_text("#c-val .n strong").strip().isdigit() or pg.inner_text("#c-val .n strong").strip() in ("Hoy","✓"),pg.inner_text("#c-val .n strong"))
         chk(f"{name} manifest",pg.evaluate("fetch('manifest.webmanifest').then(r=>r.json()).then(j=>j.display)")=="standalone")
         pg.wait_for_function("navigator.serviceWorker&&navigator.serviceWorker.controller!==undefined",timeout=5000)
@@ -112,13 +112,14 @@ with sync_playwright() as p:
         # sin conexión
         pg.wait_for_timeout(500);ctx.set_offline(True)
         try:
-            pg.reload();pg.wait_for_timeout(500);chk(f"{name} inicio sin conexión",pg.locator("a.subj").count()==7)
+            pg.reload();pg.wait_for_timeout(500);chk(f"{name} inicio sin conexión",pg.locator("a.subj").count()==8)
             pg.click("#c-fos");pg.wait_for_timeout(900);chk(f"{name} FOS sin conexión",pg.evaluate("typeof revState")=="function")
             pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-imc");pg.wait_for_timeout(900);chk(f"{name} IMC sin conexión",pg.evaluate("typeof IMC")=="object")
             pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-tfi");pg.wait_for_timeout(900);chk(f"{name} TFI sin conexión",pg.evaluate("typeof TFI")=="object")
             pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-pye");pg.wait_for_timeout(900);chk(f"{name} PyE sin conexión",pg.evaluate("typeof PYE")=="object")
             pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-fc");pg.wait_for_timeout(900);chk(f"{name} FC sin conexión",pg.evaluate("typeof FC")=="object")
             pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-cf");pg.wait_for_timeout(900);chk(f"{name} CF sin conexión",pg.evaluate("typeof CF")=="object")
+            pg.click(".mfin-top");pg.wait_for_timeout(400);pg.click("#c-rep");pg.wait_for_timeout(900);chk(f"{name} Repaso sin conexión",pg.evaluate("typeof REP")=="object"and pg.evaluate("REP.ITEMS.length")>1000)
         except Exception as e:errs.append(f"{name} offline {e}")
         ctx.set_offline(False);ctx.close()
     b.close()

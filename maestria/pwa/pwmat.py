@@ -18,7 +18,7 @@ with sync_playwright() as p:
         ctx=b.new_context(accept_downloads=True,service_workers="block",**kw);pg=ctx.new_page()
         pg.on("pageerror",lambda x:errs.append(f"JS {name} {x}"));pg.on("console",lambda m:errs.append(f"console {name} {m.text}") if m.type=="error" else None)
         W=pg.viewport_size["width"];pg.goto(URL);pg.wait_for_timeout(400)
-        cards=lambda:pg.eval_on_selector_all("a.subj","as=>as.map(a=>a.id.slice(2))")
+        cards=lambda:pg.eval_on_selector_all("a.subj:not(#c-rep)","as=>as.map(a=>a.id.slice(2))")
         chk(f"{name} orden inicial",cards()==["pye","imc","fos","val","fc","cf","tfi"],cards())
         chk(f"{name} PyE lecciones",(pg.inner_text("#c-pye .n strong"),pg.inner_text("#c-pye .n small"))==("0/26","lecciones"))
         n=lambda k:(pg.inner_text(f"#c-{k} .n strong"),pg.inner_text(f"#c-{k} .n small"))

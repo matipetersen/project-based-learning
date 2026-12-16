@@ -11,6 +11,7 @@ subprocess.run(["sh",os.path.join(H,"tfi","build.sh")],check=True)
 subprocess.run(["sh",os.path.join(H,"pye","build.sh")],check=True)
 subprocess.run(["sh",os.path.join(H,"fc","build.sh")],check=True)
 subprocess.run(["sh",os.path.join(H,"cf","build.sh")],check=True)
+subprocess.run(["sh",os.path.join(H,"repaso","build.sh")],check=True)
 os.makedirs(OUT,exist_ok=True)
 rd=lambda p:open(os.path.join(H,p),encoding="utf-8").read()
 def wr(n,s,b=False):
@@ -66,12 +67,13 @@ tfi=app("tfi/out.html","tfi",[("El progreso se guarda en tu cuenta.","El progres
 pye=app("pye/out.html","pye",[("El progreso se guarda en tu cuenta.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
 fc=app("fc/out.html","fc",[("El progreso se guarda en tu cuenta.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
 cf=app("cf/out.html","cf",[("El progreso se guarda en tu cuenta.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
-wr("fc.html",fc);wr("cf.html",cf);wr("valuacion.html",val);wr("fos.html",fos);wr("imc.html",imc);wr("tfi.html",tfi);wr("pye.html",pye)
+rep=app("repaso/out.html","rep",[("El progreso se guarda en tu cuenta.","El progreso se guarda en este dispositivo. Exportá un respaldo desde «Materias».")])
+wr("rep.html",rep);wr("fc.html",fc);wr("cf.html",cf);wr("valuacion.html",val);wr("fos.html",fos);wr("imc.html",imc);wr("tfi.html",tfi);wr("pye.html",pye)
 MAT=(rd("hub/materias.js")+"\n"+rd("hub/biblio.js")).replace("</","<\\/")
 wr("index.html",rd("pwa/launcher.html").replace("__PWAHEAD__",HEAD).replace("__MATERIAS__",MAT))
 wr("manifest.webmanifest",json.dumps({"name":"Finales MFIN","short_name":"MFIN","lang":"es","start_url":"./index.html","scope":"./",
    "display":"standalone","background_color":"#16191d","theme_color":"#16191d",
    "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]},ensure_ascii=False,indent=1))
-ver=hashlib.sha1((val+fos+imc+tfi+pye+fc+cf+rd("pwa/launcher.html")+MAT).encode()).hexdigest()[:10]
+ver=hashlib.sha1((rep+val+fos+imc+tfi+pye+fc+cf+rd("pwa/launcher.html")+MAT).encode()).hexdigest()[:10]
 wr("sw.js",rd("pwa/sw.js").replace("__VER__",ver));wr(".nojekyll","")
 print("PWA OK:",OUT,"versión",ver,{f:round(os.path.getsize(os.path.join(OUT,f))/1024) for f in sorted(os.listdir(OUT))})
